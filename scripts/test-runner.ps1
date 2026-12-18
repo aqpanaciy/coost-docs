@@ -41,7 +41,16 @@ function Get-TestCatalog($Exe) {
     }
 }
 
-function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds = 15) {
+function Get-OutputDifference($Run, $Expected) {
+    foreach ($stream in 'Out','Err') {
+        $actual = $Run.$stream.Replace("`r`n","`n")
+        if (!$actual.Equals($Expected[$stream], [StringComparison]::Ordinal)) {
+            return "Unexpected $stream stream: $(ConvertTo-Json -InputObject $actual -Compress) expected $(ConvertTo-Json -InputObject $Expected[$stream] -Compress)"
+        }
+    }
+}
+
+function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds = 15, $ExpectedOutput) {
     $name = $Case.name
     $result = [pscustomobject]@{ Name=$name; Source=$Case.filename.Replace('\','/')
         Status='skip'; Assertions=0; Detail='doctest::skip'; Exit=$null; Directory=$null }
@@ -74,6 +83,13 @@ function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds
                 $failed[0].Original.Trim() -ceq $ExpectedExpression) { $result.Status = 'xfail' }
         }
     } catch { $result.Detail += ' Missing or incomplete doctest report' }
+    if ($ExpectedOutput -and $result.Status -eq 'pass') {
+        $difference = Get-OutputDifference $run $ExpectedOutput
+        if ($difference) {
+            $result.Status = 'fail'
+            $result.Detail = $difference
+        }
+    }
     return $result
 }
 
@@ -131,6 +147,10 @@ function Test-Runner($Exe, $Directory) {
         Invoke-TestCase $Exe $case $expected $limit
     })
     Write-TestReport $results $Directory 'runner-probes'
+    $wrongOutput = Invoke-TestCase $Exe ($catalog | Where-Object name -eq '[probe] isolation') '' -ExpectedOutput @{Out="missing`n"; Err=''}
+    if ($wrongOutput.Status -ne 'fail' -or $wrongOutput.Detail -notlike 'Unexpected Out stream*') {
+        throw 'Missing process output was accepted'
+    }
     $mismatch = Invoke-TestCase $Exe ($catalog | Where-Object name -eq '[probe] fail') '2 + 2 == 6'
     if ($mismatch.Status -ne 'fail') { throw 'An unrelated failure was accepted' }
     $dirs = @($results.Directory | Where-Object { $_ } | Sort-Object -Unique)

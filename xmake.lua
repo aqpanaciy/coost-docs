@@ -11,7 +11,7 @@ if is_plat("mingw") then
 end
 includes("../coost/src/xmake.lua")
 
-for _, source in ipairs(os.files("snippets/strings/*.cc")) do
+for _, source in ipairs(os.files("snippets/**.cc")) do
     target(path.basename(source) .. "_example")
         set_kind("binary")
         add_deps("libco")

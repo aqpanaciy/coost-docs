@@ -2,7 +2,7 @@
 
 A Russian-language guide and API reference for [coost](https://github.com/aqpanaciy/coost). The printable A4 PDF and offline HTML edition share the same [AsciiDoc book](docs/ru/book.adoc).
 
-Start with the [co::string chapter](docs/ru/chapters/first-string.adoc), its [runnable listings](snippets/strings/), [independent tests](tests/strings/) and the [licensing appendix](docs/ru/appendices/licensing.adoc).
+Start with the [first program and basic types](docs/ru/chapters/introduction.adoc), then explore [co::string](docs/ru/chapters/first-string.adoc) and [memory, ownership and containers](docs/ru/chapters/memory.adoc). See the [runnable listings](snippets/), [independent tests](tests/) and [licensing appendix](docs/ru/appendices/licensing.adoc).
 
 ## License
 
@@ -72,7 +72,7 @@ xmake check-all
 | `xmake docs-html` | Writes `html/index.html` with embedded styles and SVG |
 | `xmake check-all` | Runs verification followed by both renderers and stops on failure |
 
-Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition.
+Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition. If a Windows viewer locks the previous PDF, the build prints a warning and writes `pdf/coost-reference-ru-<version>.pdf` instead.
 
 ## Independent checks
 
@@ -80,6 +80,9 @@ Run one module or one evidence type after configuring xmake. A filtered run skip
 
 ```powershell
 xmake verify --group=strings
+xmake verify --group=basics
+xmake verify --group=memory
+xmake verify --group=containers
 xmake verify --group=contract
 xmake verify --group=characterization
 xmake verify --group=regression
@@ -107,12 +110,20 @@ The runner compares the inventory with `../coost/include/co/*.h`, checks `gen` s
 
 A header counts once if any linked test passes. A symbol counts only if all its mapped checks pass in the same run. The denominator for symbols is the manually indexed subset, **not an estimate of all public declarations**. For example, the entry for `milo::dtoa` records indirect evidence through `co::dtoa`. The library's own tests and the sibling examples never contribute to these counts.
 
-## String listings
+## Runnable listings
 
-After `xmake verify`, run any listing separately. Each program checks its output data and returns a nonzero status on a mismatch.
+After `xmake verify`, run any listing separately. The runner compares both streams against [expected output](tests/process-output.json) after exit for every listing and the printing and static lifetime tests. It normalizes CRLF to LF and checks trailing newlines. A direct executable run omits these parent-process checks. The table shows separate lines with line breaks. Output goes to stderr except for the static lifetime example, which uses stdout.
 
 | PowerShell command | Expected output | Independent tests |
 | --- | --- | --- |
+| `xmake run hello_example` | `items=3`<br>`ready` | [Console output](tests/basics/basics.cc) |
+| `xmake run types_example` | `size_t=64 count=42` | [Widths and architecture](tests/basics/basics.cc) |
+| `xmake run buffer_example` | `bytes=512 prefix=CO` | [Allocation and alignment](tests/memory/memory.cc) |
+| `xmake run owners_example` | `value=7 owners=1` | [Owner lifetime](tests/memory/memory.cc) |
+| `xmake run static_lifetime_example` | `leaving main`<br>`destroyed` | [Process exit](tests/memory/memory.cc) |
+| `xmake run containers_example` | `2=1 4=2` | [Deque and map](tests/containers/containers.cc) |
+| `xmake run intrusive_example` | `1`<br>`3` | [Intrusive list](tests/containers/containers.cc) |
+| `xmake run cleanup_example` | `CBA/BA` | [Scope exit](tests/memory/memory.cc) |
 | `xmake run binary_example` | `AB size=4 C@3` | [Embedded zeros](tests/strings/append.cc) |
 | `xmake run append_example` | `Hello, coost!` | [Storage and constructors](tests/strings/storage.cc) |
 | `xmake run storage_example` | `ID42 / XD42` | [Copy, move and growth](tests/strings/storage.cc) |
@@ -140,4 +151,4 @@ Use tagged regions from `snippets/` for runnable listings. The project root, ima
 
 To check diagnostics, work in a disposable copy. In the first chapter change `<<licensing>>` to `<<missing-id>>`, then run `xmake docs-html`. Expect a nonzero exit and an invalid reference diagnostic. Restore the source and repeat with a missing tag or file. The unchanged chapter must build successfully.
 
-Each file in `snippets/strings/*.cc` defines a target named after its file stem with the suffix `_example`. Add further test sources under `tests/`. Keep the single doctest entry point in `tests/main.cc`.
+Each C++ file under `snippets/` defines a target named after its unique file stem with the suffix `_example`. Add its output to `tests/process-output.json`. Add further test sources under `tests/`. Keep the single doctest entry point in `tests/main.cc`.

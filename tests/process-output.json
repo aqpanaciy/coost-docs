@@ -1,0 +1,18 @@
+{
+  "[characterization][basics] umbrella header exposes printing with distinct line endings": {"Out":"","Err":"AB\n42\n"},
+  "[characterization][memory] static destructor runs once after the test": {"Out":"created\nreturning\ndestroyed\n","Err":""},
+  "append_example": {"Out":"","Err":"Hello, coost!\n"},
+  "binary_example": {"Out":"","Err":"AB size=4 C@3\n"},
+  "buffer_example": {"Out":"","Err":"bytes=512 prefix=CO\n"},
+  "cleanup_example": {"Out":"","Err":"CBA/BA\n"},
+  "containers_example": {"Out":"","Err":"2=1 4=2\n"},
+  "format_example": {"Out":"","Err":"id=7 value=1.23 raw=3.125\n"},
+  "hello_example": {"Out":"","Err":"items=3\nready\n"},
+  "intrusive_example": {"Out":"","Err":"1\n3\n"},
+  "owners_example": {"Out":"","Err":"value=7 owners=1\n"},
+  "search_example": {"Out":"","Err":"offset=8 route=prod/api/dev\n"},
+  "self_append_example": {"Out":"","Err":"ABCDEFCDEF / ABCDEFCDEF\n"},
+  "static_lifetime_example": {"Out":"leaving main\ndestroyed\n","Err":""},
+  "storage_example": {"Out":"","Err":"ID42 / XD42\n"},
+  "types_example": {"Out":"","Err":"size_t=64 count=42\n"}
+}

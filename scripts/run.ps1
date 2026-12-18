@@ -27,18 +27,25 @@ if ($Action -in 'verify','check-all') {
     $exe = "$build/bin/api_tests.exe"
     $catalog = @(Get-TestCatalog $exe)
     $index = Read-CoverageIndex $catalog
+    $outputs = Get-Content -Raw tests/process-output.json | ConvertFrom-Json -AsHashtable
+    $targets = @(Get-ChildItem snippets -Recurse -Filter '*.cc' -File | ForEach-Object { $_.BaseName + '_example' })
+    foreach ($key in $outputs.Keys) {
+        if ($key -cnotin $targets -and $key -cnotin $catalog.name) { throw "Unknown output fixture: $key" }
+    }
     if ($Group -eq 'all') {
-        foreach ($source in Get-ChildItem snippets/strings -Filter '*.cc' -File) {
-            $name = $source.BaseName + '_example'
+        foreach ($name in $targets) {
+            if (!$outputs[$name]) { throw "Missing output fixture: $name" }
             $run = Invoke-Isolated "$build/bin/$name.exe"
             if ($run.Timeout -or $run.Exit) { throw "$name failed in $($run.Dir): $($run.Err)" }
+            $difference = Get-OutputDifference $run $outputs[$name]
+            if ($difference) { throw "$name $difference" }
             Write-Host "$name $(($run.Out + $run.Err).Trim())"
         }
     }
     $results = @(foreach ($case in $catalog) {
         if ($Group -ne 'all' -and $case.name -notmatch "^\[$Group\]|^\[\w+\]\[$Group\]") { continue }
         $row = $index | Where-Object Test -eq $case.name | Select-Object -First 1
-        Invoke-TestCase $exe $case $row.ExpectedExpression
+        Invoke-TestCase $exe $case $row.ExpectedExpression -ExpectedOutput $outputs[$case.name]
     })
     Write-TestReport $results $dir $Group
     Write-CoverageReport $index $results $dir
@@ -54,7 +61,22 @@ function Build-Edition($format, $output, [string[]]$options) {
     $cli = @('exec','asciidoctor','-v','--failure-level','INFO','-S','unsafe',
              '-a','reproducible','-a','data-uri','-o',$staged)
     Invoke-CheckedProgram bundle ($cli + $options + @('docs/ru/book.adoc'))
-    Move-Item -LiteralPath $staged -Destination "$dir/$output" -Force
+    try {
+        [IO.File]::Move($staged, "$dir/$output", $true)
+    } catch [IO.IOException], [UnauthorizedAccessException] {
+        # Windows viewers can hold the previous edition open without delete sharing.
+        if ($format -ne 'pdf' -or !(Test-Path -LiteralPath "$dir/$output" -PathType Leaf)) { throw }
+        try {
+            [IO.File]::Open("$dir/$output", 'Open', 'Read', 'None').Dispose()
+            throw
+        } catch [IO.IOException] {
+            if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
+        }
+        $version = (Select-String '^:revnumber: ([0-9.]+) ' docs/ru/book.adoc).Matches[0].Groups[1].Value
+        Write-Warning "$output is in use. Publishing a separate PDF for version $version."
+        $output = "coost-reference-ru-$version.pdf"
+        [IO.File]::Move($staged, "$dir/$output", $true)
+    }
     Write-Host "Built $dir/$output"
 }
 
