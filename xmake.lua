@@ -11,11 +11,14 @@ if is_plat("mingw") then
 end
 includes("../coost/src/xmake.lua")
 
-target("append_example")
-    set_kind("binary")
-    add_deps("libco")
-    add_files("snippets/strings/append.cc")
-target_end()
+for _, source in ipairs(os.files("snippets/strings/*.cc")) do
+    target(path.basename(source) .. "_example")
+        set_kind("binary")
+        add_deps("libco")
+        add_files(source)
+        set_rundir("$(projectdir)")
+    target_end()
+end
 
 target("api_tests")
     set_kind("binary")

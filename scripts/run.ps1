@@ -15,7 +15,11 @@ function Invoke-CheckedProgram($Program, [string[]]$Arguments) {
 if ($Action -in 'verify','check-all') {
     Invoke-CheckedProgram xmake @('build')
     New-Item -ItemType Directory -Force "$build/reports" | Out-Null
-    Invoke-CheckedProgram "$build/bin/append_example.exe"
+    foreach ($source in Get-ChildItem snippets/strings -Filter '*.cc' -File) {
+        $name = $source.BaseName + '_example'
+        Write-Host "Running $name"
+        Invoke-CheckedProgram "$build/bin/$name.exe"
+    }
     $report = "$build/reports/unit-tests.xml"
     Invoke-CheckedProgram "$build/bin/api_tests.exe" @('--reporters=junit', "--out=$report")
     [xml]$results = Get-Content -Raw $report

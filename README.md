@@ -2,7 +2,7 @@
 
 A Russian-language guide and API reference for [coost](https://github.com/aqpanaciy/coost). The printable A4 PDF and offline HTML edition share the same [AsciiDoc book](docs/ru/book.adoc).
 
-The preview includes a [chapter on appending text](docs/ru/chapters/first-string.adoc), a [runnable listing](snippets/strings/append.cc), an [independent binary data test](tests/strings/append.cc) and the [licensing appendix](docs/ru/appendices/licensing.adoc).
+Start with the [co::string chapter](docs/ru/chapters/first-string.adoc), its [runnable listings](snippets/strings/), [independent tests](tests/strings/) and the [licensing appendix](docs/ru/appendices/licensing.adoc).
 
 ## License
 
@@ -66,16 +66,29 @@ xmake check-all
 
 | Task | Expected result under `../coost-project/build/` |
 | --- | --- |
-| `xmake verify` | Runs `bin/append_example.exe` and `bin/api_tests.exe`, prints `Hello, coost!` and writes `reports/unit-tests.xml` in JUnit format |
+| `xmake verify` | Runs every string listing and `bin/api_tests.exe`, then writes `reports/unit-tests.xml` in JUnit format |
 | `xmake docs-pdf` | Writes `pdf/coost-reference-ru.pdf` with embedded fonts and bookmarks |
 | `xmake docs-html` | Writes `html/index.html` with embedded styles and SVG |
 | `xmake check-all` | Runs verification followed by both renderers and stops on failure |
 
-To see individual assertions, run `& "$env:COOST_PROJECT/build/bin/api_tests.exe" --success` after verification. A successful preview has one passing test case. Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition.
+To see individual assertions, run `& "$env:COOST_PROJECT/build/bin/api_tests.exe" --success` after verification. Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition.
+
+## String listings
+
+After `xmake verify`, run any listing separately. Each program checks its output data and returns a nonzero status on a mismatch.
+
+| PowerShell command | Expected output | Independent tests |
+| --- | --- | --- |
+| `xmake run binary_example` | `AB size=4 C@3` | [Embedded zeros](tests/strings/append.cc) |
+| `xmake run append_example` | `Hello, coost!` | [Storage and constructors](tests/strings/storage.cc) |
+| `xmake run storage_example` | `ID42 / XD42` | [Copy, move and growth](tests/strings/storage.cc) |
+| `xmake run self_append_example` | `ABCDEFCDEF / ABCDEFCDEF` | [Suffixes with and without growth](tests/strings/self_append.cc) |
+| `xmake run search_example` | `offset=8 route=prod/api/dev` | [Search and replacement](tests/strings/search.cc) |
+| `xmake run format_example` | `id=7 value=1.23 raw=3.125` | [Spelling and numerical accuracy](tests/strings/format.cc) |
 
 ## Reading and contributing
 
-Start with [the Russian chapters](docs/ru/chapters/) and [appendices](docs/ru/appendices/). The first planned chapter covers `co::string`. See [AGENTS.md](AGENTS.md) for the documentation and testing conventions.
+See [AGENTS.md](AGENTS.md) for the chapter template and testing conventions.
 
 | Location | Purpose |
 | --- | --- |
@@ -93,4 +106,4 @@ Use tagged regions from `snippets/` for runnable listings. The project root, ima
 
 To check diagnostics, work in a disposable copy. In the first chapter change `<<licensing>>` to `<<missing-id>>`, then run `xmake docs-html`. Expect a nonzero exit and an invalid reference diagnostic. Restore the source and repeat with a missing tag or file. The unchanged chapter must build successfully.
 
-The listing appends text. The independent test passes an explicit byte count and compares all four bytes, including an embedded zero. Add further test sources under `tests/`. Keep the single doctest entry point in `tests/main.cc`.
+Each file in `snippets/strings/*.cc` defines a target named after its file stem with the suffix `_example`. Add further test sources under `tests/`. Keep the single doctest entry point in `tests/main.cc`.

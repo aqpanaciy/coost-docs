@@ -28,6 +28,16 @@
 4. Link related sections, the API index, the test case and the expected output. Keep shared listings independent of the book language.
 5. Render both formats after content changes. Check for broken references, missing includes, clipped code and tables, Cyrillic glyphs, navigation and printed readability.
 
+## Chapter template
+
+Use [the strings chapter](docs/ru/chapters/first-string.adoc) as the reference. Give each task a stable section ID and a descriptive heading that appears in the table of contents.
+
+1. Introduce the input, the reader's goal and a likely mistake. State the required headers and any setup specific to the task.
+2. Show the smallest useful tagged listing with `indent=0`. Keep the executable's result checks outside the printed region. Give its exact command and observable output.
+3. Explain the output using the relevant signatures, units and ownership rules. Use a table or diagram when readers need to choose between overloads.
+4. Give a boundary or error case, identify revision-specific observations and point to the independent test source. Link related operations using AsciiDoc cross-references.
+5. Add a README entry for the command, output and test. In both formats, follow the contents to the listing and the related section. Verify that copied code, tables and diagrams remain readable.
+
 ## Testing and evidence
 
 - Use C++17 and xmake with MinGW-w64 as the primary toolchain. Verify MSVC separately when applicable. Use doctest for independent checks. Exercise coost's own test runner in a separate executable.
