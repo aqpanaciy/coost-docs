@@ -1,0 +1,74 @@
+extends: default
+page:
+  size: A4
+  margin: [20mm, 20mm, 22mm, 20mm]
+font:
+  catalog:
+    Noto Serif:
+      normal: NotoSerif-Regular.ttf
+      bold: NotoSerif-Bold.ttf
+      italic: NotoSerif-Italic.ttf
+      bold_italic: NotoSerif-BoldItalic.ttf
+    Noto Sans:
+      normal: NotoSans-Regular.ttf
+      bold: NotoSans-Bold.ttf
+      italic: NotoSans-Italic.ttf
+      bold_italic: NotoSans-BoldItalic.ttf
+    JetBrains Mono:
+      normal: JetBrainsMono-Regular.ttf
+      bold: JetBrainsMono-Bold.ttf
+      italic: JetBrainsMono-Italic.ttf
+      bold_italic: JetBrainsMono-BoldItalic.ttf
+base:
+  font-family: Noto Serif
+  font-color: 1D3040
+  font-size: 10.5
+  line-height: 1.35
+heading:
+  font-family: Noto Sans
+  font-color: 144761
+  h2-font-size: 15
+title-page:
+  text-align: left
+  background-color: 10374B
+  title:
+    top: 39%
+    font-family: Noto Sans
+    font-color: 8DE4D9
+    font-style: bold
+    font-size: 56
+    line-height: 1.35
+  subtitle:
+    font-family: Noto Serif
+    font-color: FFFFFF
+    font-style: normal
+    font-size: 21
+  authors:
+    font-family: Noto Sans
+    font-color: FFFFFF
+    margin-top: 40
+  revision:
+    font-family: Noto Sans
+    font-color: 8DE4D9
+code:
+  font-family: JetBrains Mono
+  font-size: 9
+codespan:
+  font-family: JetBrains Mono
+  font-size: 0.88em
+  font-color: 165068
+link:
+  font-color: 125977
+footer:
+  font-family: Noto Sans
+  font-size: 9
+  recto:
+    left:
+      content: 'coost · {coost-revision}'
+    right:
+      content: '{page-number}'
+  verso:
+    left:
+      content: '{page-number}'
+    right:
+      content: 'coost · {coost-revision}'

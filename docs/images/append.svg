@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="62" viewBox="0 0 440 62">
+  <title>Five original bytes and eight appended bytes</title>
+  <rect x="1" y="1" width="168" height="60" fill="#e1edf2" stroke="#154961"/>
+  <rect x="169" y="1" width="270" height="60" fill="#20556a" stroke="#154961"/>
+  <g font-family="JetBrains Mono" font-size="21" text-anchor="middle">
+    <text x="85" y="38" fill="#122d42">Hello</text>
+    <text x="304" y="38" fill="#ffffff">, coost!</text>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= coost: Практическое руководство
+coost-docs contributors
+:doctype: book
+:lang: ru
+:!webfonts:
+:coost-revision: 9f4986a
+:revnumber: 0.1 · coost {coost-revision}
+:version-label: Версия
+:toc:
+:toc-title: Содержание
+:sectnums:
+:chapter-signifier: Глава
+:appendix-caption: Приложение
+:figure-caption: Рисунок
+:table-caption: Таблица
+:source-highlighter: rouge
+:rouge-style: github
+:root: {docdir}/../..
+:imagesdir: {root}/docs/images
+:snippets: {root}/snippets
+
+include::chapters/first-string.adoc[]
+
+include::appendices/licensing.adoc[]

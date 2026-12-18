@@ -5,7 +5,7 @@
 - Keep changes inside this repository. Read coost from `../coost`. Never patch, reset or switch the developer's library checkout to make a test pass. Use a disposable checkout for revision comparisons.
 - Treat `../coost-examples` as optional reference material. The book and its tests must work without that repository.
 - Write the book in Russian under `docs/ru/`. Use English for repository guidance, code, comments, test names and diagnostics. Keep plans, investigations and progress notes in Russian in Notion.
-- Keep generated files, test logs and temporary data under `build/`. Use relative paths. Do not commit machine-specific settings.
+- Use the sibling `../coost-project/` for tools, dependencies, caches, temporary data and generated files. Use its `build/` directory for binaries, publications and reports. Keep portable recipes and sources in this repository.
 
 ## Licensing
 
@@ -37,6 +37,6 @@
 - Report passes, failures and skips separately. For expected failures, check the exit code and diagnostic. Record the dependency revision, compiler version, architecture and build mode. Never claim a platform was verified without a run.
 - When changing the reference revision, review public header differences, rerun affected tests and listings, and update the book and coverage index together.
 
-## Build status
+## Build checks
 
-The repository is scaffolded. Add executable commands to README.md as the corresponding tasks become available and pass from a clean checkout. Until then, describe missing tooling explicitly.
+Follow [README.md](README.md) to initialize the PowerShell environment before invoking xmake. Run `xmake check-all` after changes to shared tooling. Test broken references in a disposable copy. Keep the release outputs separate from failed builds.
