@@ -3,6 +3,13 @@
 #include "co/string.h"
 #include <string>
 
+// Before d5254ea the two-way search split a mixed-case pattern before folding
+// case and could skip a valid match. The lowercase reference finds it at 4.
+TEST_CASE("[regression][strings] ifind handles mixed case in the pattern") {
+    const co::string value("aaaabba");
+    CHECK(value.ifind("Bba") == std::string("aaaabba").find("bba"));
+}
+
 TEST_CASE("[contract][strings] search positions and byte ranges") {
     const std::string bytes("ab\0cdab", 7);
     const co::string s(bytes);

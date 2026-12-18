@@ -66,12 +66,46 @@ xmake check-all
 
 | Task | Expected result under `../coost-project/build/` |
 | --- | --- |
-| `xmake verify` | Runs every string listing and `bin/api_tests.exe`, then writes `reports/unit-tests.xml` in JUnit format |
+| `xmake verify` | Checks the API index, runs the listings and isolated tests, then writes JUnit, JSON and coverage reports |
+| `xmake verify-runner` | Exercises the runner with deliberate faults and writes separate diagnostics to `reports/probes/` |
 | `xmake docs-pdf` | Writes `pdf/coost-reference-ru.pdf` with embedded fonts and bookmarks |
 | `xmake docs-html` | Writes `html/index.html` with embedded styles and SVG |
 | `xmake check-all` | Runs verification followed by both renderers and stops on failure |
 
-To see individual assertions, run `& "$env:COOST_PROJECT/build/bin/api_tests.exe" --success` after verification. Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition.
+Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition.
+
+## Independent checks
+
+Run one module or one evidence type after configuring xmake. A filtered run skips the teaching programs and writes to `reports/groups/<group>/`, leaving the full report intact.
+
+```powershell
+xmake verify --group=strings
+xmake verify --group=contract
+xmake verify --group=characterization
+xmake verify --group=regression
+xmake verify-runner
+```
+
+The runner discovers named doctest cases and starts each selected case in a fresh process. The working directory and temporary environment point to a unique folder under `../coost-project/tmp/`. The child owns its signal handlers and environment. The default process deadline is 15 seconds. The runner captures both output streams and retains raw XML in the directory recorded in the JSON report.
+
+| Report in `../coost-project/build/reports/` | Interpretation |
+| --- | --- |
+| `unit-tests.xml` | JUnit with one element per selected case and a separate assertion count |
+| `summary.json` | Counts, case names, source files, exit codes, diagnostics and working directories |
+| `coverage.csv` | API index with the outcome of each associated check |
+| `coverage.txt` | Reference revision, detected checkout, build toolchain and separate coverage totals |
+
+An empty or entirely skipped selection fails. A skipped case has status `skip`. A known failure (`xfail`) requires exit code 1 and a single failing assertion matching `ExpectedExpression` exactly. An unexpected success (`xpass`), a different failure, an invalid report, a crash or a timeout fails verification. JUnit represents expected failures as skipped and unexpected successes as failures. JSON keeps all outcomes separate.
+
+The runner probes intentionally trigger a wrong expectation, an expected failure, an unexpected success, a skip, an abort and a timeout. They also check isolation and rejection of an empty selection. Their XML describes the deliberate faults. Keep it separate from CI test totals.
+
+## API coverage
+
+The [source index](coverage/api.csv) records a header, signature, book section ID, related listing, test name, evidence type, reference platform, status and rationale. See the [Russian guide and sample API cards](docs/ru/appendices/verification.adoc). The section ID can be appended to the HTML URL after `#`.
+
+The runner compares the inventory with `../coost/include/co/*.h`, checks `gen` separately and validates links to tests, sections and listing files. A `pending` row records a gap. A `mapped` row links evidence to a symbol. Its runtime result is `not-run` when excluded by the current filter.
+
+A header counts once if any linked test passes. A symbol counts only if all its mapped checks pass in the same run. The denominator for symbols is the manually indexed subset, **not an estimate of all public declarations**. For example, the entry for `milo::dtoa` records indirect evidence through `co::dtoa`. The library's own tests and the sibling examples never contribute to these counts.
 
 ## String listings
 

@@ -4,6 +4,9 @@
 #include <string>
 
 namespace {
+// d5254ea addressed a gap in test coverage. A test of a terminated suffix
+// cannot detect truncation in the counted overload. Check both after growth
+// and with spare storage, including a suffix with an embedded zero.
 void check_suffix(bool with_length, bool spare) {
     const std::string input("ABCDEF");
     const auto expected = input + input.substr(2);

@@ -38,6 +38,16 @@ Use [the strings chapter](docs/ru/chapters/first-string.adoc) as the reference. 
 4. Give a boundary or error case, identify revision-specific observations and point to the independent test source. Link related operations using AsciiDoc cross-references.
 5. Add a README entry for the command, output and test. In both formats, follow the contents to the listing and the related section. Verify that copied code, tables and diagrams remain readable.
 
+## API cards and coverage
+
+Use the [append and ifind cards](docs/ru/appendices/verification.adoc) as models. For each card give the task, header, signature, input ranges and preconditions, result and errors, ownership, invalidation, thread and coroutine safety, supported environment, minimal example, command, expected output and links to related operations and tests. Explain why any omitted field does not apply.
+
+- Use `[evidence][module] description` as a unique doctest name. Avoid commas, wildcards and question marks in names. Keep assertions in one case focused on a single behavior.
+- Add one [index](coverage/api.csv) row per symbol and test relationship. Supply a stable AsciiDoc ID and a related listing. Include the declaration or documented promise for a contract, the revision for a characterization, and a defect or coverage gap plus the expected behavior for a regression.
+- Compare semantic values. Ignore unstable PIDs, addresses and exact timings. Never turn a defect into a passing characterization. For a known failing assertion record its exact expression and the reason in the index. Remove the expectation when the fix lands.
+- Use the isolated runner for process-wide changes. Keep temporary data in the case working directory, restore any changes needed within the case and set explicit I/O deadlines shorter than the process limit. A child process cannot restore external resources after a timeout.
+- Run `xmake verify-runner` after runner changes. Check the header inventory against the checkout and report the curated symbol count separately from header coverage. Keep the generator outside both denominators.
+
 ## Testing and evidence
 
 - Use C++17 and xmake with MinGW-w64 as the primary toolchain. Verify MSVC separately when applicable. Use doctest for independent checks. Exercise coost's own test runner in a separate executable.

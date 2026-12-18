@@ -8,5 +8,9 @@ int main() {
     message.append(", coost!");
     co::println(message);
     // end::append[]
-    return message == "Hello, coost!" ? 0 : 1;
+    // tag::repeat[]
+    co::string id("id");
+    id.append(3, '0').append('7');
+    // end::repeat[]
+    return message == "Hello, coost!" && id == "id0007" ? 0 : 1;
 }

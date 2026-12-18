@@ -5,7 +5,7 @@ coost-docs contributors
 :lang: ru
 :!webfonts:
 :coost-revision: 9f4986a
-:revnumber: 0.2 · coost {coost-revision}
+:revnumber: 0.3 · coost {coost-revision}
 :version-label: Версия
 :toc:
 :toc-title: Содержание
@@ -21,5 +21,7 @@ coost-docs contributors
 :snippets: {root}/snippets
 
 include::chapters/first-string.adoc[]
+
+include::appendices/verification.adoc[]
 
 include::appendices/licensing.adoc[]
