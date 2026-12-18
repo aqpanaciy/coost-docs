@@ -1,0 +1,5 @@
+/.xmake/
+/.bundle/
+/vendor/bundle/
+/build/
+/opencode.json
