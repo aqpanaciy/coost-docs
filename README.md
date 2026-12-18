@@ -4,6 +4,8 @@ A Russian-language guide and API reference for [coost](https://github.com/aqpana
 
 Start with the [first program and basic types](docs/ru/chapters/introduction.adoc), then explore [co::string](docs/ru/chapters/first-string.adoc) and [memory, ownership and containers](docs/ru/chapters/memory.adoc). See the [runnable listings](snippets/), [independent tests](tests/) and [licensing appendix](docs/ru/appendices/licensing.adoc).
 
+Continue with [flags, JSON and diagnostics](docs/ru/chapters/application.adoc), [files, processes and clocks](docs/ru/chapters/system.adoc) and [encoding, hashes and random data](docs/ru/chapters/encoding.adoc).
+
 ## License
 
 The original book text, illustrations and diagrams are licensed under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Original code, including listings embedded in the book, tests and build scripts, is licensed under [MIT](LICENSES/MIT.txt).
@@ -83,6 +85,13 @@ xmake verify --group=strings
 xmake verify --group=basics
 xmake verify --group=memory
 xmake verify --group=containers
+xmake verify --group=cli
+xmake verify --group=json
+xmake verify --group=diagnostics
+xmake verify --group=files
+xmake verify --group=system
+xmake verify --group=encoding
+xmake verify --group=random
 xmake verify --group=contract
 xmake verify --group=characterization
 xmake verify --group=regression
@@ -130,6 +139,21 @@ After `xmake verify`, run any listing separately. The runner compares both strea
 | `xmake run self_append_example` | `ABCDEFCDEF / ABCDEFCDEF` | [Suffixes with and without growth](tests/strings/self_append.cc) |
 | `xmake run search_example` | `offset=8 route=prod/api/dev` | [Search and replacement](tests/strings/search.cc) |
 | `xmake run format_example` | `id=7 value=1.23 raw=3.125` | [Spelling and numerical accuracy](tests/strings/format.cc) |
+| `xmake run options_example` | `limit=4 inputs=0` | [Flags and precedence](tests/system/application.cc) |
+| `xmake run document_example` | `first=7 note=true` | [JSON types and syntax](tests/system/application.cc) |
+| `xmake run journal_example` | `warning delivered` | [Severity and flush](tests/system/application.cc) |
+| `xmake run disk_example` | `bytes=3` | [File lifecycle](tests/system/platform.cc) |
+| `xmake run clock_readings_example` | `calendar and timer ready` | [Clocks and process state](tests/system/platform.cc) |
+| `xmake run wire_example` | `AAABAg== -> 258` | [Wire bytes and Base64](tests/system/vectors.cc) |
+| `xmake run digests_example` | `32/64 bytes=8` | [Hash vectors](tests/system/vectors.cc) |
+| `xmake run samples_example` | `first=16385 length=12` | [Seeds and bounds](tests/system/vectors.cc) |
+
+### Windows process checks
+
+Run `xmake run options_example -n=6 in.dat out.dat` for `limit=6 inputs=2`. The [CLI tests](tests/system/application.cc) use fresh processes and private configuration files. The [process tests](tests/system/process.cc) start [system_probe](scripts/system_probe.cc) with a seven-second deadline to check early CLI termination and fatal diagnostics. Use the runner to isolate these checks. Running the probe directly can intentionally abort the process and write crash logs.
+
+The [platform tests](tests/system/platform.cc) also run a fixed local command and temporarily change a signal handler. Only Windows error 1314 during symbolic link creation is reported as a privilege-related skip. Other link failures fail the test. See the JSON and JUnit reports for the reason.
+
 
 ## Reading and contributing
 

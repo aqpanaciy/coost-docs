@@ -83,6 +83,11 @@ function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds
                 $failed[0].Original.Trim() -ceq $ExpectedExpression) { $result.Status = 'xfail' }
         }
     } catch { $result.Detail += ' Missing or incomplete doctest report' }
+    if ($result.Status -eq 'pass' -and $name -ceq '[contract][files] symbolic link points to a separate file' -and
+        $run.Out.TrimEnd() -ceq 'SKIP: Windows 1314 (ERROR_PRIVILEGE_NOT_HELD)') {
+        $result.Status = 'skip'
+        $result.Detail = $run.Out.TrimEnd()
+    }
     if ($ExpectedOutput -and $result.Status -eq 'pass') {
         $difference = Get-OutputDifference $run $ExpectedOutput
         if ($difference) {

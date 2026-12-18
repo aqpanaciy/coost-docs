@@ -20,7 +20,14 @@ for _, source in ipairs(os.files("snippets/**.cc")) do
     target_end()
 end
 
+target("system_probe")
+    set_kind("binary")
+    add_deps("libco")
+    add_files("scripts/system_probe.cc")
+target_end()
+
 target("api_tests")
+    add_deps("system_probe", {inherit = false})
     add_defines('DOCS_BUILD="$(plat)-$(arch)-$(mode)"')
     set_kind("binary")
     add_deps("libco")

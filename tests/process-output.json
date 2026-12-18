@@ -1,4 +1,12 @@
 {
+  "options_example": {"Out":"","Err":"limit=4 inputs=0\n"},
+  "document_example": {"Out":"","Err":"first=7 note=true\n"},
+  "journal_example": {"Out":"","Err":"warning delivered\n"},
+  "disk_example": {"Out":"","Err":"bytes=3\n"},
+  "clock_readings_example": {"Out":"","Err":"calendar and timer ready\n"},
+  "wire_example": {"Out":"","Err":"AAABAg== -> 258\n"},
+  "digests_example": {"Out":"","Err":"32/64 bytes=8\n"},
+  "samples_example": {"Out":"","Err":"first=16385 length=12\n"},
   "[characterization][basics] umbrella header exposes printing with distinct line endings": {"Out":"","Err":"AB\n42\n"},
   "[characterization][memory] static destructor runs once after the test": {"Out":"created\nreturning\ndestroyed\n","Err":""},
   "append_example": {"Out":"","Err":"Hello, coost!\n"},
