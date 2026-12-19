@@ -38,6 +38,8 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
+For more hands-on practice, [coost-examples](https://github.com/aqpanaciy/coost-examples) offers 25 runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. You can build them with xmake on Windows using MinGW-w64 or MSVC.
+
 ## License
 
 The original book text, illustrations and diagrams are licensed under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Original code, including listings embedded in the book, tests and build scripts, is licensed under [MIT](LICENSES/MIT.txt).
