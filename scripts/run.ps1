@@ -33,9 +33,11 @@ if ($Action -in 'verify','check-all') {
         if ($key -cnotin $targets -and $key -cnotin $catalog.name) { throw "Unknown output fixture: $key" }
     }
     if ($Group -eq 'all') {
+        New-Item -ItemType Directory -Force "$dir/listings" | Out-Null
         foreach ($name in $targets) {
             if (!$outputs[$name]) { throw "Missing output fixture: $name" }
             $run = Invoke-Isolated "$build/bin/$name.exe"
+            $run | ConvertTo-Json | Set-Content "$dir/listings/$name.json"
             if ($run.Timeout -or $run.Exit) { throw "$name failed in $($run.Dir): $($run.Err)" }
             $difference = Get-OutputDifference $run $outputs[$name]
             if ($difference) { throw "$name $difference" }
@@ -46,6 +48,7 @@ if ($Action -in 'verify','check-all') {
             $params = @($config)
             if ($price -eq 13) { $params += '-p=13' }
             $run = Invoke-Isolated "$build/bin/orders_example.exe" $params
+            $run | ConvertTo-Json | Set-Content "$dir/listings/orders-price-$price.json"
             $expected = @{ Out=''; Err="amount=$($price * 3) error=invalid item`n" }
             $difference = Get-OutputDifference $run $expected
             if ($run.Timeout -or $run.Exit -or $difference) {

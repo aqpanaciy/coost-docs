@@ -34,6 +34,10 @@ foreach ($key in $files.Keys) {
         Invoke-WebRequest $files[$key] -OutFile $dest
     }
 }
+foreach ($line in Get-Content "$PSScriptRoot/dependencies.sha256") {
+    $hash, $path = $line -split '  ', 2
+    if ((Get-FileHash "$p/$path").Hash -ne $hash) { throw "Dependency checksum mismatch: $path" }
+}
 Push-Location "$PSScriptRoot/.."
 $originalData = $env:ProgramData
 try {

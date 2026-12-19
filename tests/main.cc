@@ -9,7 +9,7 @@ int main(int argc, char** argv) {
 #if defined(__MINGW64__)
         std::printf("MinGW-w64 GCC %s", __VERSION__);
 #elif defined(_MSC_VER)
-        std::printf("MSVC %d", _MSC_VER);
+        std::printf("MSVC %d.%d.%05d", _MSC_VER / 100, _MSC_VER % 100, _MSC_FULL_VER % 100000);
 #else
         std::printf("C++");
 #endif

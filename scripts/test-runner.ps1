@@ -109,6 +109,14 @@ function Write-TestReport($Results, $Directory, $Group) {
         $counts[$status] = @($Results | Where-Object Status -eq $status).Count
     }
     $assertions = [int]($Results | Measure-Object Assertions -Sum).Sum
+    foreach ($case in $Results) {
+        if ($case.Status -in 'pass','skip','xfail' -or !$case.Directory) { continue }
+        $dest = "$Directory/failures/$(Split-Path $case.Directory -Leaf)"
+        New-Item -ItemType Directory -Force $dest | Out-Null
+        $case | ConvertTo-Json | Set-Content "$dest/case.json"
+        Get-ChildItem $case.Directory -File -Recurse -Include *.xml,*.log,*.fatal,diagnostic.txt |
+            Copy-Item -Destination $dest
+    }
     $summary = [ordered]@{ group=$Group; cases=$Results.Count; assertions=$assertions; counts=$counts; results=$Results }
     $summary | ConvertTo-Json -Depth 5 | Set-Content "$Directory/summary.json"
     [xml]$xml = '<testsuites><testsuite name="coost-docs"/></testsuites>'

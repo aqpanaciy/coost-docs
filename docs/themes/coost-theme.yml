@@ -72,3 +72,5 @@ footer:
       content: '{page-number}'
     right:
       content: 'coost · {coost-revision}'
+toc:
+  line-height: 1.32

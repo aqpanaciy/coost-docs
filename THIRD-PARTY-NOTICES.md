@@ -8,11 +8,11 @@ The library is an external dependency. Its [license file](https://github.com/aqp
 
 ## Distribution inventory
 
-The setup script downloads these dependencies to `../coost-project/`. The PDF embeds font subsets. The HTML uses local browser fonts. The test binary uses doctest, which is independent of the book.
+The setup script downloads these dependencies to `../coost-project/`. The PDF embeds font subsets. Both editions include font notices and the common [OFL text](LICENSES/OFL-1.1.txt) in the licensing appendix. The HTML uses local browser fonts. The test binary uses doctest, which is independent of the book.
 
 | Component | Source and copyright | License and local notice |
 | --- | --- | --- |
-| Noto Sans 2.008 and Noto Serif 2.007 | [Noto fonts](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac), Google LLC (2015–2021) and The Noto Project Authors (2018) | SIL OFL 1.1, `fonts/Noto-OFL.txt` |
+| Noto Sans 2.008 and Noto Serif 2.007 | [Noto fonts](https://github.com/notofonts/noto-fonts/tree/ffebf8c1ee449e544955a7e813c54f9b73848eac), Google LLC (2015–2021 and 2015–2022) and The Noto Project Authors (2018) | SIL OFL 1.1, `fonts/Noto-OFL.txt` |
 | JetBrains Mono 2.305 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono/tree/19371302b95d218af43299bce79ddbddd0bc364d), The JetBrains Mono Project Authors (2020) | SIL OFL 1.1, `fonts/JetBrainsMono-OFL.txt` |
 | doctest 2.4.12 | [doctest](https://github.com/doctest/doctest/tree/1da23a3e8119ec5cce4f9388e91b065e20bf06f5), Viktor Kirilov (2016–2023) | MIT, `include/doctest/LICENSE.txt` |
 

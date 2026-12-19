@@ -43,10 +43,10 @@ The reference revision is `c64b156ef56ed67b67099875c90bfe930849b7b9` (35 public 
 
 Use PowerShell 7, Git, xmake and Windows tar with 7z support. For C++ checks, put MinGW-w64 g++ on PATH. The tested versions are PowerShell 7.7, xmake 3.1.2 and GCC 16.2.0. Use a trusted checkout because AsciiDoc includes local files and the build runs project code.
 
-Run all commands from the root of `coost-docs`. Use a checkout containing the reference commit. Until it is published, clone from a local repository containing the fix. For a fresh workspace, replace the source path below with that repository.
+Run all commands from the root of `coost-docs`. For a fresh workspace, clone the pinned library beside this repository. Leave existing developer checkouts untouched.
 
 ```powershell
-git clone "path/to/coost" ../coost
+git clone https://github.com/aqpanaciy/coost.git ../coost
 git -C ../coost checkout --detach c64b156ef56ed67b67099875c90bfe930849b7b9
 ```
 
@@ -81,6 +81,23 @@ xmake check-all
 | `xmake check-all` | Runs verification followed by both renderers and stops on failure |
 
 Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition. If a Windows viewer locks the previous PDF, the build prints a warning and writes `pdf/coost-reference-ru-<version>.pdf` instead.
+
+## Local release verification
+
+Use a fresh sibling layout for each compiler. Do not share the build directory between jobs. The library must be clean at [the pinned commit](scripts/coost.rev). After setup, run one command in each copy from PowerShell 7.
+
+```powershell
+# Primary job, with w64devkit on PATH
+pwsh -NoProfile -File scripts/release.ps1 -Toolchain mingw
+# Separate copy, with Visual Studio C++ x64 tools installed
+pwsh -NoProfile -File scripts/release.ps1 -Toolchain msvc
+```
+
+Both jobs run the harness self-tests, all listings, all independent cases including slow tests, then render both editions. The [CI workflow](.github/workflows/verify.yml) runs both jobs on Windows. The MinGW job uses w64devkit 2.11.0. MSVC comes from the Windows image. Actual tool versions are recorded for each run. Setup checks fonts and doctest against [SHA-256 digests](scripts/dependencies.sha256).
+
+Under `../coost-project/build/` each job writes `pdf/coost-reference-ru.pdf`, a standalone `html/index.html`, `reports/build.json` and `SHA256SUMS`. The reports include stage logs, listing output, per-case results, JUnit and coverage. The probes subdirectory deliberately includes simulated failures and timeouts. Use the top-level summary for library results. Review skips, the documentation revision and its modified flag before distributing an edition. A local build does not publish a release.
+
+When changing coost, compare `git -C ../coost diff OLD NEW -- include/co` and the two isolated `reports/summary.json` files by test name, status and assertion count. Review behavioral differences before updating `scripts/coost.rev`, the book revision, notices, index, examples and tests together.
 
 ## Independent checks
 

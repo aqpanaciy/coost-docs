@@ -6,7 +6,9 @@ local build = path.join(work, "build")
 set_targetdir(path.join(build, "bin"))
 set_objectdir(path.join(build, "obj"))
 add_includedirs("../coost/include")
-if is_plat("mingw") then
+if is_plat("windows") then
+    add_cxflags("/utf-8", "/EHsc")
+elseif is_plat("mingw") then
     add_defines("_WIN32_WINNT=0x0600")
 end
 includes("../coost/src/xmake.lua")

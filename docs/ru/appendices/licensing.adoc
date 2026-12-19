@@ -26,3 +26,36 @@ https://creativecommons.org/licenses/by-sa/4.0/legalcode.en[полного те�
 уведомление об авторских правах и текст разрешения.
 
 include::../../../LICENSES/MIT.txt[]
+
+<<<
+
+[[font-licenses]]
+=== Шрифты и сторонние материалы
+
+В PDF встроены подмножества Noto Sans 2.008, Noto Serif 2.007 и JetBrains Mono 2.305. В HTML используются доступные читателю шрифты. Ниже приведены уведомления из файлов шрифтов и их дистрибутивов, затем общий текст лицензии SIL OFL 1.1.
+
+* Noto Sans и Noto Serif. Copyright 2015-2021 Google LLC. All Rights Reserved. Noto Sans также содержит уведомление Copyright 2015-2022 Google LLC. All Rights Reserved.
+* Copyright 2018 The Noto Project Authors (github.com/googlei18n/noto-fonts)
+* Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Библиотека https://github.com/aqpanaciy/coost[coost] (Alvin Yih) и тестовая среда doctest (Viktor Kirilov) подключаются отдельно. В книгу включены собственные примеры проекта.
+
+[subs="specialchars"]
+include::../../../LICENSES/OFL-1.1.txt[lines=1]
+
+include::../../../LICENSES/OFL-1.1.txt[lines=4..19]
+
+<<<
+
+include::../../../LICENSES/OFL-1.1.txt[lines=20..30]
+
+[subs="specialchars"]
+include::../../../LICENSES/OFL-1.1.txt[lines=31..34]
+
+include::../../../LICENSES/OFL-1.1.txt[lines=36..44]
+
+include::../../../LICENSES/OFL-1.1.txt[lines=45..59]
+
+<<<
+
+include::../../../LICENSES/OFL-1.1.txt[lines=60..-1]

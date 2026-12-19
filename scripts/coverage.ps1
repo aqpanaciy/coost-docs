@@ -43,11 +43,19 @@ function Write-CoverageReport($Index, $Results, $Directory) {
         if (git -C ../coost status --porcelain) { $checkout += ' (modified)' }
     }
 
+    $buildInfo = Invoke-Isolated "$build/bin/api_tests.exe" @('--build-info')
+    if ($buildInfo.Exit -or $buildInfo.Timeout) { throw 'Cannot determine test toolchain' }
+    $info = $buildInfo.Out
+    $platform = if ($info.StartsWith('MSVC ')) { 'windows-msvc-x64' }
+        elseif ($info.StartsWith('MinGW-w64 ')) { 'windows-mingw-x86_64' }
+        else { throw "Unsupported build: $info" }
     $mapped = foreach ($row in $Index) {
         $state = if (!$row.Test) { 'pending' }
             elseif (!$outcomes.ContainsKey($row.Test)) { 'not-run' }
             else { $outcomes[$row.Test] }
-        $row | Select-Object *, @{n='Result';e={$state}}
+        $copy = $row.PSObject.Copy()
+        $copy.Platform = $platform
+        $copy | Select-Object *, @{n='Result';e={$state}}
     }
     $mapped | Export-Csv "$Directory/coverage.csv"
     $headers = @($Index.Header | Where-Object { $_ -ne 'gen' } | Sort-Object -Unique)
@@ -56,9 +64,6 @@ function Write-CoverageReport($Index, $Results, $Directory) {
     $symbols = @($mapped | Where-Object { $_.Symbol -and $_.Header -ne 'gen' } | Group-Object Header,Symbol)
     $verified = @($symbols | Where-Object { @($_.Group | Where-Object Result -ne 'pass').Count -eq 0 })
     $generator = ($mapped | Where-Object Header -eq gen).Result -join ', '
-    $buildInfo = Invoke-Isolated "$build/bin/api_tests.exe" @('--build-info')
-    if ($buildInfo.Exit -or $buildInfo.Timeout) { throw 'Cannot determine test toolchain' }
-    $info = $buildInfo.Out
     $lines = @(
         "coost reference: $revision, checkout: $checkout"
         "Build: $($info.Trim())"
