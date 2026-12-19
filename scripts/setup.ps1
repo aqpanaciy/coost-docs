@@ -8,7 +8,7 @@ if (!(Test-Path "$rubyBin/ruby.exe")) {
     if ((Get-FileHash $archive).Hash -ne '228d698c2311dee6207017634faac64a07b7208cdc7a6a50972c4b19d9153a42') {
         throw 'Ruby archive checksum mismatch'
     }
-    tar -xf $archive -C $p
+    & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $p
     if ($LASTEXITCODE) { throw 'Ruby extraction failed' }
 }
 $noto = 'https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac'
