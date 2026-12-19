@@ -10,12 +10,45 @@ if is_plat("mingw") then
     add_defines("_WIN32_WINNT=0x0600")
 end
 includes("../coost/src/xmake.lua")
+includes("../coost/gen/xmake.lua")
+
+local generated = path.join(build, "generated")
+target("order_header")
+    set_kind("phony")
+    set_default(false)
+    set_policy("build.fence", true)
+    add_deps("gen")
+    on_build(function (target)
+        import("core.project.depend")
+        local tool = path.absolute(target:dep("gen"):targetfile())
+        local schema = path.absolute("schema/orders.proto")
+        local header = path.join(generated, "orders.h")
+        depend.on_changed(function ()
+            os.mkdir(generated)
+            -- A parse failure can return zero without producing a header.
+            if os.isfile(header) then os.rm(header) end
+            os.vrunv(tool, {schema}, {curdir = generated})
+            assert(os.isfile(header), "Missing orders.h")
+        end, {dependfile = header .. ".d", files = {schema, tool},
+              changed = not os.isfile(header) or target:is_rebuilt()})
+    end)
+target_end()
+
+local function use_orders()
+    add_deps("order_header")
+    add_includedirs(generated)
+end
 
 for _, source in ipairs(os.files("snippets/**.cc")) do
     target(path.basename(source) .. "_example")
         set_kind("binary")
         add_deps("libco")
         add_files(source)
+        if path.basename(source) == "orders" then
+            use_orders()
+            add_includedirs("service")
+            add_files("service/*.cc")
+        end
         set_rundir("$(projectdir)")
     target_end()
 end
@@ -27,6 +60,9 @@ target("system_probe")
 target_end()
 
 target("api_tests")
+    use_orders()
+    add_files("service/*.cc")
+    add_includedirs("snippets/network", "service")
     add_deps("system_probe", {inherit = false})
     add_defines('DOCS_BUILD="$(plat)-$(arch)-$(mode)"')
     set_kind("binary")

@@ -41,6 +41,22 @@ if ($Action -in 'verify','check-all') {
             if ($difference) { throw "$name $difference" }
             Write-Host "$name $(($run.Out + $run.Err).Trim())"
         }
+        $config = (Resolve-Path schema/prices.conf).Path
+        foreach ($price in 11,13) {
+            $params = @($config)
+            if ($price -eq 13) { $params += '-p=13' }
+            $run = Invoke-Isolated "$build/bin/orders_example.exe" $params
+            $expected = @{ Out=''; Err="amount=$($price * 3) error=invalid item`n" }
+            $difference = Get-OutputDifference $run $expected
+            if ($run.Timeout -or $run.Exit -or $difference) {
+                throw "Order price $price failed in $($run.Dir): $difference $($run.Err)"
+            }
+            $log = Get-Content -Raw "$($run.Dir)/coost-network/orders_example.log"
+            foreach ($marker in 'order accepted units=3','order rejected','server stopped: 127.0.0.1:') {
+                if (!$log.Contains($marker)) { throw "Missing $marker in $($run.Dir)" }
+            }
+            Write-Host "Order configuration and log verified for price $price"
+        }
     }
     $results = @(foreach ($case in $catalog) {
         if ($Action -eq 'verify' -and $Group -ne 'slow' -and $case.name -match '^\[\w+\]\[slow\]') { continue }

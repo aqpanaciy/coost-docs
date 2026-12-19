@@ -8,6 +8,8 @@ Continue with [flags, JSON and diagnostics](docs/ru/chapters/application.adoc), 
 
 The [concurrency chapter](docs/ru/chapters/concurrency.adoc) covers bound callbacks, thread coordination, coroutine scheduling, resource pools and timed tasks. Its [scheduler diagram](docs/images/scheduler.svg) follows a coroutine through suspension and wake-up.
 
+The [network chapter](docs/ru/chapters/network.adoc) takes a request from a length-prefixed TCP frame to a [generated order service](service/) with configuration, JSON validation and logging. See the [request diagram](docs/images/orders.svg).
+
 ## License
 
 The original book text, illustrations and diagrams are licensed under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Original code, including listings embedded in the book, tests and build scripts, is licensed under [MIT](LICENSES/MIT.txt).
@@ -99,6 +101,10 @@ xmake verify --group=threads
 xmake verify --group=coroutines
 xmake verify --group=tasks
 xmake verify --group=slow
+xmake verify --group=sockets
+xmake verify --group=tcp
+xmake verify --group=rpc
+xmake verify --group=generated
 xmake verify --group=contract
 xmake verify --group=characterization
 xmake verify --group=regression
@@ -160,6 +166,28 @@ After `xmake verify`, run any listing separately. The runner compares both strea
 | `xmake run switching_example` | `resume=true timer=true` | [Wake-up and timeout](tests/concurrency/coroutines.cc) |
 | `xmake run reuse_example` | `reused=19` | [Resource lifetime](tests/concurrency/coroutines.cc) |
 | `xmake run scheduled_example` | `completed=true` | [Timed callbacks and stop](tests/concurrency/tasks.cc) |
+| `xmake run frames_example` | `frame=hello` | [TCP frames, EOF and timeout](tests/network/sockets.cc) |
+| `xmake run packets_example` | `sizes=3/1` | [UDP messages and sender](tests/network/sockets.cc) |
+| `xmake run echo_example` | `echo=X stopped` | [Clients and shutdown](tests/network/tcp.cc) |
+| `xmake run manual_example` | `bytes=5` | [Manual registration and failure](tests/network/rpc.cc) |
+| `xmake run orders_example` | `amount=21 error=invalid item` | [Generated service and restart](tests/network/rpc.cc) |
+
+### Loopback and generated RPC
+
+The [Windows loopback harness](snippets/network/local.h) uses one scheduler and an 11-second deadline. It asks Winsock for ephemeral ports on `127.0.0.1` or `::1`. Higher-level servers must bind again after the temporary socket closes. A competing bind can still fail the run. Keep IPv6 loopback enabled.
+
+The IPv6 test uses an explicit wake-up connection. On Windows with coost `9f4986a`, native IPv6 stop hung after the echo and client shutdown. Run `./scripts/ipv6-stop.ps1` separately to capture exactly one native attempt and one workaround attempt with six-second deadlines. See `build/reports/ipv6-stop/result.json` under `../coost-project` for revision, exit codes, timeout flags, output and log directories. A forced exit is not a successful stop. The native probe stays outside the normal passing test count.
+
+The [schema](schema/orders.proto) uses coost's own syntax. The `order_header` target builds `gen`, tracks changes to the tool and schema, and creates `../coost-project/build/generated/orders.h` before compiling either consumer. From the configured shell, run the following commands.
+
+```powershell
+xmake build -j 6 orders_example
+xmake run orders_example schema/prices.conf
+xmake run orders_example schema/prices.conf -p=13
+pwsh -File scripts/verify-gen.ps1
+```
+
+The configuration sets the price to 11 and the CLI overrides it with 13. Expect `amount=33` and `amount=39` respectively, both followed by `error=invalid item` for the second request. Unfiltered verification checks both runs and their logs. The generator script uses a clean export of the local library HEAD and a fresh copy of the documentation sources in `../coost-project/tmp/`. It verifies both the initial build and incremental regeneration after changing the field type in the copy. Run it in a child shell with `pwsh -File scripts/verify-gen.ps1` to keep the current shell environment unchanged.
 
 ### Concurrency and timing
 

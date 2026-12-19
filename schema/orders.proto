@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: MIT
+// tag::schema[]
+package shop
+
+service Orders {
+    total
+}
+
+object Item {
+    string sku
+    int units
+}
+// end::schema[]

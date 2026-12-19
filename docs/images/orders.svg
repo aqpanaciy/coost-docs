@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="154" viewBox="0 0 440 154">
+  <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+  <title>Order request, validation and response</title>
+  <g stroke="#20556a" stroke-width="2" fill="none">
+    <path d="M130 42 H156 L150 37 M156 42 L150 47 M280 42 H306 L300 37 M306 42 L300 47"/>
+    <path d="M370 68 V120 H311 M129 120 H70 V72 M65 78 L70 72 L75 78"/>
+  </g>
+  <g text-anchor="middle" font-family="JetBrains Mono" font-size="12">
+    <rect x="10" y="14" width="120" height="54" rx="4" fill="#e1edf2" stroke="#154961"/>
+    <text x="70" y="35" fill="#154961">Client</text>
+    <text x="70" y="54" fill="#122d42">Item</text>
+    <rect x="160" y="14" width="120" height="54" rx="4" fill="#e1edf2" stroke="#154961"/>
+    <text x="220" y="35" fill="#154961">RPC</text>
+    <text x="220" y="54" fill="#122d42">Orders.total</text>
+    <rect x="310" y="14" width="120" height="54" rx="4" fill="#e1edf2" stroke="#154961"/>
+    <text x="370" y="35" fill="#154961">Service</text>
+    <text x="370" y="54" fill="#122d42">1 .. 100</text>
+    <rect x="129" y="98" width="182" height="44" rx="4" fill="#154961"/>
+    <text x="220" y="124" fill="#ffffff">amount | error</text>
+  </g>
+</svg>
