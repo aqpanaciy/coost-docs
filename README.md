@@ -57,7 +57,7 @@ In each new shell, load the environment before running xmake. It routes temporar
 ./scripts/setup.ps1
 ```
 
-Setup unpacks RubyInstaller 3.4.13-1 locally, uses Bundler 2.6.9 with Gemfile.lock and downloads pinned fonts and doctest 2.4.12. To render just the book, run either command below. No compiler configuration is required.
+Setup uses `%SystemRoot%\System32\tar.exe` to unpack RubyInstaller 3.4.13-1 even when w64devkit comes first on `PATH`. It uses Bundler 2.6.9 with Gemfile.lock and downloads pinned fonts and doctest 2.4.12. To render just the book, run either command below. No compiler configuration is required.
 
 ```powershell
 xmake docs-pdf
@@ -235,7 +235,7 @@ On timeout, inspect `Detail` and `Directory` in `summary.json` for the case para
 
 Run `xmake run options_example -n=6 in.dat out.dat` for `limit=6 inputs=2`. The [CLI tests](tests/system/application.cc) use fresh processes and private configuration files. The [process tests](tests/system/process.cc) start [system_probe](scripts/system_probe.cc) with a seven-second deadline to check early CLI termination and fatal diagnostics. Use the runner to isolate these checks. Running the probe directly can intentionally abort the process and write crash logs.
 
-The [platform tests](tests/system/platform.cc) also run a fixed local command and temporarily change a signal handler. Only Windows error 1314 during symbolic link creation is reported as a privilege-related skip. Other link failures fail the test. See the JSON and JUnit reports for the reason.
+The [platform tests](tests/system/platform.cc) also run a fixed local command and temporarily change a signal handler. The symbolic link test uses `FindFirstFileW` to check the reparse attribute and the `IO_REPARSE_TAG_SYMLINK` tag on both compilers. Only Windows error 1314 during symbolic link creation is reported as a privilege-related skip. Other link failures fail the test. See the JSON and JUnit reports for the reason.
 
 
 ## Reading and contributing
