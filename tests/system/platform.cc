@@ -65,7 +65,13 @@ TEST_CASE("[contract][files] symbolic link points to a separate file") {
     }
     CAPTURE(code);
     REQUIRE(linked);
-    CHECK(std::filesystem::is_symlink("link"));
+    // Inspect the link itself and distinguish symlinks from other reparse points.
+    WIN32_FIND_DATAW entry{};
+    const HANDLE search = FindFirstFileW(L"link", &entry);
+    REQUIRE(search != INVALID_HANDLE_VALUE);
+    CHECK(FindClose(search) != 0);
+    REQUIRE((entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
+    CHECK(entry.dwReserved0 == IO_REPARSE_TAG_SYMLINK);
     CHECK(fs::file("link", 'r').read(6) == "target");
     REQUIRE(fs::rm("link"));
     CHECK(fs::exists("source"));
