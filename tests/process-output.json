@@ -1,4 +1,10 @@
 {
+  "callbacks_example": {"Out":"","Err":"sum=7\n"},
+  "workers_example": {"Out":"","Err":"old=1 count=5\n"},
+  "mailbox_example": {"Out":"","Err":"value=17\n"},
+  "switching_example": {"Out":"","Err":"resume=true timer=true\n"},
+  "reuse_example": {"Out":"","Err":"reused=19\n"},
+  "scheduled_example": {"Out":"","Err":"completed=true\n"},
   "options_example": {"Out":"","Err":"limit=4 inputs=0\n"},
   "document_example": {"Out":"","Err":"first=7 note=true\n"},
   "journal_example": {"Out":"","Err":"warning delivered\n"},

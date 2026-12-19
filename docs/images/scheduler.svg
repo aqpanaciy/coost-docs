@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="166" viewBox="0 0 460 166">
+  <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+  <title>Coroutine dispatch and wake-up on the owning scheduler</title>
+  <g stroke="#246782" stroke-width="2" fill="none">
+    <path d="M108 38 H159 M151 33 L159 38 L151 43 M284 38 H335 M327 33 L335 38 L327 43"/>
+    <path d="M394 58 V106 M389 98 L394 106 L399 98"/>
+    <path d="M108 131 H159 M151 126 L159 131 L151 136 M224 111 V63 M219 71 L224 63 L229 71"/>
+    <path d="M340 131 H315 V52 H289 M297 47 L289 52 L297 57" stroke-dasharray="4 3"/>
+  </g>
+  <g font-family="JetBrains Mono" font-size="13" text-anchor="middle">
+    <rect x="10" y="18" width="98" height="40" rx="5" fill="#e1edf2" stroke="#154961"/>
+    <text x="59" y="43" fill="#122d42">go(f)</text>
+    <rect x="164" y="18" width="120" height="40" rx="5" fill="#154961" stroke="#154961"/>
+    <text x="224" y="43" fill="#ffffff">scheduler</text>
+    <rect x="340" y="18" width="108" height="40" rx="5" fill="#e1edf2" stroke="#154961"/>
+    <text x="394" y="43" fill="#122d42">f()</text>
+    <rect x="340" y="111" width="108" height="40" rx="5" fill="#e1edf2" stroke="#154961"/>
+    <text x="394" y="136" fill="#122d42">yield()</text>
+    <rect x="164" y="111" width="120" height="40" rx="5" fill="#e1edf2" stroke="#154961"/>
+    <text x="224" y="136" fill="#122d42">ready</text>
+    <rect x="10" y="111" width="98" height="40" rx="5" fill="#e1edf2" stroke="#154961"/>
+    <text x="59" y="136" fill="#122d42">resume(c)</text>
+  </g>
+</svg>

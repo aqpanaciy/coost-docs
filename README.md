@@ -6,6 +6,8 @@ Start with the [first program and basic types](docs/ru/chapters/introduction.ado
 
 Continue with [flags, JSON and diagnostics](docs/ru/chapters/application.adoc), [files, processes and clocks](docs/ru/chapters/system.adoc) and [encoding, hashes and random data](docs/ru/chapters/encoding.adoc).
 
+The [concurrency chapter](docs/ru/chapters/concurrency.adoc) covers bound callbacks, thread coordination, coroutine scheduling, resource pools and timed tasks. Its [scheduler diagram](docs/images/scheduler.svg) follows a coroutine through suspension and wake-up.
+
 ## License
 
 The original book text, illustrations and diagrams are licensed under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Original code, including listings embedded in the book, tests and build scripts, is licensed under [MIT](LICENSES/MIT.txt).
@@ -92,6 +94,11 @@ xmake verify --group=files
 xmake verify --group=system
 xmake verify --group=encoding
 xmake verify --group=random
+xmake verify --group=callbacks
+xmake verify --group=threads
+xmake verify --group=coroutines
+xmake verify --group=tasks
+xmake verify --group=slow
 xmake verify --group=contract
 xmake verify --group=characterization
 xmake verify --group=regression
@@ -147,6 +154,20 @@ After `xmake verify`, run any listing separately. The runner compares both strea
 | `xmake run wire_example` | `AAABAg== -> 258` | [Wire bytes and Base64](tests/system/vectors.cc) |
 | `xmake run digests_example` | `32/64 bytes=8` | [Hash vectors](tests/system/vectors.cc) |
 | `xmake run samples_example` | `first=16385 length=12` | [Seeds and bounds](tests/system/vectors.cc) |
+| `xmake run callbacks_example` | `sum=7` | [Binding and lifetime](tests/concurrency/threads.cc) |
+| `xmake run workers_example` | `old=1 count=5` | [Events and atomic operations](tests/concurrency/threads.cc) |
+| `xmake run mailbox_example` | `value=17` | [Message delivery](tests/concurrency/coroutines.cc) |
+| `xmake run switching_example` | `resume=true timer=true` | [Wake-up and timeout](tests/concurrency/coroutines.cc) |
+| `xmake run reuse_example` | `reused=19` | [Resource lifetime](tests/concurrency/coroutines.cc) |
+| `xmake run scheduled_example` | `completed=true` | [Timed callbacks and stop](tests/concurrency/tasks.cc) |
+
+### Concurrency and timing
+
+The fast run (`xmake verify`) includes immediate tasks. Periodic and local calendar checks run separately with `xmake verify --group=slow`. Use `xmake check-all` to include both in the main report and render the book. The calendar test targets a local time four seconds ahead and allows scheduling jitter. Clock changes can affect this check.
+
+Each coroutine scenario runs in fresh processes with one and four schedulers. Use a host exposing at least four logical CPUs. The tests check the actual scheduler count after flag parsing. The mailbox combines a queue, mutex and event because this coost revision has no public channel type. Tests compare all 64 message IDs and verify timer wake-up and resource reuse independently.
+
+On timeout, inspect `Detail` and `Directory` in `summary.json` for the case parameters, flushed checkpoints and working directory. Reproduce a scenario through the isolated runner. Running the entire native test binary directly shares the global scheduler between cases.
 
 ### Windows process checks
 

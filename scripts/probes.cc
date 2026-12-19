@@ -25,6 +25,8 @@ TEST_CASE("[probe] crash") {
 }
 
 TEST_CASE("[probe] timeout") {
+    std::fputs("schedulers=4 phase=waiting\n", stderr);
+    std::fflush(stderr);
     std::this_thread::sleep_for(std::chrono::seconds(30));
 }
 

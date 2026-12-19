@@ -62,7 +62,7 @@ function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds
     $result.Detail = "exit=$($run.Exit) $($run.Err)"
     if ($run.Timeout) {
         $result.Status = 'timeout'
-        $result.Detail = "Exceeded $Seconds seconds"
+        $result.Detail = "Exceeded $Seconds seconds. $name. $($run.Err.Trim())"
         return $result
     }
     try {
@@ -165,6 +165,9 @@ function Test-Runner($Exe, $Directory) {
         if ($result.Status -ne $wanted[$id]) { throw "Unexpected classification: $id" }
         if ($id -eq 'crash' -and (!$result.Exit -or $result.Detail -notmatch 'probe: abort')) {
             throw 'Missing crash diagnostic'
+        }
+        if ($id -eq 'timeout' -and $result.Detail -notmatch 'schedulers=4 phase=waiting') {
+            throw 'Missing timeout parameters or checkpoint'
         }
         if ($id -in 'fail','xpass','crash','timeout') {
             $rejected = $false
