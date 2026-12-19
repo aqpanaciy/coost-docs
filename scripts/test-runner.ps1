@@ -44,6 +44,10 @@ function Get-TestCatalog($Exe) {
 function Get-OutputDifference($Run, $Expected) {
     foreach ($stream in 'Out','Err') {
         $actual = $Run.$stream.Replace("`r`n","`n")
+        if ($stream -eq 'Err' -and $Expected.Contains('ErrPattern')) {
+            if ($actual -cnotmatch $Expected.ErrPattern) { return "Unexpected stderr: $actual" }
+            continue
+        }
         if (!$actual.Equals($Expected[$stream], [StringComparison]::Ordinal)) {
             return "Unexpected $stream stream: $(ConvertTo-Json -InputObject $actual -Compress) expected $(ConvertTo-Json -InputObject $Expected[$stream] -Compress)"
         }
@@ -152,6 +156,11 @@ function Test-Runner($Exe, $Directory) {
         Invoke-TestCase $Exe $case $expected $limit
     })
     Write-TestReport $results $Directory 'runner-probes'
+    $sample = @{Out=''; Err="time=23 us`n"}
+    $pattern = @{Out=''; ErrPattern='^time=\d+ us\n$'}
+    if (Get-OutputDifference $sample $pattern) { throw 'Variable timing was rejected' }
+    $sample.Err = "missing`n"
+    if (!(Get-OutputDifference $sample $pattern)) { throw 'Missing timing was accepted' }
     $wrongOutput = Invoke-TestCase $Exe ($catalog | Where-Object name -eq '[probe] isolation') '' -ExpectedOutput @{Out="missing`n"; Err=''}
     if ($wrongOutput.Status -ne 'fail' -or $wrongOutput.Detail -notlike 'Unexpected Out stream*') {
         throw 'Missing process output was accepted'

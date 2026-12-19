@@ -10,6 +10,8 @@ The [concurrency chapter](docs/ru/chapters/concurrency.adoc) covers bound callba
 
 The [network chapter](docs/ru/chapters/network.adoc) takes a request from a length-prefixed TCP frame to a [generated order service](service/) with configuration, JSON validation and logging. See the [request diagram](docs/images/orders.svg).
 
+The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
+
 ## License
 
 The original book text, illustrations and diagrams are licensed under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Original code, including listings embedded in the book, tests and build scripts, is licensed under [MIT](LICENSES/MIT.txt).
@@ -171,6 +173,21 @@ After `xmake verify`, run any listing separately. The runner compares both strea
 | `xmake run echo_example` | `echo=X stopped` | [Clients and shutdown](tests/network/tcp.cc) |
 | `xmake run manual_example` | `bytes=5` | [Manual registration and failure](tests/network/rpc.cc) |
 | `xmake run orders_example` | `amount=21 error=invalid item` | [Generated service and restart](tests/network/rpc.cc) |
+
+### Developer tools
+
+Build the programs with `xmake build`. Run `xmake verify --group=tools` for the four independent process checks in [programs.cc](tests/tools/programs.cc). The native runner stays in its own executable. Exit codes below refer to the program itself.
+
+| Command | Expected result |
+| --- | --- |
+| `xmake run checks_example` | Both groups, `Nice! All tests passed!`, exit 0 |
+| `xmake run checks_example -packet` | Only packet, `EXPECT_EQ(bytes, 3) passed`, exit 0 |
+| `xmake run checks_example -packet -inject` | Intentional failure in length, `EXPECT_EQ(bytes, 3) failed: 2 vs 3`, exit 1 |
+| `xmake run assembly_example` | `verified id=42`, then append and stream with ns/iter, iters/s and speedup, exit 0 |
+
+Use an anchored `ErrPattern` in the output fixtures only for variable stderr such as timings. The child tests also check individual diagnostics and table cells. Do not compare measured speeds to a threshold.
+
+The [reference appendix](docs/ru/appendices/reference.adoc) links to the examples. Each render generates the alphabetical index from [api.csv](coverage/api.csv) and validates the three header tables against [scope.csv](coverage/scope.csv). Keep one scope note per header plus gen, in display order. Update the split and captions when the public inventory changes.
 
 ### Loopback and generated RPC
 

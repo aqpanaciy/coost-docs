@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+# Derive navigation from the same mappings as the test report.
+param([Parameter(Mandatory)][string]$Destination)
+
+$rows = Import-Csv coverage/api.csv | Where-Object Status -eq mapped
+$headers = @(Get-ChildItem ../coost/include/co -File -Filter '*.h' -Name)
+if (Compare-Object ($headers + 'gen') ($rows.Header | Sort-Object -Unique) -CaseSensitive) {
+    throw 'The reference must cover every public header and gen'
+}
+$entries = foreach ($row in $rows) {
+    $label = $row.Symbol -creplace '^co::','' -replace '\(.*$',''
+    $key = $label.TrimStart('_').ToUpperInvariant()
+    # Avoid an AsciiDoc cross reference delimiter inside the operator name.
+    $label = $label.Replace('operator<<','operator&lt;&lt;').Replace('__','&#95;&#95;')
+    [pscustomobject]@{ Letter=$key[0]; Label=$label; Section=$row.Section }
+}
+$index = foreach ($letter in ($entries | Group-Object Letter | Sort-Object Name)) {
+    $links = foreach ($item in ($letter.Group | Sort-Object Label,Section -Unique)) {
+        $name = $item.Label
+        if ($name -eq 'string::append' -and $item.Section -ne 'append-length') {
+            $name += " ($($item.Section))"
+        }
+        if ($name -eq 'bind') {
+            $name += $(if ($item.Section -eq 'net-packets') { ' (UDP)' } else { ' (TCP)' })
+        }
+        "xref:$($item.Section)[$name]"
+    }
+    "*$($letter.Name)*  " + ($links -join ' · ')
+    ''
+}
+$index | Set-Content "$Destination/symbols.adoc" -Encoding utf8
+
+# Each scope note must point to a listed example for that header.
+$scope = Import-Csv coverage/scope.csv
+if ($scope.Count -ne $headers.Count + 1 -or
+    (Compare-Object ($headers + 'gen') ($scope.Header | Sort-Object -Unique) -CaseSensitive)) {
+    throw 'Review the scope notes for the current inventory'
+}
+foreach ($item in $scope) {
+    if (!$item.Note -or !($rows | Where-Object { $_.Header -ceq $item.Header -and $_.Section -ceq $item.Section })) {
+        throw "Missing scope note or example for $($item.Header)"
+    }
+}
+foreach ($part in 0,1,2) {
+    $table = foreach ($item in ($scope | Select-Object -Skip ($part * 12) -First 12)) {
+        "|xref:$($item.Section)[$($item.Header)] |$($item.Note)"
+    }
+    $table | Set-Content "$Destination/headers-$part.adoc" -Encoding utf8
+}

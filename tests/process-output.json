@@ -1,4 +1,6 @@
 {
+  "checks_example": {"Out":"","ErrPattern":"^> begin test: packet[\\s\\S]+> begin test: queue_size[\\s\\S]+Nice! All tests passed!\\n$"},
+  "assembly_example": {"Out":"","ErrPattern":"^verified id=42\\n[\\s\\S]+ns/iter.+iters/s.+speedup[\\s\\S]+append.+\\n.+stream.+\\n$"},
   "orders_example": {"Out":"","Err":"amount=21 error=invalid item\n"},
   "manual_example": {"Out":"","Err":"bytes=5\n"},
   "echo_example": {"Out":"","Err":"echo=X stopped\n"},

@@ -72,11 +72,12 @@ if ($Action -in 'verify','check-all') {
 function Build-Edition($format, $output, [string[]]$options) {
     $dir = "$build/$format"
     New-Item -ItemType Directory -Force $dir | Out-Null
+    & "$PSScriptRoot/reference.ps1" -Destination $dir
     $staged = "$dir/pending.$format"
     # Asciidoctor reports unresolved internal references at INFO in verbose mode.
     $env:ProgramData = $env:BUNDLE_USER_HOME
     $cli = @('exec','asciidoctor','-v','--failure-level','INFO','-S','unsafe',
-             '-a','reproducible','-a','data-uri','-o',$staged)
+             '-a',"reference-dir=$dir",'-a','reproducible','-a','data-uri','-o',$staged)
     Invoke-CheckedProgram bundle ($cli + $options + @('docs/ru/book.adoc'))
     try {
         [IO.File]::Move($staged, "$dir/$output", $true)
