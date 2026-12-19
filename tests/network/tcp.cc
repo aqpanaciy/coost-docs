@@ -5,7 +5,7 @@
 #include <cstdio>
 
 namespace {
-void exercise(const char* ip, bool ipv6) {
+void exercise(const char* ip) {
     REQUIRE(local::init());
     const uint16 port = local::port(ip);
     REQUIRE(port != 0);
@@ -46,17 +46,7 @@ void exercise(const char* ip, bool ipv6) {
         if (!local::drain(server)) std::_Exit(125);
         std::fputs("phase=stop\n", stderr);
         std::fflush(stderr);
-        co::wait_group wake(ipv6 ? 1 : 0);
-        if (ipv6) {
-            co::go([ip, port, wake] {
-                co::tcp_client trigger(ip, port);
-                trigger.connect(local::ms);
-                trigger.close();
-                wake.done();
-            });
-        }
         server.stop();
-        wake.wait();
         co::tcp_client probe(ip, port);
         return !probe.connect(250) && !probe.connected();
     });
@@ -68,5 +58,5 @@ void exercise(const char* ip, bool ipv6) {
 }
 }
 
-TEST_CASE("[contract][tcp] IPv4 clients finish before native stop") { exercise("127.0.0.1", false); }
-TEST_CASE("[characterization][tcp] IPv6 clients finish with explicit wake") { exercise("::1", true); }
+TEST_CASE("[contract][tcp] IPv4 clients finish before native stop") { exercise("127.0.0.1"); }
+TEST_CASE("[regression][tcp] IPv6 stop returns without a helper connection") { exercise("::1"); }

@@ -35,17 +35,17 @@ git -C ../coost rev-parse HEAD
 git -C ../coost status --short
 ```
 
-The initial reference revision is `9f4986a02ba8987e5a87117dc546d11937416b9e` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
+The reference revision is `c64b156ef56ed67b67099875c90bfe930849b7b9` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
 ## Build on Windows x64
 
 Use PowerShell 7, Git, xmake and Windows tar with 7z support. For C++ checks, put MinGW-w64 g++ on PATH. The tested versions are PowerShell 7.7, xmake 3.1.2 and GCC 16.2.0. Use a trusted checkout because AsciiDoc includes local files and the build runs project code.
 
-Run all commands from the root of `coost-docs`. If the library is missing, run these two commands once in a workspace with no existing `../coost` directory.
+Run all commands from the root of `coost-docs`. Use a checkout containing the reference commit. Until it is published, clone from a local repository containing the fix. For a fresh workspace, replace the source path below with that repository.
 
 ```powershell
-git clone https://github.com/aqpanaciy/coost.git ../coost
-git -C ../coost checkout --detach 9f4986a02ba8987e5a87117dc546d11937416b9e
+git clone "path/to/coost" ../coost
+git -C ../coost checkout --detach c64b156ef56ed67b67099875c90bfe930849b7b9
 ```
 
 In each new shell, load the environment before running xmake. It routes temporary files, xmake configuration and Ruby dependencies to the sibling `coost-project` directory. Run setup on the first build and after dependency changes. It needs network access to GitHub and RubyGems.
@@ -176,7 +176,7 @@ After `xmake verify`, run any listing separately. The runner compares both strea
 
 The [Windows loopback harness](snippets/network/local.h) uses one scheduler and an 11-second deadline. It asks Winsock for ephemeral ports on `127.0.0.1` or `::1`. Higher-level servers must bind again after the temporary socket closes. A competing bind can still fail the run. Keep IPv6 loopback enabled.
 
-The IPv6 test uses an explicit wake-up connection. On Windows with coost `9f4986a`, native IPv6 stop hung after the echo and client shutdown. Run `./scripts/ipv6-stop.ps1` separately to capture exactly one native attempt and one workaround attempt with six-second deadlines. See `build/reports/ipv6-stop/result.json` under `../coost-project` for revision, exit codes, timeout flags, output and log directories. A forced exit is not a successful stop. The native probe stays outside the normal passing test count.
+The IPv6 regression calls `stop()` directly after all three clients disconnect. Windows with coost `9f4986a` previously hung there. Run `./scripts/ipv6-stop.ps1` for isolated IPv4 and IPv6 probes. Add `-IncludeWildcard` only when brief listeners on all interfaces are appropriate. The wildcard probes connect locally and close accepted sockets without exchanging data. Each process has six seconds. See `build/reports/native-stop/result.json` under `../coost-project` for addresses, logs, exit codes and timeout flags.
 
 The [schema](schema/orders.proto) uses coost's own syntax. The `order_header` target builds `gen`, tracks changes to the tool and schema, and creates `../coost-project/build/generated/orders.h` before compiling either consumer. From the configured shell, run the following commands.
 

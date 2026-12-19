@@ -11,35 +11,33 @@ static void echo(sock_t fd) {
 }
 
 int main(int argc, char** argv) {
-    const bool native = argc == 2 && std::strcmp(argv[1], "native") == 0;
+    const char* mode = argc == 2 ? argv[1] : "v6";
+    const bool any = !std::strcmp(mode, "any4") || !std::strcmp(mode, "any6");
+    const bool v4 = !std::strcmp(mode, "v4") || !std::strcmp(mode, "any4");
+    const char* peer = v4 ? "127.0.0.1" : "::1";
+    const char* bind_ip = any ? (v4 ? "0.0.0.0" : "::") : peer;
     if (!local::setup(argc, argv)) return 1;
-    const auto port = local::port("::1");
+    const auto port = local::port(bind_ip);
     if (!port) return 2;
-    co::tcp_server server("::1", port);
-    server.on_connection(echo).start();
+    co::tcp_server server(bind_ip, port);
+    server.on_connection([any](sock_t fd) {
+        if (any) co::close(fd);
+        else echo(fd);
+    }).start();
     return local::run([&] {
-        co::tcp_client client("::1", port);
+        co::tcp_client client(peer, port);
         char reply;
-        const bool ok = client.connect(local::ms) &&
-            client.send("X", 1, local::ms) == 1 &&
-            client.recvn(&reply, 1, local::ms) == 1 && reply == 'X';
+        const bool ok = client.connect(local::ms) && (any
+            ? client.recv(&reply, 1, local::ms) == 0
+            : client.send("X", 1, local::ms) == 1 &&
+              client.recvn(&reply, 1, local::ms) == 1 && reply == 'X');
+        // tag::stop[]
         client.close();
         if (!local::drain(server) || !ok) return false;
-        if (native) co::println("echo=ok connections=0 before-stop port=", port);
-        // tag::wake[]
-        co::wait_group pending(native ? 0 : 1);
-        if (!native) {
-            co::go([port, pending] {
-                co::tcp_client wake("::1", port);
-                wake.connect(1500);
-                wake.close();
-                pending.done();
-            });
-        }
+        if (argc == 2) co::println("before-stop bind=", bind_ip, " port=", port);
         server.stop();
-        pending.wait();
-        // end::wake[]
-        co::println("echo=X stopped");
+        // end::stop[]
+        co::println(any ? "EOF stopped" : "echo=X stopped");
         return server.conn_num() == 0;
     }) ? 0 : 3;
 }

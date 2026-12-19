@@ -4,8 +4,8 @@ coost-docs contributors
 :doctype: book
 :lang: ru
 :!webfonts:
-:coost-revision: 9f4986a
-:revnumber: 0.7 · coost {coost-revision}
+:coost-revision: c64b156
+:revnumber: 0.7.1 · coost {coost-revision}
 :version-label: Версия
 :toc:
 :toc-title: Содержание
