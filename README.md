@@ -2,6 +2,32 @@
 
 A Russian-language guide and API reference for [coost](https://github.com/aqpanaciy/coost). The printable A4 PDF and offline HTML edition share the same [AsciiDoc book](docs/ru/book.adoc).
 
+## Download and verify the book
+
+Open the [latest GitHub release](https://github.com/aqpanaciy/coost-docs/releases/latest). Under **Assets**, save the book archive and its matching checksum file in the same folder. For example, version 0.9.1 provides `coost-docs-0.9.1.zip` and `coost-docs-0.9.1.zip.sha256`. The **Source code** archives contain the project sources.
+
+Open a terminal in the download folder. Use either command below, replacing `0.9.1` with the version you downloaded.
+
+**PowerShell**
+
+```powershell
+$zip = 'coost-docs-0.9.1.zip'
+$expected = (Get-Content -LiteralPath "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
+$actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
+if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
+"$zip OK"
+```
+
+**Shell with sha256sum**
+
+```sh
+sha256sum -c coost-docs-0.9.1.zip.sha256
+```
+
+If verification fails, download both files again from the same release. Once you see `OK`, extract the ZIP and open `pdf/coost-reference-ru.pdf` for printing or `html/index.html` for offline reading.
+
+## Explore the book
+
 Start with the [first program and basic types](docs/ru/chapters/introduction.adoc), then explore [co::string](docs/ru/chapters/first-string.adoc) and [memory, ownership and containers](docs/ru/chapters/memory.adoc). See the [runnable listings](snippets/), [independent tests](tests/) and [licensing appendix](docs/ru/appendices/licensing.adoc).
 
 Continue with [flags, JSON and diagnostics](docs/ru/chapters/application.adoc), [files, processes and clocks](docs/ru/chapters/system.adoc) and [encoding, hashes and random data](docs/ru/chapters/encoding.adoc).
