@@ -243,3 +243,67 @@ gen,276,nested,[contract][generated] standard fields preserve nested values and 
 gen,179,from_json,[contract][generated] standard fields preserve nested values and wide integers
 gen,179,from_json,[characterization][generated] absent fields and repeated decoding need caller policy
 gen,219,as_json,[contract][generated] standard fields preserve nested values and wide integers
+mem.h,26,co::alloc,[contract][memory] growth preserves the old bytes
+mem.h,131,co::unique::unique,[contract][memory] moving unique transfers destruction
+mem.h,184,co::unique::get,[contract][memory] moving unique transfers destruction
+mem.h,190,co::unique::operator bool,[contract][memory] moving unique transfers destruction
+mem.h,246,co::shared::shared,[contract][memory] shared destroys only at last release
+mem.h,251,co::shared::shared,[contract][memory] shared destroys only at last release
+mem.h,300,co::shared::get,[contract][memory] shared destroys only at last release
+mem.h,306,co::shared::operator bool,[contract][memory] shared destroys only at last release
+clist.h,13,co::clist::clist,[contract][containers] empty and single node operations preserve identity
+stl.h,25,co::less<const char*>::operator(),[contract][containers] keys compare contents and copies survive mutation
+stl.h,40,co::greater<const char*>::operator(),[contract][containers] keys compare contents and copies survive mutation
+stl.h,54,co::hash<const char*>::operator(),[contract][containers] keys compare contents and copies survive mutation
+string.h,59,co::string::npos,[characterization][strings] reverse search bounds the final byte
+string.h,78,co::string::string,[contract][strings] growing storage preserves the initialized prefix
+string.h,84,co::string::string,[contract][strings] append repeats the requested byte
+string.h,86,co::string::string,[contract][strings] self append uses the original suffix across growth
+string.h,135,co::string::data,[contract][encoding] Base64 matches padded and binary vectors
+string.h,53,co::decimal::decimal,[characterization][strings] dtoa spelling in 9f4986a
+string.h,362,co::string::operator<<,[characterization][strings] dtoa spelling in 9f4986a
+string.h,398,co::string::compare,[contract][strings] search positions and byte ranges
+string.h,406,co::string::compare,[contract][strings] search positions and byte ranges
+string.h,474,co::string::find,[contract][strings] search positions and byte ranges
+string.h,492,co::string::find,[contract][strings] search positions and byte ranges
+json.h,145,json::any::operator=,[contract][json] deep copy outlives the source and preserves array order
+json.h,391,json::any::operator[],[contract][json] deep copy outlives the source and preserves array order
+json.h,169,json::any::any,[contract][json] deep copy outlives the source and preserves array order
+json.h,260,json::any::get,[contract][json] deep copy outlives the source and preserves array order
+json.h,182,json::any::is_bool,[contract][json] typed fields survive a round trip
+json.h,184,json::any::is_double,[contract][json] typed fields survive a round trip
+json.h,185,json::any::is_string,[contract][json] typed fields survive a round trip
+json.h,186,json::any::is_array,[contract][json] typed fields survive a round trip
+json.h,187,json::any::is_object,[contract][json] typed fields survive a round trip
+json.h,193,json::any::as_bool,[contract][json] typed fields survive a round trip
+json.h,228,json::any::as_double,[contract][json] typed fields survive a round trip
+json.h,248,json::any::as_string,[contract][json] typed fields survive a round trip
+json.h,355,json::any::object_size,[contract][json] typed fields survive a round trip
+json.h,209,json::any::as_int64,[contract][generated] standard fields preserve nested values and wide integers
+json.h,498,json::parse,[contract][generated] generated object and RPC preserve typed values
+json.h,450,json::any::operator==,[contract][generated] order service rejects invalid units and restarts
+json.h,453,json::any::operator==,[contract][generated] order service rejects invalid units and restarts
+json.h,365,json::any::add_member,[characterization][rpc] manual method rejects invalid requests and unknown names
+fs.h,106,fs::file::seek_beg,[contract][files] directory and seek agree with native file contents
+fs.h,107,fs::file::seek_cur,[contract][files] directory and seek agree with native file contents
+fs.h,108,fs::file::seek_end,[contract][files] directory and seek agree with native file contents
+fs.h,117,fs::file::file,[contract][files] symbolic link points to a separate file
+log.h,67,log::debug::debug,[characterization][diagnostics] severity threshold and close flush the file
+log.h,80,log::info::info,[characterization][diagnostics] severity threshold and close flush the file
+log.h,93,log::warn::warn,[characterization][diagnostics] severity threshold and close flush the file
+log.h,106,log::error::error,[characterization][diagnostics] severity threshold and close flush the file
+sock.h,30,co::sockaddr::valid,[contract][sockets] UDP preserves boundaries and sender endpoint
+tcp.h,30,co::tcp_client::close,[contract][tcp] IPv4 clients finish before native stop
+tcp.h,40,co::tcp_client::send,[contract][tcp] IPv4 clients finish before native stop
+tcp.h,61,co::tcp_server::on_connection,[contract][tcp] IPv4 clients finish before native stop
+tcp.h,67,co::tcp_server::start,[contract][tcp] IPv4 clients finish before native stop
+rpc.h,39,co::rpc_server::add_service,[contract][generated] order service rejects invalid units and restarts
+rpc.h,40,co::rpc_server::start,[contract][generated] order service rejects invalid units and restarts
+rpc.h,41,co::rpc_server::stop,[contract][generated] order service rejects invalid units and restarts
+mem.h,132,co::unique::~unique,[contract][memory] assignment releases the replaced owner exactly once
+mem.h,256,co::shared::~shared,[contract][memory] assignment releases the replaced owner exactly once
+string.h,1105,co::operator==,[contract][strings] binary append and comparisons use value semantics
+string.h,1113,co::operator==,[contract][strings] append repeats the requested byte
+string.h,1133,co::operator!=,[characterization][tools] assembly compares equal strings and reports two rows
+flag.h,69,DEF_bool,[characterization][tools] a failed expectation reports the case and values
+log.h,132,log::check::check,[characterization][diagnostics] check records the supplied message
