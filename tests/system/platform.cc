@@ -53,6 +53,28 @@ TEST_CASE("[characterization][files] missing file preserves the Windows error co
     CHECK(fs::mtime("missing.bin") == -1);
 }
 
+namespace {
+void check_link(const wchar_t* path) {
+    // MinGW can report false from is_symlink. Query the entry itself on Windows.
+    WIN32_FIND_DATAW entry{};
+    const HANDLE search = FindFirstFileW(path, &entry);
+    REQUIRE(search != INVALID_HANDLE_VALUE);
+    CHECK(FindClose(search) != 0);
+    REQUIRE((entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
+    CHECK(entry.dwReserved0 == IO_REPARSE_TAG_SYMLINK);
+    std::string contents;
+    std::ifstream(std::filesystem::path(path)) >> contents;
+    CHECK(contents == "target");
+}
+
+void check_removed(const char* path) {
+    CHECK(std::filesystem::symlink_status(path).type() == std::filesystem::file_type::not_found);
+    std::string contents;
+    std::ifstream("source") >> contents;
+    CHECK(contents == "target");
+}
+}
+
 TEST_CASE("[contract][files] symbolic link points to a separate file") {
     std::ofstream("source") << "target";
     REQUIRE(fs::exists("source"));
@@ -65,26 +87,19 @@ TEST_CASE("[contract][files] symbolic link points to a separate file") {
     }
     CAPTURE(code);
     REQUIRE(linked);
-    // Inspect the link itself and distinguish symlinks from other reparse points.
-    WIN32_FIND_DATAW entry{};
-    const HANDLE search = FindFirstFileW(L"link", &entry);
-    REQUIRE(search != INVALID_HANDLE_VALUE);
-    CHECK(FindClose(search) != 0);
-    REQUIRE((entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
-    CHECK(entry.dwReserved0 == IO_REPARSE_TAG_SYMLINK);
+    check_link(L"link");
     CHECK(fs::file("link", 'r').read(6) == "target");
     REQUIRE(fs::rm("link"));
     CHECK(fs::exists("source"));
-    CHECK(std::filesystem::symlink_status("link").type() == std::filesystem::file_type::not_found);
-    std::string contents;
-    std::ifstream("source") >> contents;
-    CHECK(contents == "target");
+    check_removed("link");
     REQUIRE(fs::symlink(std::string("source"), std::string("second")));
-    CHECK(std::filesystem::is_symlink("second"));
+    check_link(L"second");
     REQUIRE(fs::rm(std::string("second")));
+    check_removed("second");
     REQUIRE(fs::symlink(co::string("source"), co::string("third")));
-    CHECK(std::filesystem::is_symlink("third"));
+    check_link(L"third");
     REQUIRE(fs::rm(co::string("third")));
+    check_removed("third");
     CHECK(std::filesystem::file_size("source") == 6);
 }
 
