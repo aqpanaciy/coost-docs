@@ -80,7 +80,8 @@ $info.exceptions = @($summary.results | Where-Object Status -ne pass | Select-Ob
 $info.listings = @(Get-ChildItem snippets -Recurse -Filter *.cc).Count
 $info | ConvertTo-Json -Depth 5 | Set-Content "$reports/build.json"
 $files = @('pdf/coost-reference-ru.pdf','html/index.html','reports/build.json',
-           'reports/sources.sha256','reports/summary.json','reports/unit-tests.xml','reports/coverage.csv','reports/coverage.txt')
+           'reports/sources.sha256','reports/summary.json','reports/unit-tests.xml','reports/coverage.csv',
+           'reports/coverage.txt','reports/overloads.csv','reports/generator.json')
 $files | ForEach-Object {
     $file = $_
     (Get-FileHash "$build/$file").Hash.ToLowerInvariant() + "  $file"

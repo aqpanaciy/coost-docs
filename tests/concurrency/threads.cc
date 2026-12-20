@@ -78,3 +78,16 @@ TEST_CASE("[contract][threads] compare and swap returns the previous value") {
     CHECK(co::atomic_cas(&state, 17, 20) == 18);
     CHECK(co::atomic_load(&state) == 18);
 }
+
+TEST_CASE("[contract][threads] a moved event retains its initial signal") {
+    co::sync_event original(false, true);
+    co::sync_event moved(std::move(original));
+    CHECK(moved.wait(200));
+    CHECK_FALSE(moved.wait(15));
+    const auto id = co::thread_id();
+    CHECK(id == co::thread_id());
+    uint32 other = id;
+    std::thread worker([&] { other = co::thread_id(); });
+    worker.join();
+    CHECK(other != id);
+}

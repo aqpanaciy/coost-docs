@@ -1,0 +1,245 @@
+Header,Line,Symbol,Test
+string.h,226,co::string::append(const string&),[contract][strings] self append uses the original suffix across growth
+string.h,510,"co::string::find(const string&,size_t) const",[contract][strings] slices and bounded searches match binary strings
+string.h,514,"co::string::find(const std::string&,size_t) const",[contract][strings] slices and bounded searches match binary strings
+string.h,666,co::string::substr(size_t) const,[contract][strings] slices and bounded searches match binary strings
+string.h,670,"co::string::substr(size_t,size_t) const",[contract][strings] slices and bounded searches match binary strings
+base64.h,10,co::base64_decode,[contract][encoding] empty input and bad blocks share the empty result
+base64.h,16,co::base64_encode,[contract][encoding] empty input and bad blocks share the empty result
+base64.h,20,co::base64_encode,[contract][encoding] empty input and bad blocks share the empty result
+base64.h,28,co::base64_decode,[contract][encoding] empty input and bad blocks share the empty result
+base64.h,32,co::base64_decode,[contract][encoding] empty input and bad blocks share the empty result
+json.h,438,json::any::parse_from,[contract][json] nested input respects the supplied byte range
+json.h,441,json::any::parse_from,[contract][json] nested input respects the supplied byte range
+json.h,160,json::any::dup,[contract][json] deep copy outlives the source and preserves array order
+json.h,303,json::any::push_back,[contract][json] deep copy outlives the source and preserves array order
+json.h,316,json::any::remove,[contract][json] deep copy outlives the source and preserves array order
+json.h,327,json::any::erase,[contract][json] deep copy outlives the source and preserves array order
+json.h,351,json::any::array_size,[contract][json] deep copy outlives the source and preserves array order
+mem.h,44,co::zalloc,[contract][memory] page boundary growth preserves the entire prefix
+mem.h,136,co::unique::operator=,[contract][memory] assignment releases the replaced owner exactly once
+mem.h,258,co::shared::operator=,[contract][memory] assignment releases the replaced owner exactly once
+mem.h,319,co::shared::ref_count,[contract][memory] assignment releases the replaced owner exactly once
+atomic.h,33,co::atomic_store,[contract][threads] atomic operations distinguish old and new values
+atomic.h,41,co::atomic_swap,[contract][threads] atomic operations distinguish old and new values
+atomic.h,51,co::atomic_compare_swap,[contract][threads] atomic operations distinguish old and new values
+atomic.h,73,co::atomic_bool_cas,[contract][threads] atomic operations distinguish old and new values
+atomic.h,78,co::atomic_add,[contract][threads] atomic operations distinguish old and new values
+atomic.h,85,co::atomic_sub,[contract][threads] atomic operations distinguish old and new values
+atomic.h,97,co::atomic_dec,[contract][threads] atomic operations distinguish old and new values
+atomic.h,109,co::atomic_fetch_sub,[contract][threads] atomic operations distinguish old and new values
+atomic.h,116,co::atomic_fetch_inc,[contract][threads] atomic operations distinguish old and new values
+atomic.h,121,co::atomic_fetch_dec,[contract][threads] atomic operations distinguish old and new values
+atomic.h,126,co::atomic_or,[contract][threads] atomic operations distinguish old and new values
+atomic.h,133,co::atomic_and,[contract][threads] atomic operations distinguish old and new values
+atomic.h,140,co::atomic_xor,[contract][threads] atomic operations distinguish old and new values
+atomic.h,147,co::atomic_fetch_or,[contract][threads] atomic operations distinguish old and new values
+atomic.h,154,co::atomic_fetch_and,[contract][threads] atomic operations distinguish old and new values
+atomic.h,161,co::atomic_fetch_xor,[contract][threads] atomic operations distinguish old and new values
+atomic.h,102,co::atomic_fetch_add,[contract][threads] concurrent fetch add hands out distinct tickets
+fs.h,74,fs::rm,[contract][files] directory and seek agree with native file contents
+fs.h,78,fs::rm,[contract][files] directory and seek agree with native file contents
+fs.h,86,fs::mv,[contract][files] directory and seek agree with native file contents
+fs.h,145,fs::file::size,[contract][files] directory and seek agree with native file contents
+fs.h,154,fs::file::open,[contract][files] directory and seek agree with native file contents
+fs.h,160,fs::file::seek,[contract][files] directory and seek agree with native file contents
+fs.h,206,fs::dir::open,[contract][files] directory and seek agree with native file contents
+fs.h,207,fs::dir::close,[contract][files] directory and seek agree with native file contents
+fs.h,212,fs::dir::all,[contract][files] directory and seek agree with native file contents
+tcp.h,27,co::tcp_client::connected,[contract][tcp] same IPv4 client reconnects until stop
+tcp.h,28,co::tcp_client::connect,[contract][tcp] same IPv4 client reconnects until stop
+tcp.h,29,co::tcp_client::disconnect,[contract][tcp] same IPv4 client reconnects until stop
+tcp.h,36,co::tcp_client::recvn,[contract][tcp] same IPv4 client reconnects until stop
+tcp.h,69,co::tcp_server::conn_num,[contract][tcp] same IPv4 client reconnects until stop
+tcp.h,27,co::tcp_client::connected,[regression][tcp] same IPv6 client reconnects until stop
+tcp.h,28,co::tcp_client::connect,[regression][tcp] same IPv6 client reconnects until stop
+tcp.h,29,co::tcp_client::disconnect,[regression][tcp] same IPv6 client reconnects until stop
+tcp.h,36,co::tcp_client::recvn,[regression][tcp] same IPv6 client reconnects until stop
+tcp.h,69,co::tcp_server::conn_num,[regression][tcp] same IPv6 client reconnects until stop
+rpc.h,61,co::rpc_client::call,[characterization][rpc] refused connection can leave an earlier answer visible
+string.h,591,co::string::find_first_of,[contract][strings] set searches handle every start position
+string.h,593,co::string::find_first_of,[contract][strings] set searches handle every start position
+string.h,597,co::string::find_first_of,[contract][strings] set searches handle every start position
+string.h,601,co::string::find_first_of,[contract][strings] set searches handle every start position
+string.h,606,co::string::find_first_not_of,[contract][strings] set searches handle every start position
+string.h,608,co::string::find_first_not_of,[contract][strings] set searches handle every start position
+string.h,612,co::string::find_first_not_of,[contract][strings] set searches handle every start position
+string.h,616,co::string::find_first_not_of,[contract][strings] set searches handle every start position
+string.h,620,co::string::find_first_not_of,[contract][strings] set searches handle every start position
+string.h,622,co::string::find_last_of,[contract][strings] set searches handle every start position
+string.h,624,co::string::find_last_of,[contract][strings] set searches handle every start position
+string.h,628,co::string::find_last_of,[contract][strings] set searches handle every start position
+string.h,632,co::string::find_last_of,[contract][strings] set searches handle every start position
+string.h,636,co::string::find_last_not_of,[contract][strings] set searches handle every start position
+string.h,638,co::string::find_last_not_of,[contract][strings] set searches handle every start position
+string.h,642,co::string::find_last_not_of,[contract][strings] set searches handle every start position
+string.h,646,co::string::find_last_not_of,[contract][strings] set searches handle every start position
+string.h,650,co::string::find_last_not_of,[contract][strings] set searches handle every start position
+string.h,550,co::string::rfind(char) const,[characterization][strings] reverse search bounds the final byte
+string.h,555,"co::string::rfind(char,size_t) const",[characterization][strings] reverse search bounds the final byte
+string.h,570,"co::string::rfind(const char*,size_t,size_t) const",[characterization][strings] reverse search bounds the final byte
+string.h,578,"co::string::rfind(const char*,size_t) const",[characterization][strings] reverse search bounds the final byte
+string.h,582,"co::string::rfind(const string&,size_t) const",[characterization][strings] reverse search bounds the final byte
+string.h,586,"co::string::rfind(const std::string&,size_t) const",[characterization][strings] reverse search bounds the final byte
+string.h,234,co::string::append(const std::string&),[contract][strings] binary append and comparisons use value semantics
+string.h,257,co::string::operator+=,[contract][strings] binary append and comparisons use value semantics
+string.h,265,co::string::push_back,[contract][strings] binary append and comparisons use value semantics
+string.h,267,co::string::pop_back,[contract][strings] binary append and comparisons use value semantics
+string.h,151,co::string::back,[contract][strings] binary append and comparisons use value semantics
+string.h,154,co::string::front,[contract][strings] binary append and comparisons use value semantics
+string.h,157,co::string::operator[],[contract][strings] binary append and comparisons use value semantics
+string.h,402,co::string::compare,[contract][strings] binary append and comparisons use value semantics
+string.h,410,co::string::contains,[contract][strings] binary append and comparisons use value semantics
+string.h,418,co::string::contains,[contract][strings] binary append and comparisons use value semantics
+string.h,422,co::string::contains,[contract][strings] binary append and comparisons use value semantics
+string.h,430,co::string::starts_with,[contract][strings] binary append and comparisons use value semantics
+string.h,438,co::string::starts_with,[contract][strings] binary append and comparisons use value semantics
+string.h,442,co::string::starts_with,[contract][strings] binary append and comparisons use value semantics
+string.h,450,co::string::ends_with,[contract][strings] binary append and comparisons use value semantics
+string.h,458,co::string::ends_with,[contract][strings] binary append and comparisons use value semantics
+string.h,462,co::string::ends_with,[contract][strings] binary append and comparisons use value semantics
+string.h,1101,co::operator==,[contract][strings] binary append and comparisons use value semantics
+string.h,1121,co::operator!=,[contract][strings] binary append and comparisons use value semantics
+string.h,1141,co::operator<,[contract][strings] binary append and comparisons use value semantics
+string.h,1157,co::operator>,[contract][strings] binary append and comparisons use value semantics
+string.h,1181,co::operator<=,[contract][strings] binary append and comparisons use value semantics
+string.h,1201,co::operator>=,[contract][strings] binary append and comparisons use value semantics
+fs.h,150,fs::file::open,[contract][files] bounded read leaves guard bytes untouched at EOF
+fs.h,162,"fs::file::read(void*,size_t)",[contract][files] bounded read leaves guard bytes untouched at EOF
+co.h,38,co::sched,[contract][coroutines] copied mutex and event share state across suspension
+co.h,62,co::on_stack,[contract][coroutines] copied mutex and event share state across suspension
+co.h,84,co::mutex::mutex,[contract][coroutines] copied mutex and event share state across suspension
+co.h,89,co::mutex::lock,[contract][coroutines] copied mutex and event share state across suspension
+co.h,91,co::mutex::unlock,[contract][coroutines] copied mutex and event share state across suspension
+co.h,93,co::mutex::try_lock,[contract][coroutines] copied mutex and event share state across suspension
+co.h,125,co::event::event,[contract][coroutines] copied mutex and event share state across suspension
+co.h,136,co::event::notify_all,[contract][coroutines] copied mutex and event share state across suspension
+co.h,137,co::event::reset,[contract][coroutines] copied mutex and event share state across suspension
+co.h,160,co::wait_group::add,[contract][coroutines] copied mutex and event share state across suspension
+clist.h,21,co::clist::push_front,[contract][containers] merging and moving nodes preserve identity
+clist.h,35,co::clist::push_front,[contract][containers] merging and moving nodes preserve identity
+clist.h,62,co::clist::push_back,[contract][containers] merging and moving nodes preserve identity
+clist.h,110,co::clist::move_front,[contract][containers] merging and moving nodes preserve identity
+clist.h,124,co::clist::move_back,[contract][containers] merging and moving nodes preserve identity
+clist.h,141,co::clist::swap,[contract][containers] merging and moving nodes preserve identity
+clist.h,151,co::clist::for_each,[contract][containers] merging and moving nodes preserve identity
+stl.h,24,co::less<const char*>,[contract][containers] keys compare contents and copies survive mutation
+stl.h,39,co::greater<const char*>,[contract][containers] keys compare contents and copies survive mutation
+stl.h,53,co::hash<const char*>,[contract][containers] keys compare contents and copies survive mutation
+stl.h,85,co::priority_queue,[contract][containers] keys compare contents and copies survive mutation
+stl.h,110,co::multiset,[contract][containers] keys compare contents and copies survive mutation
+stl.h,117,co::hash_map,[contract][containers] keys compare contents and copies survive mutation
+stl.h,124,co::hash_set,[contract][containers] keys compare contents and copies survive mutation
+mem.h,368,co::stl_allocator,[contract][memory] allocator works across vector growth and rebinding
+mem.h,415,co::operator==,[contract][memory] allocator works across vector growth and rebinding
+mem.h,420,co::operator!=,[contract][memory] allocator works across vector growth and rebinding
+md5.h,31,co::md5_ctx_t,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,38,co::md5_init,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,39,co::md5_update,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,40,co::md5_final,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,44,co::md5digest,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,52,co::md5digest,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,59,co::md5digest,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,63,co::md5digest,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,67,co::md5digest,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,72,co::md5sum,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,86,co::md5sum,[contract][encoding] incremental digests match fixed binary vectors
+md5.h,90,co::md5sum,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,12,co::sha256_ctx_t,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,18,co::sha256_init,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,19,co::sha256_update,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,20,co::sha256_final,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,24,co::sha256digest,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,32,co::sha256digest,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,39,co::sha256digest,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,43,co::sha256digest,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,47,co::sha256digest,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,53,co::sha256sum,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,67,co::sha256sum,[contract][encoding] incremental digests match fixed binary vectors
+sha256.h,71,co::sha256sum,[contract][encoding] incremental digests match fixed binary vectors
+flag.h,24,flag::set_value,[contract][cli] parse callbacks observe the before and after values
+flag.h,27,flag::run_after_parse,[contract][cli] parse callbacks observe the before and after values
+flag.h,30,flag::run_before_parse,[contract][cli] parse callbacks observe the before and after values
+print.h,45,co::print().flush,[contract][diagnostics] explicit flush emits buffered text only once
+log.h,145,log::check_notnull::check_notnull,[contract][diagnostics] valid comparisons include equal bounds
+log.h,158,log::check_eq::check_eq,[contract][diagnostics] valid comparisons include equal bounds
+log.h,175,log::check_ne::check_ne,[contract][diagnostics] valid comparisons include equal bounds
+log.h,192,log::check_lt::check_lt,[contract][diagnostics] valid comparisons include equal bounds
+log.h,209,log::check_le::check_le,[contract][diagnostics] valid comparisons include equal bounds
+log.h,226,log::check_gt::check_gt,[contract][diagnostics] valid comparisons include equal bounds
+log.h,243,log::check_ge::check_ge,[contract][diagnostics] valid comparisons include equal bounds
+mem.h,50,co::valloc,[contract][memory] virtual storage starts zeroed and duplication takes a copy
+mem.h,53,co::vfree,[contract][memory] virtual storage starts zeroed and duplication takes a copy
+mem.h,56,co::strdup,[contract][memory] virtual storage starts zeroed and duplication takes a copy
+fs.h,32,fs::symlink,[contract][files] symbolic link points to a separate file
+fs.h,90,fs::symlink,[contract][files] symbolic link points to a separate file
+fs.h,94,fs::symlink,[contract][files] symbolic link points to a separate file
+string.h,1069,co::operator+,[contract][strings] binary append and comparisons use value semantics
+def.h,17,co::max_uint8,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,18,co::max_uint16,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,19,co::max_uint32,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,20,co::max_uint64,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,21,co::max_int8,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,22,co::max_int16,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,23,co::max_int32,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,24,co::max_int64,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,25,co::min_int8,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,26,co::min_int16,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,27,co::min_int32,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,28,co::min_int64,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,37,co::cache_line_size,[contract][memory] integer limits and aligned pointers match standard bounds
+def.h,51,__cacheline_aligned,[contract][memory] integer limits and aligned pointers match standard bounds
+align.h,18,co::align_up,[contract][memory] integer limits and aligned pointers match standard bounds
+align.h,26,co::align_up,[contract][memory] integer limits and aligned pointers match standard bounds
+align.h,33,co::align_up,[contract][memory] integer limits and aligned pointers match standard bounds
+align.h,39,co::align_down,[contract][memory] integer limits and aligned pointers match standard bounds
+align.h,46,co::align_down,[contract][memory] integer limits and aligned pointers match standard bounds
+align.h,60,co::align_down,[contract][memory] integer limits and aligned pointers match standard bounds
+string.h,24,co::itoa,[contract][strings] integer formatting preserves sign and field order
+string.h,31,co::utoh,[contract][strings] integer formatting preserves sign and field order
+string.h,273,co::string::operator<<,[contract][strings] integer formatting preserves sign and field order
+string.h,297,co::string::operator<<,[contract][strings] integer formatting preserves sign and field order
+string.h,303,co::string::operator<<,[contract][strings] integer formatting preserves sign and field order
+time.h,26,co::mono_time.us,[contract][tasks] monotonic readings bracket elapsed timer units
+time.h,35,co::timer,[contract][tasks] monotonic readings bracket elapsed timer units
+time.h,36,co::timer::timer,[contract][tasks] monotonic readings bracket elapsed timer units
+time.h,40,co::timer::restart,[contract][tasks] monotonic readings bracket elapsed timer units
+time.h,48,co::timer::us,[contract][tasks] monotonic readings bracket elapsed timer units
+time.h,52,co::timer::ms,[contract][tasks] monotonic readings bracket elapsed timer units
+time.h,65,time::sleep,[contract][tasks] monotonic readings bracket elapsed timer units
+thread.h,15,co::thread_id,[contract][threads] a moved event retains its initial signal
+thread.h,21,co::sync_event::sync_event,[contract][threads] a moved event retains its initial signal
+thread.h,25,co::sync_event::sync_event,[contract][threads] a moved event retains its initial signal
+rand.h,20,co::rand64,[contract][random] unseeded 64 bit samples survive decimal conversion
+unitest.h,78,EXPECT_NE,[characterization][tools] comparison macros accept inclusive bounds
+unitest.h,79,EXPECT_GE,[characterization][tools] comparison macros accept inclusive bounds
+unitest.h,80,EXPECT_LE,[characterization][tools] comparison macros accept inclusive bounds
+unitest.h,81,EXPECT_GT,[characterization][tools] comparison macros accept inclusive bounds
+unitest.h,82,EXPECT_LT,[characterization][tools] comparison macros accept inclusive bounds
+closure.h,26,co::once_closure::once_closure,[contract][callbacks] bound values and captures live until the last call
+closure.h,59,co::once_closure::operator(),[contract][callbacks] bound values and captures live until the last call
+closure.h,73,co::once_closure::operator bool,[contract][callbacks] bound values and captures live until the last call
+closure.h,106,co::closure::closure,[contract][callbacks] bound values and captures live until the last call
+closure.h,140,co::closure::~closure,[contract][callbacks] bound values and captures live until the last call
+closure.h,150,co::closure::operator(),[contract][callbacks] bound values and captures live until the last call
+co.h,177,co::pool::~pool,[contract][coroutines] guards return resources to their scheduler schedulers=1
+co.h,184,co::pool::pool,[contract][coroutines] guards return resources to their scheduler schedulers=1
+co.h,207,co::pool_guard::pool_guard,[contract][coroutines] guards return resources to their scheduler schedulers=1
+co.h,213,co::pool_guard::~pool_guard,[contract][coroutines] guards return resources to their scheduler schedulers=1
+co.h,221,co::pool_guard::operator*,[contract][coroutines] guards return resources to their scheduler schedulers=1
+co.h,227,co::pool_guard::get,[contract][coroutines] guards return resources to their scheduler schedulers=1
+tasked.h,8,co::tasked,[contract][slow] delayed work fires once before the pending task
+tasked.h,9,co::tasked::tasked,[contract][slow] delayed work fires once before the pending task
+tasked.h,10,co::tasked::~tasked,[contract][slow] delayed work fires once before the pending task
+gen,6,gen -std,[contract][generated] standard fields preserve nested values and wide integers
+gen,65,package,[contract][generated] standard fields preserve nested values and wide integers
+gen,82,service,[contract][generated] generated object and RPC preserve typed values
+gen,114,object,[contract][generated] standard fields preserve nested values and wide integers
+gen,139,field,[contract][generated] standard fields preserve nested values and wide integers
+gen,163,type,[contract][generated] standard fields preserve nested values and wide integers
+gen,189,scalar,[contract][generated] standard fields preserve nested values and wide integers
+gen,245,default,[characterization][generated] absent fields and repeated decoding need caller policy
+gen,276,nested,[contract][generated] standard fields preserve nested values and wide integers
+gen,179,from_json,[contract][generated] standard fields preserve nested values and wide integers
+gen,179,from_json,[characterization][generated] absent fields and repeated decoding need caller policy
+gen,219,as_json,[contract][generated] standard fields preserve nested values and wide integers

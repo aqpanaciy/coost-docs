@@ -41,3 +41,12 @@ TEST_CASE("[characterization][tools] assembly compares equal strings and reports
     CHECK(std::regex_search(text, std::regex(R"(\|\s*append\s*\|)" + number + number + R"(\s*-\s*\|)")));
     CHECK(std::regex_search(text, std::regex(R"(\|\s*stream\s*\|)" + number + number + number)));
 }
+
+TEST_CASE("[characterization][tools] comparison macros accept inclusive bounds") {
+    REQUIRE(run_child(L"checks_example.exe", L"-packet") == 0);
+    const auto text = contents("diagnostic.txt");
+    for (const char* line : {"EXPECT_NE(bytes, 0)", "EXPECT_GE(bytes, 2)",
+                             "EXPECT_LE(bytes, 3)", "EXPECT_GT(bytes, 1)", "EXPECT_LT(bytes, 4)"}) {
+        CHECK(text.find(std::string(line) + " passed") != std::string::npos);
+    }
+}

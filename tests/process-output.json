@@ -1,4 +1,5 @@
 {
+  "[contract][diagnostics] explicit flush emits buffered text only once": {"Out":"","Err":"ready!\n"},
   "fields_example": {"Out":"","Err":"count=3 last=B\n"},
   "entries_example": {"Out":"","Err":"entries=1\n"},
   "pageblock_example": {"Out":"","Err":"zero=true\n"},

@@ -2,6 +2,7 @@
 #include <doctest/doctest.h>
 #include "co/tasked.h"
 #include "co/thread.h"
+#include "co/time.h"
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -80,4 +81,33 @@ TEST_CASE("[contract][slow] calendar work reaches the requested local second") {
     CHECK(calls.load() == 1);
     CHECK(actual.load() >= target - 1);
     CHECK(actual.load() <= target + 4);
+}
+
+TEST_CASE("[contract][slow] delayed work fires once before the pending task") {
+    co::sync_event fired;
+    std::atomic<int> early{0}, late{0};
+    co::tasked jobs;
+    jobs.run_in([&] { ++late; }, 3600);
+    jobs.run_in([&] { ++early; fired.notify_one(); }, 2);
+    const bool immediate = fired.wait(50);
+    const bool arrived = immediate || fired.wait(6000);
+    jobs.stop();
+    CHECK_FALSE(immediate);
+    CHECK(arrived);
+    CHECK(early.load() == 1);
+    CHECK(late.load() == 0);
+}
+
+TEST_CASE("[contract][tasks] monotonic readings bracket elapsed timer units") {
+    co::timer clock;
+    const auto begin = co::mono_time.us();
+    clock.restart();
+    time::sleep(10);
+    const auto elapsed = clock.us();
+    const auto millis = clock.ms();
+    const auto end = co::mono_time.us();
+    CHECK(elapsed > 0);
+    CHECK(end - begin >= elapsed);
+    CHECK(millis >= elapsed / 1000);
+    CHECK(millis <= (end - begin) / 1000 + 1);
 }

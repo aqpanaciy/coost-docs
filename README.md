@@ -195,7 +195,9 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 
 [Guide routes](coverage/guide.csv) assign inclusive source line ranges from the inventory to a book section and a related example. The first line in `Line` selects the range. Review the ranges when changing the pinned library revision. The renderer rejects overlaps, empty ranges and missing assignments for entries with a nonempty `Stage`.
 
-Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter it by `Symbol` or `Header` and follow `Section` as an HTML fragment. The 875 entries include 798 pending evidence reviews, 55 deleted operations, 21 aliases or deduction guides and one symbolic link recheck. A related example illustrates a task and may use only one overload. Independent results still come from `coverage/api.csv` and the test runner.
+Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Unreviewed signatures remain `pending`. Deleted operations and aliases are documented separately. For the symbolic link recheck, inspect the actual Windows privilege and test result.
+
+See the [verification appendix](docs/ru/appendices/verification.adoc) for reproducible edge cases. Run `xmake verify --group=generated` to check a missing input, five freshly generated field types and both compiled schemas. The CLI results go to `reports/generator.json`. The [second schema](schema/records.proto) uses `-std` and exercises nested values, arrays and default literals. Run `pwsh -File scripts/verify-gen.ps1 -Toolchain msvc` for a disposable incremental MSVC build. Omitting the toolchain selects MinGW-w64.
 
 ## Runnable listings
 

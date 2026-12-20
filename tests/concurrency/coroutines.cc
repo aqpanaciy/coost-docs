@@ -147,3 +147,54 @@ TEST_CASE("[contract][coroutines] guards return resources to their scheduler sch
 TEST_CASE("[contract][coroutines] guards return resources to their scheduler schedulers=4") {
     run(4, reuse);
 }
+
+TEST_CASE("[contract][coroutines] four consecutive batches reuse one scheduler") {
+    run(1, [](int n) {
+        for (int i = 0; i < 4; ++i) {
+            CAPTURE(i);
+            messages(n);
+        }
+    });
+}
+
+TEST_CASE("[contract][coroutines] four consecutive batches reuse four schedulers") {
+    run(4, [](int n) {
+        for (int i = 0; i < 4; ++i) {
+            CAPTURE(i);
+            messages(n);
+        }
+    });
+}
+
+TEST_CASE("[contract][coroutines] copied mutex and event share state across suspension") {
+    run(1, [](int) {
+        co::wait_group done;
+        done.add(1);
+        bool locked = false, delivered = false, expired = false, local_stack = false;
+        co::go([&, done] {
+            co::mutex m;
+            auto alias = m;
+            m.lock();
+            const bool busy = !alias.try_lock();
+            m.unlock();
+            if (alias.try_lock()) {
+                locked = busy;
+                alias.unlock();
+            }
+            int marker = 0;
+            local_stack = co::sched() && co::on_stack(&marker);
+            co::event gate(true, false);
+            auto copy = gate;
+            copy.notify_all();
+            delivered = gate.wait(200);
+            copy.reset();
+            expired = !gate.wait(20);
+            done.done();
+        });
+        done.wait();
+        CHECK(locked);
+        CHECK(local_stack);
+        CHECK(delivered);
+        CHECK(expired);
+    });
+}

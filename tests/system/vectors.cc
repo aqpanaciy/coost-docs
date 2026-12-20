@@ -105,3 +105,62 @@ TEST_CASE("[characterization][random] random bytes stay inside the requested spa
         CHECK(std::all_of(bytes.begin() + n + 1, bytes.end(), [](char c) { return c == '!'; }));
     }
 }
+
+TEST_CASE("[contract][encoding] incremental digests match fixed binary vectors") {
+    const std::string input("abc");
+    const co::string text(input);
+    {
+        const std::string hex = "900150983cd24fb0d6963f7d28e17f72";
+        const std::string bytes("\x90\x01\x50\x98\x3c\xd2\x4f\xb0\xd6\x96\x3f\x7d\x28\xe1\x7f\x72", 16);
+        co::md5_ctx_t ctx{};
+        co::md5_init(&ctx);
+        co::md5_update(&ctx, "a", 1);
+        co::md5_update(&ctx, "bc", 2);
+        uint8 raw[16];
+        co::md5_final(&ctx, raw);
+        CHECK(std::string(reinterpret_cast<char*>(raw), sizeof raw) == bytes);
+        char buffer[32];
+        co::md5digest(input.data(), input.size(), buffer);
+        CHECK(std::string(buffer, bytes.size()) == bytes);
+        CHECK(co::md5digest(input.data(), input.size()) == bytes);
+        CHECK(co::md5digest("abc") == bytes);
+        CHECK(co::md5digest(input) == bytes);
+        CHECK(co::md5digest(text) == bytes);
+        co::md5sum(input.data(), input.size(), buffer);
+        CHECK(std::string(buffer, sizeof buffer) == hex);
+        CHECK(co::md5sum(input) == hex);
+        CHECK(co::md5sum(text) == hex);
+    }
+    {
+        const std::string hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        const std::string bytes("\xba\x78\x16\xbf\x8f\x01\xcf\xea\x41\x41\x40\xde\x5d\xae\x22\x23\xb0\x03\x61\xa3\x96\x17\x7a\x9c\xb4\x10\xff\x61\xf2\x00\x15\xad", 32);
+        co::sha256_ctx_t ctx{};
+        co::sha256_init(&ctx);
+        co::sha256_update(&ctx, "a", 1);
+        co::sha256_update(&ctx, "bc", 2);
+        uint8 raw[32];
+        co::sha256_final(&ctx, raw);
+        CHECK(std::string(reinterpret_cast<char*>(raw), sizeof raw) == bytes);
+        char buffer[64];
+        co::sha256digest(input.data(), input.size(), buffer);
+        CHECK(std::string(buffer, bytes.size()) == bytes);
+        CHECK(co::sha256digest(input.data(), input.size()) == bytes);
+        CHECK(co::sha256digest("abc") == bytes);
+        CHECK(co::sha256digest(input) == bytes);
+        CHECK(co::sha256digest(text) == bytes);
+        co::sha256sum(input.data(), input.size(), buffer);
+        CHECK(std::string(buffer, sizeof buffer) == hex);
+        CHECK(co::sha256sum(input) == hex);
+        CHECK(co::sha256sum(text) == hex);
+    }
+}
+
+TEST_CASE("[contract][random] unseeded 64 bit samples survive decimal conversion") {
+    for (int i = 0; i < 8; ++i) {
+        const auto sample = co::rand64();
+        static_assert(sizeof(sample) == 8);
+        co::string decimal;
+        decimal << sample;
+        CHECK(decimal == std::to_string(sample));
+    }
+}

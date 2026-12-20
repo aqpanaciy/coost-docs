@@ -8,6 +8,11 @@ DEF_test(packet) {
     DEF_case(length) {
         const int bytes = FLG_inject ? 2 : 3;
         EXPECT_EQ(bytes, 3);
+        EXPECT_NE(bytes, 0);
+        EXPECT_GE(bytes, 2);
+        EXPECT_LE(bytes, 3);
+        EXPECT_GT(bytes, 1);
+        EXPECT_LT(bytes, 4);
     }
 }
 

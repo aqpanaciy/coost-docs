@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+param([ValidateSet('mingw','msvc')][string]$Toolchain = 'mingw')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/environment.ps1"
 . "$PSScriptRoot/test-runner.ps1"
@@ -18,8 +19,12 @@ Copy-Item "$env:COOST_PROJECT/include/doctest" "$root/coost-project/include" -Re
 Set-Location $docs
 . ./scripts/environment.ps1
 $build = "$env:COOST_PROJECT/build"
-$mingw = Split-Path -Parent (Split-Path -Parent (Get-Command g++).Source)
-xmake f -p mingw -a x86_64 -m release "--mingw=$mingw" -o $build
+if ($Toolchain -eq 'mingw') {
+    $mingw = Split-Path -Parent (Split-Path -Parent (Get-Command g++).Source)
+    xmake f -p mingw -a x86_64 -m release "--mingw=$mingw" -o $build
+} else {
+    xmake f -p windows -a x64 -m release -o $build
+}
 if ($LASTEXITCODE) { throw 'Configuration failed' }
 foreach ($type in 'int','int64') {
     if ($type -eq 'int64') {
@@ -42,7 +47,7 @@ foreach ($type in 'int','int64') {
     if ($LASTEXITCODE) { Get-Content "$root/$type-tests.log" -Tail 16; throw 'Test build failed' }
     $exe = "$build/bin/api_tests.exe"
     $cases = @(Get-TestCatalog $exe | Where-Object name -Match '\[generated\]')
-    if ($cases.Count -ne 2) { throw 'Missing generated interface tests' }
+    if ($cases.Count -ne 4) { throw 'Missing generated interface tests' }
     $results = @(foreach ($case in $cases) { Invoke-TestCase $exe $case '' })
     Write-TestReport $results "$root/$type-results" $type
     Assert-TestRun $results

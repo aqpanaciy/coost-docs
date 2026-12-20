@@ -58,12 +58,17 @@ function Write-CoverageReport($Index, $Results, $Directory) {
         $copy | Select-Object *, @{n='Result';e={$state}}
     }
     $mapped | Export-Csv "$Directory/coverage.csv"
+    $overloads = foreach ($link in Import-Csv coverage/overloads.csv) {
+        $status = if ($outcomes.ContainsKey($link.Test)) { $outcomes[$link.Test] } else { 'not-run' }
+        $link | Select-Object *, @{n='Result';e={$status}}
+    }
+    $overloads | Export-Csv "$Directory/overloads.csv"
     $headers = @($Index.Header | Where-Object { $_ -ne 'gen' } | Sort-Object -Unique)
     $passed = @($mapped | Where-Object { $_.Header -ne 'gen' -and $_.Result -eq 'pass' })
     $hit = @($passed.Header | Sort-Object -Unique)
     $symbols = @($mapped | Where-Object { $_.Symbol -and $_.Header -ne 'gen' } | Group-Object Header,Symbol)
     $verified = @($symbols | Where-Object { @($_.Group | Where-Object Result -ne 'pass').Count -eq 0 })
-    $generator = ($mapped | Where-Object Header -eq gen).Result -join ', '
+    $generator = ($mapped | Where-Object Header -eq gen | Select-Object -ExpandProperty Result -Unique) -join ', '
     $lines = @(
         "coost reference: $revision, checkout: $checkout"
         "Build: $($info.Trim())"
