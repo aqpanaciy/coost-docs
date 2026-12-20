@@ -60,6 +60,7 @@
   "intrusive_example": {"Out":"","Err":"1\n3\n"},
   "owners_example": {"Out":"","Err":"value=7 owners=1\n"},
   "search_example": {"Out":"","Err":"offset=8 route=prod/api/dev\n"},
+  "byte_search_example": {"Out":"","Err":"prefix=0 full=3 offset=3\n"},
   "self_append_example": {"Out":"","Err":"ABCDEFCDEF / ABCDEFCDEF\n"},
   "static_lifetime_example": {"Out":"leaving main\ndestroyed\n","Err":""},
   "storage_example": {"Out":"","Err":"ID42 / XD42\n"},

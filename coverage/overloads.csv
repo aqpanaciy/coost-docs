@@ -417,3 +417,13 @@ json.h,398,json::any::iterator::operator!=,[contract][json] scalars and empty co
 json.h,399,json::any::iterator::operator==,[contract][json] scalars and empty containers start at the end marker
 json.h,320,json::any::erase,[contract][json] scalars and empty containers start at the end marker
 json.h,317,json::any::remove,[contract][json] scalars and empty containers start at the end marker
+string.h,524,co::string::ifind,[contract][strings] ifind distinguishes counted and terminated patterns at every start
+string.h,532,co::string::ifind,[contract][strings] ifind distinguishes counted and terminated patterns at every start
+string.h,537,co::string::ifind,[contract][strings] ifind distinguishes counted and terminated patterns at every start
+string.h,542,co::string::ifind,[contract][strings] ifind distinguishes counted and terminated patterns at every start
+string.h,546,co::string::ifind,[contract][strings] ifind locates single bytes including zero at every start
+string.h,43,co::memmem,[contract][strings] memory searches return the first or last matching address
+string.h,44,co::memimem,[contract][strings] memory searches return the first or last matching address
+string.h,45,co::memrmem,[contract][strings] memory searches return the first or last matching address
+string.h,42,co::memrchr,[contract][strings] reverse byte search respects the supplied prefix length
+string.h,47,co::memcmp,[contract][strings] memory comparison orders prefixes and bytes past zero
