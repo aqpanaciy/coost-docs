@@ -211,13 +211,25 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 
 ### Required API scenarios
 
-[Scenario matrix](coverage/scenarios.csv) defines acceptance criteria for the string, JSON and file declarations left without a test link in [the review at e5472fc](https://github.com/aqpanaciy/coost-docs/blob/e5472fc/coverage/review.csv). Each scenario has a stable ID and can span several focused tests. The matrix describes required behavior. Only the test reports establish pass or failure.
+[Scenario matrix](coverage/scenarios.csv) defines acceptance criteria for all 494 declarations left without a test link in [the review at e5472fc](https://github.com/aqpanaciy/coost-docs/blob/e5472fc/coverage/review.csv). Each scenario has a stable ID and can span several focused tests. The matrix describes required behavior. Only the test reports establish pass or failure.
 
-- Split `Direct` and `Context` on `|`. Resolve each line within `Header` against the review rows with an empty `Test`. Include both names at `json.h:397`. Use the inventory for signatures and the generated guide for current evidence.
+- Split `Direct` and `Context` on `|`. Match each number to the **first** source line of every review row with that `Header` and an empty `Test`. Keep the full review key when counting declarations. For example, 397 selects two names in `json.h`, while 16 selects the single `16|98` entry for `co::color` in `print.h`. Each eligible key must occur exactly once across both columns. Use the inventory for signatures and the generated guide for current evidence.
 - Exercise every `Direct` entry with its actual argument types or named value. Share input tables across overloads and check at least one observable result for each. Apply boundary cases to every distinct behavior, especially counted and terminated inputs.
 - Check `Context` entries through the enclosing scenario. Types and aliases identify the values under test. Exercise lifetime through scope exit and create iterators and sentinels through their owners. Avoid direct construction from internal pointers. Keep these relationships separate from exact test mappings.
 - Use independent expected values. Record revision-specific results as characterizations and defects as regressions with the intended behavior. For JSON containing U+0000, check encoded bytes as well as decoded values. A round trip through one parser can hide invalid output.
-- Verify on Windows x64 with MinGW-w64 and MSVC. Use isolated working directories for filesystem tests. Add confirmed links to both coverage maps only after checking the relevant assertions.
+- Verify on Windows x64 with MinGW-w64 and MSVC. Select allocator overloads by the actual value of `__cplusplus`. Values of at least `201703L` select `mem.h:385,388`. Lower values select line 390, including MSVC without `/Zc:__cplusplus`. Require evidence for each branch in a build that compiles it. Both branches use line 395.
+- Isolate process-wide changes, filesystem fixtures, fatal diagnostics and potentially blocking probes in child processes with deadlines. Synchronize workers explicitly, join them before releasing shared state and distinguish timeouts from expected failures. Use only loopback, bound I/O below the child deadline and close both endpoints.
+- Check existing assertions before adding tests. A scenario can reuse an existing test if the actual overload, inputs and observable result match. Add confirmed links to both coverage maps only after checking the relevant assertions.
+
+| Scope of the review | Scenarios | Direct | Context | Declarations |
+|---|---:|---:|---:|---:|
+| Strings, JSON and files | 48 | 271 | 19 | 290 |
+| Memory and containers (`mem`, `stl`, `clist`) | 15 | 42 | 5 | 47 |
+| Concurrency (`atomic`, `closure`, `co`, `thread`, `tasked`) | 13 | 42 | 14 | 56 |
+| Networking (`sock`, `tcp`, `rpc`) | 13 | 27 | 14 | 41 |
+| Configuration and diagnostics (`flag`, `log`, `print`, `benchmark`) | 6 | 32 | 2 | 34 |
+| System utilities (`path`, `os`, `error`, `time`) | 12 | 24 | 2 | 26 |
+| **Total** | **107** | **438** | **56** | **494** |
 
 ### Guide coverage
 
