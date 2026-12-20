@@ -179,6 +179,16 @@ The runner compares the inventory with `../coost/include/co/*.h`, checks `gen` s
 
 A header counts once if any linked test passes. A symbol counts only if all its mapped checks pass in the same run. The denominator for symbols is the manually indexed subset, **not an estimate of all public declarations**. For example, the entry for `milo::dtoa` records indirect evidence through `co::dtoa`. The library's own tests and the sibling examples never contribute to these counts.
 
+### Declaration inventory
+
+The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. It records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. The inventory does not change test counts or the generated book index.
+
+- Locate an entry by `Source`, `Line` and `Name` in `include/co/` or `gen/`. Multiple values use `|`. Equivalent compiler branches share a row. `cplusplus17` selects the two allocator overloads when `__cplusplus >= 201703L`. MSVC without `/Zc:__cplusplus` selects the legacy signature even in C++17 mode.
+- For the Windows declaration count, omit `include`, `generator` and `scenario` kinds, the x86 branch, and decisions `exclude` (implementation details), `alias` (alternate spellings and deduction guides) and `constraint` (deleted operations). Count distinct qualified names separately from signatures.
+- `mapped` links to existing evidence. `recheck` flags a skipped case. `required` calls for a documentation and test review, while `defer` records a scope decision. Filter by `Topic` and `Stage` for related entries. A single example can exercise several declarations.
+- `ApiLines` refers to one-based lines in [the audited index](https://github.com/aqpanaciy/coost-docs/blob/cbb055b/coverage/api.csv). Use those rows to pair sections, listings and tests. `Book=linked` and `Index=yes` identify an indexed relationship. `Index=family` only locates a related overload. Candidate sections and files are text matches that need review. Blank fields do not establish absence.
+- `MinGW` and `MSVC` report the linked cases from [release 0.9.1](https://github.com/aqpanaciy/coost-docs/releases/tag/v0.9.1). `Evidence` distinguishes a direct link, use of a type, indirect behavior, the generator scenario and the absence of `__arch32` on x64. A passing case establishes only the behavior it checks.
+
 ## Runnable listings
 
 After `xmake verify`, run any listing separately. The runner compares both streams against [expected output](tests/process-output.json) after exit for every listing and the printing and static lifetime tests. It normalizes CRLF to LF and checks trailing newlines. A direct executable run omits these parent-process checks. The table shows separate lines with line breaks. Output goes to stderr except for the static lifetime example, which uses stdout.
