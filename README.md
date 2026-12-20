@@ -28,6 +28,8 @@ If verification fails, download both files again from the same release. Once you
 
 ## Explore the book
 
+The following sections describe the current sources. The published 0.9.1 archive predates the overload guide and its `guide.csv` file.
+
 Use the [operation and overload guide](docs/ru/chapters/guide.adoc) to choose between related calls. The rendered book includes signature lists and a second alphabetical index for the guide.
 
 Start with the [first program and basic types](docs/ru/chapters/introduction.adoc), then explore [co::string](docs/ru/chapters/first-string.adoc) and [memory, ownership and containers](docs/ru/chapters/memory.adoc). See the [runnable listings](snippets/), [independent tests](tests/) and [licensing appendix](docs/ru/appendices/licensing.adoc).
@@ -73,11 +75,13 @@ The reference revision is `c64b156ef56ed67b67099875c90bfe930849b7b9` (35 public 
 
 Use PowerShell 7, Git, xmake and Windows tar with 7z support. For C++ checks, put MinGW-w64 g++ on PATH. The tested versions are PowerShell 7.7, xmake 3.1.2 and GCC 16.2.0. Use a trusted checkout because AsciiDoc includes local files and the build runs project code.
 
-Run all commands from the root of `coost-docs`. For a fresh workspace, clone the pinned library beside this repository. Leave existing developer checkouts untouched.
+In an empty directory, clone both projects and select the pinned library revision. If both checkouts already exist, skip this block and check the revision as described above. Run subsequent commands from the root of `coost-docs`.
 
 ```powershell
+git clone https://github.com/aqpanaciy/coost-docs.git
+Set-Location coost-docs
 git clone https://github.com/aqpanaciy/coost.git ../coost
-git -C ../coost checkout --detach c64b156ef56ed67b67099875c90bfe930849b7b9
+git -C ../coost checkout --detach (Get-Content scripts/coost.rev)
 ```
 
 In each new shell, load the environment before running xmake. It routes temporary files, xmake configuration and Ruby dependencies to the sibling `coost-project` directory. Run setup on the first build and after dependency changes. It needs network access to GitHub and RubyGems.
@@ -99,16 +103,27 @@ For a full build, configure the compiler once for this workspace. Repeat configu
 ```powershell
 $mingw = Split-Path -Parent (Split-Path -Parent (Get-Command g++).Source)
 xmake f -p mingw -a x86_64 -m release "--mingw=$mingw" -o "$env:COOST_PROJECT/build"
-xmake check-all
+xmake build hello_example
+xmake run hello_example
 ```
+
+With MSVC x64 C++ tools installed, replace the MinGW block with the following commands. Use separate workspaces when comparing compilers.
+
+```powershell
+xmake f -p windows -a x64 -m release -o "$env:COOST_PROJECT/build"
+xmake build hello_example
+xmake run hello_example
+```
+
+Expect `items=3` and `ready` on separate lines on stderr. Run `xmake build` to build the remaining examples or `xmake check-all` to verify the project and render both editions.
 
 | Task | Expected result under `../coost-project/build/` |
 | --- | --- |
-| `xmake verify` | Checks the API index, runs the listings and isolated tests, then writes JUnit, JSON and coverage reports |
+| `xmake verify` | Checks the API index, runs the listings and isolated tests except the slow group, then writes JUnit, JSON and coverage reports |
 | `xmake verify-runner` | Exercises the runner with deliberate faults and writes separate diagnostics to `reports/probes/` |
 | `xmake docs-pdf` | Writes `pdf/coost-reference-ru.pdf` with embedded fonts and bookmarks |
 | `xmake docs-html` | Writes `html/index.html` with embedded styles and SVG |
-| `xmake check-all` | Runs verification followed by both renderers and stops on failure |
+| `xmake check-all` | Runs verification including slow tests followed by both renderers and stops on failure |
 
 Review the terminal output on failure. A failed render can leave a pending file alongside the last successful edition. If a Windows viewer locks the previous PDF, the build prints a warning and writes `pdf/coost-reference-ru-<version>.pdf` instead.
 
@@ -131,7 +146,7 @@ When changing coost, compare `git -C ../coost diff OLD NEW -- include/co` and th
 
 ## Independent checks
 
-Run one module or one evidence type after configuring xmake. A filtered run skips the teaching programs and writes to `reports/groups/<group>/`, leaving the full report intact.
+Run one module or one evidence type after configuring xmake. A filtered run skips the listing sweep and writes case reports to `reports/groups/<group>/`. The `generated` group also refreshes `reports/generator.json`. Evidence filters exclude slow cases. Use `--group=slow` to run those separately.
 
 ```powershell
 xmake verify --group=strings
@@ -154,6 +169,7 @@ xmake verify --group=sockets
 xmake verify --group=tcp
 xmake verify --group=rpc
 xmake verify --group=generated
+xmake verify --group=tools
 xmake verify --group=contract
 xmake verify --group=characterization
 xmake verify --group=regression
@@ -167,6 +183,8 @@ The runner discovers named doctest cases and starts each selected case in a fres
 | `unit-tests.xml` | JUnit with one element per selected case and a separate assertion count |
 | `summary.json` | Counts, case names, source files, exit codes, diagnostics and working directories |
 | `coverage.csv` | API index with the outcome of each associated check |
+| `overloads.csv` | Results for linked declaration/test pairs. See `guide.csv` for pending entries |
+| `generator.json` | CLI checks for the schema generator in the main reports directory |
 | `coverage.txt` | Reference revision, detected checkout, build toolchain and separate coverage totals |
 
 An empty or entirely skipped selection fails. A skipped case has status `skip`. A known failure (`xfail`) requires exit code 1 and a single failing assertion matching `ExpectedExpression` exactly. An unexpected success (`xpass`), a different failure, an invalid report, a crash or a timeout fails verification. JUnit represents expected failures as skipped and unexpected successes as failures. JSON keeps all outcomes separate.
@@ -195,13 +213,13 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 
 [Guide routes](coverage/guide.csv) assign inclusive source line ranges from the inventory to a book section and a related example. The first line in `Line` selects the range. Review the ranges when changing the pinned library revision. The renderer rejects overlaps, empty ranges and missing assignments for entries with a nonempty `Stage`.
 
-Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Unreviewed signatures remain `pending`. Deleted operations and aliases are documented separately. For the symbolic link recheck, inspect the actual Windows privilege and test result.
+Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Unreviewed signatures remain `pending` in the `Evidence` column of the generated `guide.csv`. They have no row in the test report. Deleted operations and aliases are documented separately. For the symbolic link recheck, inspect the actual Windows privilege and test result.
 
 See the [verification appendix](docs/ru/appendices/verification.adoc) for reproducible edge cases. Run `xmake verify --group=generated` to check a missing input, five freshly generated field types and both compiled schemas. The CLI results go to `reports/generator.json`. The [second schema](schema/records.proto) uses `-std` and exercises nested values, arrays and default literals. Run `pwsh -File scripts/verify-gen.ps1 -Toolchain msvc` for a disposable incremental MSVC build. Omitting the toolchain selects MinGW-w64.
 
 ## Runnable listings
 
-After `xmake verify`, run any listing separately. The runner compares both streams against [expected output](tests/process-output.json) after exit for every listing and the printing and static lifetime tests. It normalizes CRLF to LF and checks trailing newlines. A direct executable run omits these parent-process checks. The table shows separate lines with line breaks. Output goes to stderr except for the static lifetime example, which uses stdout.
+After `xmake verify`, run any listing separately. For help choosing between related calls, see the [overload guide](docs/ru/chapters/guide.adoc). The runner compares both streams against [expected output](tests/process-output.json) after exit for every listing and the printing and static lifetime tests. It normalizes CRLF to LF and checks trailing newlines. A direct executable run omits these parent-process checks. The table shows separate lines with line breaks. Output goes to stderr except for the static lifetime example, which uses stdout.
 
 | PowerShell command | Expected output | Independent tests |
 | --- | --- | --- |
@@ -273,7 +291,7 @@ Each command below runs a separate C++17 program. The output fixtures check stde
 
 ### Developer tools
 
-Build the programs with `xmake build`. Run `xmake verify --group=tools` for the four independent process checks in [programs.cc](tests/tools/programs.cc). The native runner stays in its own executable. Exit codes below refer to the program itself.
+Build the programs with `xmake build`. Run `xmake verify --group=tools` for the five independent checks in [programs.cc](tests/tools/programs.cc). The native runner stays in its own executable. Exit codes below refer to the program itself.
 
 | Command | Expected result |
 | --- | --- |
@@ -305,7 +323,7 @@ The configuration sets the price to 11 and the CLI overrides it with 13. Expect 
 
 ### Concurrency and timing
 
-The fast run (`xmake verify`) includes immediate tasks. Periodic and local calendar checks run separately with `xmake verify --group=slow`. Use `xmake check-all` to include both in the main report and render the book. The calendar test targets a local time four seconds ahead and allows scheduling jitter. Clock changes can affect this check.
+The fast run (`xmake verify`) includes immediate tasks. Periodic, delayed and local calendar checks run separately with `xmake verify --group=slow`. Use `xmake check-all` to include all three in the main report and render the book. The calendar test targets a local time four seconds ahead and allows scheduling jitter. Clock changes can affect this check.
 
 Each coroutine scenario runs in fresh processes with one and four schedulers. Use a host exposing at least four logical CPUs. The tests check the actual scheduler count after flag parsing. The mailbox combines a queue, mutex and event because this coost revision has no public channel type. Tests compare all 64 message IDs and verify timer wake-up and resource reuse independently.
 
@@ -336,6 +354,6 @@ See [AGENTS.md](AGENTS.md) for the chapter template and testing conventions.
 
 Use tagged regions from `snippets/` for runnable listings. The project root, images and snippets are defined in the book header. Run the renderers in verbose mode with an INFO failure threshold because unresolved internal references can be reported at that level.
 
-To check diagnostics, work in a disposable copy. In the first chapter change `<<licensing>>` to `<<missing-id>>`, then run `xmake docs-html`. Expect a nonzero exit and an invalid reference diagnostic. Restore the source and repeat with a missing tag or file. The unchanged chapter must build successfully.
+To check diagnostics, work in a disposable copy. In the first chapter replace the `licensing` target of the last cross-reference with `missing-id`, then run `xmake docs-html`. Expect a nonzero exit and an invalid reference diagnostic. Restore the source and repeat with a missing tag or file. The unchanged chapter must build successfully.
 
 Each C++ file under `snippets/` defines a target named after its unique file stem with the suffix `_example`. Add its output to `tests/process-output.json`. Add further test sources under `tests/`. Keep the single doctest entry point in `tests/main.cc`.
