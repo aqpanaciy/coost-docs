@@ -27,6 +27,10 @@ if ($Action -in 'verify','check-all') {
     $exe = "$build/bin/api_tests.exe"
     $catalog = @(Get-TestCatalog $exe)
     $index = Read-CoverageIndex $catalog
+    if ($Group -in 'all','generated') {
+        New-Item -ItemType Directory -Force "$build/reports" | Out-Null
+        & "$PSScriptRoot/check-generator.ps1" -Build $build
+    }
     $outputs = Get-Content -Raw tests/process-output.json | ConvertFrom-Json -AsHashtable
     $targets = @(Get-ChildItem snippets -Recurse -Filter '*.cc' -File | ForEach-Object { $_.BaseName + '_example' })
     foreach ($key in $outputs.Keys) {

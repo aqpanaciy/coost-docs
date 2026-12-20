@@ -10,10 +10,12 @@ if (Compare-Object ($headers + 'gen') ($rows.Header | Sort-Object -Unique) -Case
     throw 'The reference must cover every public header and gen'
 }
 $entries = foreach ($row in $rows) {
-    $label = $row.Symbol -creplace '^co::','' -replace '\(.*$',''
+    $label = $row.Symbol -creplace '^co::','' -replace '\((?!\)).*$',''
     $key = $label.TrimStart('_').ToUpperInvariant()
-    # Avoid an AsciiDoc cross reference delimiter inside the operator name.
-    $label = $label.Replace('operator<<','operator&lt;&lt;').Replace('__','&#95;&#95;')
+    # Keep operators such as <= and [] literal inside cross references.
+    $label = [Net.WebUtility]::HtmlEncode($label).Replace('[','&#91;').Replace(']','&#93;').Replace('__','&#95;&#95;')
+    # A literal operator== is parsed as a named attribute with an empty value.
+    $label = $label.Replace('==','&#61;&#61;')
     [pscustomobject]@{ Letter=$key[0]; Label=$label; Section=$row.Section }
 }
 $index = foreach ($letter in ($entries | Group-Object Letter | Sort-Object Name)) {

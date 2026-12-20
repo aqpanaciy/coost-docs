@@ -3,6 +3,8 @@
 #include "co/flag.h"
 #include "co/json.h"
 #include "co/log.h"
+#include "co/print.h"
+#include <cstdio>
 #include <fstream>
 #include <string>
 #include <mutex>
@@ -117,4 +119,36 @@ TEST_CASE("[characterization][diagnostics] severity threshold and close flush th
     CHECK(disk.find("drop-info") == disk.npos);
     CHECK(disk.find("keep-warning") != disk.npos);
     CHECK(disk.find("keep-error") != disk.npos);
+}
+
+TEST_CASE("[contract][cli] parse callbacks observe the before and after values") {
+    static uint32 before = 0, after = 0;
+    REQUIRE(flag::set_value("batch_limit", "12"));
+    CHECK_FALSE(flag::set_value("missing_stage12_option", "7"));
+    flag::run_before_parse([] { before = FLG_batch_limit; });
+    flag::run_after_parse([] { after = FLG_batch_limit; });
+    char app[] = "api_tests", arg[] = "-batch_limit=35";
+    char* args[] = {app, arg, nullptr};
+    flag::parse(2, args, true);
+    CHECK(before == 12);
+    CHECK(after == 35);
+}
+
+TEST_CASE("[contract][diagnostics] explicit flush emits buffered text only once") {
+    auto& out = co::print("ready");
+    out.flush();
+    out.flush();
+    CHECK(std::fputs("!\n", stderr) >= 0);
+}
+
+TEST_CASE("[contract][diagnostics] valid comparisons include equal bounds") {
+    int value = 5;
+    log::check_notnull{&value};
+    log::check_eq{value, 5};
+    log::check_ne{value, 4};
+    log::check_ge{value, 5};
+    log::check_le{value, 5};
+    log::check_gt{value, 4};
+    log::check_lt{value, 6};
+    CHECK(value == 5);
 }

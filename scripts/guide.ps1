@@ -38,6 +38,38 @@ $review = foreach ($route in $routes) {
     }
 }
 if ($review.Count -ne @($inventory | Where-Object Stage).Count) { throw 'Incomplete guide mapping' }
+# Associate only explicitly reviewed declarations with evidence. A name match
+# alone cannot distinguish overloads or establish that a test passed.
+$api = Import-Csv coverage/api.csv
+$byLine = @{}
+foreach ($item in $review) {
+    $item | Add-Member NoteProperty Tests ''
+    $byLine["$($item.Header):$($item.Line)"] = $item
+}
+foreach ($link in Import-Csv coverage/overloads.csv) {
+    $key = "$($link.Header):$($link.Line)"
+    $item = $byLine[$key]
+    $match = @($api | Where-Object {
+        $_.Header -ceq $link.Header -and $_.Symbol -ceq $link.Symbol -and
+        $_.Test -ceq $link.Test -and $_.Status -eq 'mapped'
+    })
+    if (!$item -or ($item.Symbol -cne $link.Symbol -and $item.Symbol -cne $link.Symbol.Split('(')[0]) -or
+        $match.Count -ne 1 -or
+        $item.Evidence -notin 'pending','recheck','mapped' -or $link.Test -cin $item.Tests.Split('|')) {
+        throw "Invalid overload evidence: $key $($link.Test)"
+    }
+    if ($item.Tests) { $item.Tests += '|' }
+    $item.Tests += $link.Test
+    if ($item.Evidence -eq 'pending') { $item.Evidence = 'mapped' }
+}
+foreach ($symbol in 'gen CLI','output','failure') {
+    $item = @($review | Where-Object { $_.Header -eq 'gen' -and $_.Symbol -ceq $symbol })
+    if ($item.Count -ne 1 -or $item[0].Tests -or !(Test-Path scripts/check-generator.ps1)) {
+        throw "Invalid generator scenario: $symbol"
+    }
+    $item[0].Evidence = 'cli'
+    $item[0].Tests = 'scripts/check-generator.ps1'
+}
 $review | Export-Csv "$Destination/guide.csv" -Encoding utf8
 foreach ($id in $groups.Keys) {
     $block = & {

@@ -53,6 +53,28 @@ TEST_CASE("[characterization][files] missing file preserves the Windows error co
     CHECK(fs::mtime("missing.bin") == -1);
 }
 
+namespace {
+void check_link(const wchar_t* path) {
+    // MinGW can report false from is_symlink. Query the entry itself on Windows.
+    WIN32_FIND_DATAW entry{};
+    const HANDLE search = FindFirstFileW(path, &entry);
+    REQUIRE(search != INVALID_HANDLE_VALUE);
+    CHECK(FindClose(search) != 0);
+    REQUIRE((entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
+    CHECK(entry.dwReserved0 == IO_REPARSE_TAG_SYMLINK);
+    std::string contents;
+    std::ifstream(std::filesystem::path(path)) >> contents;
+    CHECK(contents == "target");
+}
+
+void check_removed(const char* path) {
+    CHECK(std::filesystem::symlink_status(path).type() == std::filesystem::file_type::not_found);
+    std::string contents;
+    std::ifstream("source") >> contents;
+    CHECK(contents == "target");
+}
+}
+
 TEST_CASE("[contract][files] symbolic link points to a separate file") {
     std::ofstream("source") << "target";
     REQUIRE(fs::exists("source"));
@@ -65,16 +87,20 @@ TEST_CASE("[contract][files] symbolic link points to a separate file") {
     }
     CAPTURE(code);
     REQUIRE(linked);
-    // Inspect the link itself and distinguish symlinks from other reparse points.
-    WIN32_FIND_DATAW entry{};
-    const HANDLE search = FindFirstFileW(L"link", &entry);
-    REQUIRE(search != INVALID_HANDLE_VALUE);
-    CHECK(FindClose(search) != 0);
-    REQUIRE((entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
-    CHECK(entry.dwReserved0 == IO_REPARSE_TAG_SYMLINK);
+    check_link(L"link");
     CHECK(fs::file("link", 'r').read(6) == "target");
     REQUIRE(fs::rm("link"));
     CHECK(fs::exists("source"));
+    check_removed("link");
+    REQUIRE(fs::symlink(std::string("source"), std::string("second")));
+    check_link(L"second");
+    REQUIRE(fs::rm(std::string("second")));
+    check_removed("second");
+    REQUIRE(fs::symlink(co::string("source"), co::string("third")));
+    check_link(L"third");
+    REQUIRE(fs::rm(co::string("third")));
+    check_removed("third");
+    CHECK(std::filesystem::file_size("source") == 6);
 }
 
 TEST_CASE("[contract][system] process identity and paths agree with Windows") {
@@ -141,4 +167,59 @@ TEST_CASE("[contract][system] calendar and elapsed time use distinct clocks") {
     CHECK(end >= start);
     CHECK(elapsed > 0);
     CHECK(elapsed <= end - start);
+}
+
+TEST_CASE("[characterization][files] missing parent prevents creation and rename") {
+    std::ofstream("original.bin") << "intact";
+    fs::file file;
+    const bool created = file.open("absent/new.bin", 'w');
+    const int code = co::error();
+    CHECK_FALSE(created);
+    CHECK(code == ERROR_PATH_NOT_FOUND);
+    CHECK_FALSE(fs::mv("original.bin", "absent/new.bin"));
+    CHECK_FALSE(std::filesystem::exists("absent"));
+    std::string contents;
+    std::ifstream("original.bin") >> contents;
+    CHECK(contents == "intact");
+}
+
+TEST_CASE("[contract][files] directory and seek agree with native file contents") {
+    const std::string folder("records");
+    REQUIRE(std::filesystem::create_directory(folder));
+    const std::string name = folder + "/values";
+    std::ofstream(name, std::ios::binary).write("abcde", 5);
+    fs::dir dir;
+    REQUIRE(dir.open(folder));
+    const auto names = dir.all();
+    REQUIRE(names.size() == 1);
+    CHECK(names.front() == "values");
+    dir.close();
+    fs::file file;
+    REQUIRE(file.open(name, 'r'));
+    CHECK(file.size() == 5);
+    REQUIRE(file.seek(1, fs::file::seek_beg));
+    CHECK(file.read(2) == "bc");
+    REQUIRE(file.seek(-1, fs::file::seek_cur));
+    CHECK(file.read(1) == "c");
+    REQUIRE(file.seek(-1, fs::file::seek_end));
+    CHECK(file.read(8) == "e");
+    CHECK(file.read(1).empty());
+    file.close();
+    const auto moved = folder + "/moved";
+    REQUIRE(fs::mv(name, moved));
+    CHECK(std::filesystem::file_size(moved) == 5);
+    REQUIRE(fs::rm(moved));
+    CHECK_FALSE(std::filesystem::exists(moved));
+    CHECK(fs::rm(co::string(folder)));
+}
+
+TEST_CASE("[contract][files] bounded read leaves guard bytes untouched at EOF") {
+    std::ofstream("sample", std::ios::binary).write("abc", 3);
+    fs::file input;
+    REQUIRE(input.open(co::string("sample"), 'r'));
+    char buffer[] = "......";
+    REQUIRE(input.read(buffer + 1, 4) == 3);
+    CHECK(std::string(buffer, 6) == ".abc..");
+    CHECK(input.read(buffer, 1) == 0);
+    CHECK(std::string(buffer, 6) == ".abc..");
 }

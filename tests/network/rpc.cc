@@ -111,3 +111,31 @@ TEST_CASE("[contract][generated] order service rejects invalid units and restart
     REQUIRE(order_cycle(port, 2));
     CHECK(order_cycle(port, 11));
 }
+
+TEST_CASE("[characterization][rpc] refused connection can leave an earlier answer visible") {
+    REQUIRE(local::init());
+    const auto fd = co::tcp_socket();
+    REQUIRE(fd != local::invalid);
+    defer(co::close(fd));
+    REQUIRE(co::bind(fd, co::sockaddr(local::host, 0)) == 0);
+    const auto offline = local::bound_port(fd);
+    REQUIRE(offline != 0);
+    const auto online = local::port();
+    REQUIRE(online != 0);
+    co::rpc_server server(local::host, online);
+    server.add_service(co::make_unique<Meter>()).start();
+    CHECK(local::run([&] {
+        co::rpc_client good(local::host, online), bad(local::host, offline);
+        json::any request = {{"api", "Meter.read"}, {"key", 41}};
+        json::any reply, fresh;
+        good.call(request, reply);
+        good.close();
+        server.stop();
+        if (reply.get("value") != 41) return false;
+        request["key"] = 42;
+        bad.call(request, reply);
+        bad.call(request, fresh);
+        bad.close();
+        return reply.get("value") == 41 && fresh.is_null();
+    }));
+}
