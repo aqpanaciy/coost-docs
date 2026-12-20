@@ -317,3 +317,37 @@ json.h,359,json::any::string_size,[regression][json] string comparisons preserve
 json.h,434,json::any::dbg,[regression][json] serializers escape every ASCII control byte
 json.h,435,json::any::pretty,[regression][json] serializers escape every ASCII control byte
 json.h,502,json::operator<<,[regression][json] serializers escape every ASCII control byte
+json.h,491,json::parse,[contract][json] parse respects the document boundary and reports null
+json.h,499,json::parse,[contract][json] parse respects the document boundary and reports null
+json.h,500,json::parse,[contract][json] parse respects the document boundary and reports null
+json.h,438,json::any::parse_from,[contract][json] parse respects the document boundary and reports null
+json.h,172,json::any::any,[contract][json] counted and terminated strings own their bytes
+json.h,173,json::any::any,[contract][json] counted and terminated strings own their bytes
+json.h,174,json::any::any,[contract][json] counted and terminated strings own their bytes
+json.h,175,json::any::any,[contract][json] counted and terminated strings own their bytes
+json.h,241,json::any::as_c_str,[contract][json] counted and terminated strings own their bytes
+json.h,359,json::any::string_size,[contract][json] counted and terminated strings own their bytes
+json.h,447,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,448,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,449,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,450,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,451,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,452,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,453,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,454,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,455,json::any::operator==,[contract][json] scalar comparisons require matching types and values
+json.h,456,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,457,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,458,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,459,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,460,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,461,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,462,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,463,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,464,json::any::operator!=,[contract][json] scalar comparisons require matching types and values
+json.h,435,json::any::pretty,[contract][json] pretty and stream output preserve nested data
+json.h,502,json::operator<<,[contract][json] pretty and stream output preserve nested data
+json.h,434,json::any::dbg,[characterization][json] decimal limits apply to nested values
+json.h,435,json::any::pretty,[characterization][json] decimal limits apply to nested values
+json.h,434,json::any::dbg,[characterization][json] debug strings shorten above 512 bytes
+json.h,435,json::any::pretty,[characterization][json] debug strings shorten above 512 bytes
