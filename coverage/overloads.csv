@@ -351,3 +351,46 @@ json.h,434,json::any::dbg,[characterization][json] decimal limits apply to neste
 json.h,435,json::any::pretty,[characterization][json] decimal limits apply to nested values
 json.h,434,json::any::dbg,[characterization][json] debug strings shorten above 512 bytes
 json.h,435,json::any::pretty,[characterization][json] debug strings shorten above 512 bytes
+json.h,99,json::any::t_null,[contract][json] type tags distinguish values with the same size
+json.h,100,json::any::t_bool,[contract][json] type tags distinguish values with the same size
+json.h,101,json::any::t_int,[contract][json] type tags distinguish values with the same size
+json.h,102,json::any::t_double,[contract][json] type tags distinguish values with the same size
+json.h,103,json::any::t_string,[contract][json] type tags distinguish values with the same size
+json.h,104,json::any::t_array,[contract][json] type tags distinguish values with the same size
+json.h,105,json::any::t_object,[contract][json] type tags distinguish values with the same size
+json.h,136,json::any::any,[contract][json] type tags distinguish values with the same size
+json.h,137,json::any::any,[contract][json] type tags distinguish values with the same size
+json.h,180,json::any::type,[contract][json] type tags distinguish values with the same size
+json.h,338,json::any::size,[contract][json] type tags distinguish values with the same size
+json.h,349,json::any::empty,[contract][json] type tags distinguish values with the same size
+json.h,166,json::any::any,[contract][json] numeric constructors preserve representable values
+json.h,167,json::any::any,[contract][json] numeric constructors preserve representable values
+json.h,168,json::any::any,[contract][json] numeric constructors preserve representable values
+json.h,170,json::any::any,[contract][json] numeric constructors preserve representable values
+json.h,171,json::any::any,[contract][json] numeric constructors preserve representable values
+json.h,221,json::any::as_int32,[contract][json] int32 conversion accepts numbers text and flags
+json.h,171,json::any::any,[characterization][json] maximum uint64 uses signed storage on Windows
+json.h,178,json::any::any,[contract][json] explicit arrays retain key value pairs in order
+json.h,480,json::array,[contract][json] explicit arrays retain key value pairs in order
+json.h,483,json::array,[contract][json] explicit arrays retain key value pairs in order
+json.h,486,json::object,[contract][json] explicit arrays retain key value pairs in order
+json.h,489,json::object,[contract][json] explicit arrays retain key value pairs in order
+json.h,138,json::any::any,[contract][json] construction and assignment transfer nested trees
+json.h,139,json::any::any,[contract][json] construction and assignment transfer nested trees
+json.h,145,json::any::operator=,[contract][json] construction and assignment transfer nested trees
+json.h,155,json::any::operator=,[contract][json] construction and assignment transfer nested trees
+json.h,443,json::any::reset,[contract][json] both swap overloads exchange owners before repeated reset
+json.h,444,json::any::swap,[contract][json] both swap overloads exchange owners before repeated reset
+json.h,445,json::any::swap,[contract][json] both swap overloads exchange owners before repeated reset
+json.h,256,json::any::get,[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,257,json::any::get,[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,260,json::any::get,[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,330,json::any::operator[],[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,331,json::any::operator[],[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,332,json::any::operator[],[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,333,json::any::operator[],[contract][json] signed and unsigned reads leave arrays unchanged
+json.h,390,json::any::operator[],[contract][json] const lookup distinguishes missing keys from null by membership
+json.h,275,json::any::set,[contract][json] set replaces the root and fills gaps without losing siblings
+json.h,278,json::any::set,[contract][json] set replaces the root and fills gaps without losing siblings
+json.h,285,json::any::push_back,[contract][json] insertion replaces scalars and transfers nested values
+json.h,384,json::any::add_member,[contract][json] insertion replaces scalars and transfers nested values

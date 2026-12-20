@@ -290,6 +290,7 @@ Each command below runs a separate C++17 program. The output fixtures check stde
 | `xmake run tailroom_example` | `bytes=5` | [tailroom.cc](snippets/guide/tailroom.cc) |
 | `xmake run snapshot_example` | `original=2 copy=3` | [snapshot.cc](snippets/guide/snapshot.cc) |
 | `xmake run members_example` | `sum=7` | [members.cc](snippets/guide/members.cc) |
+| `xmake run json_path_example` | `ids=[null,null,7] source=null` | [Path creation and ownership transfer](snippets/guide/json_path.cc) · [Independent tests](tests/json/tree.cc) |
 | `xmake run mask_example` | `old=1 new=4` | [mask.cc](snippets/guide/mask.cc) |
 | `xmake run signal_copy_example` | `value=42` | [signal_copy.cc](snippets/guide/signal_copy.cc) |
 | `xmake run chunks_example` | `digest bytes=32` | [chunks.cc](snippets/guide/chunks.cc) |

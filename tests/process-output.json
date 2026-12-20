@@ -12,6 +12,7 @@
   "tailroom_example": {"Out":"","Err":"bytes=5\n"},
   "snapshot_example": {"Out":"","Err":"original=2 copy=3\n"},
   "members_example": {"Out":"","Err":"sum=7\n"},
+  "json_path_example": {"Out":"","Err":"ids=[null,null,7] source=null\n"},
   "mask_example": {"Out":"","Err":"old=1 new=4\n"},
   "signal_copy_example": {"Out":"","Err":"value=42\n"},
   "chunks_example": {"Out":"","Err":"digest bytes=32\n"},
