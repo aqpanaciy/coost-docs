@@ -7,7 +7,16 @@ coost-docs contributors
 :coost-revision: c64b156
 :revnumber: 0.9.1 · coost {coost-revision}
 :version-label: Версия
+ifdef::backend-html5[]
+:docinfo: private
+:toc: left
+:toclevels: 3
+:sectanchors:
+endif::[]
+ifdef::backend-pdf[]
 :toc:
+:outlinelevels: 3
+endif::[]
 :toc-title: Содержание
 :sectnums:
 :chapter-signifier: Глава

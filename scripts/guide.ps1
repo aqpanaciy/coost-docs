@@ -74,28 +74,35 @@ $review | Export-Csv "$Destination/guide.csv" -Encoding utf8
 foreach ($id in $groups.Keys) {
     $block = & {
         $last = ''
+        $lineCount = 0
         foreach ($row in $groups[$id]) {
             $owner = $row.Name -creplace '::[^:]+$', ''
             if (!$row.Name.Contains('::')) { $owner = '' }
             if ($row.Name -match '^co::(now|mono_time)\.') { $owner = $row.Name.Split('.')[0] }
             if ($row.Name -eq 'co::print().flush') { $owner = 'co::print()' }
             $context = $row.Header + $(if ($owner) { "   $owner" })
-            if ($context -cne $last) {
-                if ($last) { '....'; '' }
-                ".$context"
-                '....'
-                $last = $context
-            }
             $sig = $row.Signature
             if ($row.Target -eq 'cplusplus17') { $sig = '[C++17] ' + $sig }
             if ($row.Target -eq 'msvc-legacy-cplusplus') { $sig = '[MSVC] ' + $sig }
+            $lines = @()
             while ($sig.Length -gt 68) {
                 $cut = $sig.LastIndexOf(' ',68)
                 if ($cut -le 3) { break }
-                $sig.Substring(0,$cut)
+                $lines += $sig.Substring(0,$cut)
                 $sig = '    ' + $sig.Substring($cut+1)
             }
-            $sig
+            $lines += $sig
+            # Keep each declaration on one page and repeat the context for long lists.
+            if ($context -cne $last -or $lineCount + $lines.Count -gt 12) {
+                if ($last) { '....'; '' }
+                ".$context"
+                '[%unbreakable]'
+                '....'
+                $last = $context
+                $lineCount = 0
+            }
+            $lines
+            $lineCount += $lines.Count
         }
         '....'
         ''
