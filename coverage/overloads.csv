@@ -394,3 +394,26 @@ json.h,275,json::any::set,[contract][json] set replaces the root and fills gaps 
 json.h,278,json::any::set,[contract][json] set replaces the root and fills gaps without losing siblings
 json.h,285,json::any::push_back,[contract][json] insertion replaces scalars and transfers nested values
 json.h,384,json::any::add_member,[contract][json] insertion replaces scalars and transfers nested values
+json.h,309,json::any::remove,[contract][json] remove fills an array gap while erase preserves order
+json.h,320,json::any::erase,[contract][json] remove fills an array gap while erase preserves order
+json.h,317,json::any::remove,[contract][json] deleting a key preserves unrelated fields
+json.h,328,json::any::erase,[contract][json] deleting a key preserves unrelated fields
+json.h,416,json::any::begin,[contract][json] array iteration follows index order up to the end marker
+json.h,426,json::any::end,[contract][json] array iteration follows index order up to the end marker
+json.h,398,json::any::iterator::operator!=,[contract][json] array iteration follows index order up to the end marker
+json.h,399,json::any::iterator::operator==,[contract][json] array iteration follows index order up to the end marker
+json.h,400,json::any::iterator::operator++,[contract][json] array iteration follows index order up to the end marker
+json.h,405,json::any::iterator::operator*,[contract][json] array iteration follows index order up to the end marker
+json.h,416,json::any::begin,[contract][json] object iteration visits each key and value exactly once
+json.h,426,json::any::end,[contract][json] object iteration visits each key and value exactly once
+json.h,398,json::any::iterator::operator!=,[contract][json] object iteration visits each key and value exactly once
+json.h,399,json::any::iterator::operator==,[contract][json] object iteration visits each key and value exactly once
+json.h,400,json::any::iterator::operator++,[contract][json] object iteration visits each key and value exactly once
+json.h,403,json::any::iterator::key,[contract][json] object iteration visits each key and value exactly once
+json.h,404,json::any::iterator::value,[contract][json] object iteration visits each key and value exactly once
+json.h,416,json::any::begin,[contract][json] scalars and empty containers start at the end marker
+json.h,426,json::any::end,[contract][json] scalars and empty containers start at the end marker
+json.h,398,json::any::iterator::operator!=,[contract][json] scalars and empty containers start at the end marker
+json.h,399,json::any::iterator::operator==,[contract][json] scalars and empty containers start at the end marker
+json.h,320,json::any::erase,[contract][json] scalars and empty containers start at the end marker
+json.h,317,json::any::remove,[contract][json] scalars and empty containers start at the end marker
