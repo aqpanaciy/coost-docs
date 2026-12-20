@@ -209,6 +209,16 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 - `ApiLines` refers to one-based lines in [the audited index](https://github.com/aqpanaciy/coost-docs/blob/cbb055b/coverage/api.csv). Use those rows to pair sections, listings and tests. `Book=linked` and `Index=yes` identify an indexed relationship. `Index=family` only locates a related overload. Candidate sections and files are text matches that need review. Blank fields do not establish absence.
 - `MinGW` and `MSVC` report the linked cases from [release 0.9.1](https://github.com/aqpanaciy/coost-docs/releases/tag/v0.9.1). `Evidence` distinguishes a direct link, use of a type, indirect behavior, the generator scenario and the absence of `__arch32` on x64. A passing case establishes only the behavior it checks.
 
+### Required API scenarios
+
+[Scenario matrix](coverage/scenarios.csv) defines acceptance criteria for the string, JSON and file declarations left without a test link in [the review at e5472fc](https://github.com/aqpanaciy/coost-docs/blob/e5472fc/coverage/review.csv). Each scenario has a stable ID and can span several focused tests. The matrix describes required behavior. Only the test reports establish pass or failure.
+
+- Split `Direct` and `Context` on `|`. Resolve each line within `Header` against the review rows with an empty `Test`. Include both names at `json.h:397`. Use the inventory for signatures and the generated guide for current evidence.
+- Exercise every `Direct` entry with its actual argument types or named value. Share input tables across overloads and check at least one observable result for each. Apply boundary cases to every distinct behavior, especially counted and terminated inputs.
+- Check `Context` entries through the enclosing scenario. Types and aliases identify the values under test. Exercise lifetime through scope exit and create iterators and sentinels through their owners. Avoid direct construction from internal pointers. Keep these relationships separate from exact test mappings.
+- Use independent expected values. Record revision-specific results as characterizations and defects as regressions with the intended behavior. For JSON containing U+0000, check encoded bytes as well as decoded values. A round trip through one parser can hide invalid output.
+- Verify on Windows x64 with MinGW-w64 and MSVC. Use isolated working directories for filesystem tests. Add confirmed links to both coverage maps only after checking the relevant assertions.
+
 ### Guide coverage
 
 [Guide routes](coverage/guide.csv) assign inclusive source line ranges from the inventory to a book section and a related example. The first line in `Line` selects the range. Review the ranges when changing the pinned library revision. The renderer rejects overlaps, empty ranges and missing assignments for entries with a nonempty `Stage`.
