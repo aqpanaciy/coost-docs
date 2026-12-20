@@ -55,6 +55,7 @@
   "buffer_example": {"Out":"","Err":"bytes=512 prefix=CO\n"},
   "cleanup_example": {"Out":"","Err":"CBA/BA\n"},
   "containers_example": {"Out":"","Err":"2=1 4=2\n"},
+  "read_limit_example": {"Out":"","Err":"limit=4294967295\n"},
   "format_example": {"Out":"","Err":"id=7 value=1.23 raw=3.125\n"},
   "hello_example": {"Out":"","Err":"items=3\nready\n"},
   "intrusive_example": {"Out":"","Err":"1\n3\n"},

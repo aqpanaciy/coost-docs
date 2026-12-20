@@ -478,3 +478,124 @@ string.h,1197,co::operator<=,[contract][strings] comparisons respect operand ord
 string.h,1213,co::operator>=,[contract][strings] comparisons respect operand order and binary lengths
 string.h,1217,co::operator>=,[contract][strings] comparisons respect operand order and binary lengths
 string.h,1231,std::hash<co::string>::operator(),[contract][strings] hashed keys distinguish bytes after zero
+string.h,812,co::to_string,[contract][strings] integer output respects the width of each native type
+string.h,818,co::to_string,[contract][strings] integer output respects the width of each native type
+string.h,824,co::to_string,[contract][strings] integer output respects the width of each native type
+string.h,830,co::to_string,[contract][strings] integer output respects the width of each native type
+string.h,836,co::to_string,[contract][strings] integer output respects the width of each native type
+string.h,842,co::to_string,[contract][strings] integer output respects the width of each native type
+string.h,54,co::decimal::v,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,55,co::decimal::n,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,269,co::string::operator<<,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,335,co::string::operator<<,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,341,co::string::operator<<,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,808,co::to_string,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,848,co::to_string,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,854,co::to_string,[characterization][strings] scalar text and decimal precision in ad332dd
+string.h,858,co::stoi32,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,860,co::stoi32,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,864,co::stoi32,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,868,co::stoi64,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,870,co::stoi64,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,874,co::stoi64,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,898,co::stoi,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,903,co::stoi,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,907,co::stoi,[contract][strings] signed parsing checks both bounds and resets errors
+string.h,878,co::stou32,[contract][strings] unsigned parsing checks width and scale before conversion
+string.h,880,co::stou32,[contract][strings] unsigned parsing checks width and scale before conversion
+string.h,884,co::stou32,[contract][strings] unsigned parsing checks width and scale before conversion
+string.h,888,co::stou64,[contract][strings] unsigned parsing checks width and scale before conversion
+string.h,890,co::stou64,[contract][strings] unsigned parsing checks width and scale before conversion
+string.h,894,co::stou64,[contract][strings] unsigned parsing checks width and scale before conversion
+string.h,878,co::stou32,[characterization][strings] negative unsigned input in ad332dd
+string.h,880,co::stou32,[characterization][strings] negative unsigned input in ad332dd
+string.h,884,co::stou32,[characterization][strings] negative unsigned input in ad332dd
+string.h,888,co::stou64,[characterization][strings] negative unsigned input in ad332dd
+string.h,890,co::stou64,[characterization][strings] negative unsigned input in ad332dd
+string.h,894,co::stou64,[characterization][strings] negative unsigned input in ad332dd
+string.h,878,co::stou32,[regression][strings] narrowing a positive uint64 maximum must report overflow
+string.h,888,co::stou64,[regression][strings] scaling a positive uint64 maximum must report overflow
+string.h,911,co::stob,[contract][strings] boolean words and digits distinguish false from failure
+string.h,913,co::stob,[contract][strings] boolean words and digits distinguish false from failure
+string.h,917,co::stob,[contract][strings] boolean words and digits distinguish false from failure
+string.h,921,co::stod,[contract][strings] real parsing distinguishes syntax from range errors
+string.h,923,co::stod,[contract][strings] real parsing distinguishes syntax from range errors
+string.h,927,co::stod,[contract][strings] real parsing distinguishes syntax from range errors
+string.h,858,co::stoi32,[characterization][strings] empty numeric input in ad332dd
+string.h,860,co::stoi32,[characterization][strings] empty numeric input in ad332dd
+string.h,864,co::stoi32,[characterization][strings] empty numeric input in ad332dd
+string.h,868,co::stoi64,[characterization][strings] empty numeric input in ad332dd
+string.h,870,co::stoi64,[characterization][strings] empty numeric input in ad332dd
+string.h,874,co::stoi64,[characterization][strings] empty numeric input in ad332dd
+string.h,898,co::stoi,[characterization][strings] empty numeric input in ad332dd
+string.h,903,co::stoi,[characterization][strings] empty numeric input in ad332dd
+string.h,907,co::stoi,[characterization][strings] empty numeric input in ad332dd
+string.h,878,co::stou32,[characterization][strings] empty numeric input in ad332dd
+string.h,880,co::stou32,[characterization][strings] empty numeric input in ad332dd
+string.h,884,co::stou32,[characterization][strings] empty numeric input in ad332dd
+string.h,888,co::stou64,[characterization][strings] empty numeric input in ad332dd
+string.h,890,co::stou64,[characterization][strings] empty numeric input in ad332dd
+string.h,894,co::stou64,[characterization][strings] empty numeric input in ad332dd
+string.h,921,co::stod,[characterization][strings] empty numeric input in ad332dd
+string.h,923,co::stod,[characterization][strings] empty numeric input in ad332dd
+string.h,927,co::stod,[characterization][strings] empty numeric input in ad332dd
+string.h,653,co::string::match,[contract][strings] wildcard matches consume the whole byte string
+string.h,655,co::string::tolower,[contract][strings] ASCII case conversion distinguishes copies from mutations
+string.h,656,co::string::toupper,[contract][strings] ASCII case conversion distinguishes copies from mutations
+string.h,658,co::string::lower,[contract][strings] ASCII case conversion distinguishes copies from mutations
+string.h,662,co::string::upper,[contract][strings] ASCII case conversion distinguishes copies from mutations
+string.h,680,co::string::escape,[contract][strings] escaping and decoding preserve binary bytes
+string.h,681,co::string::unescape,[contract][strings] escaping and decoding preserve binary bytes
+string.h,684,co::string::remove_outer,[contract][strings] edge counts saturate without changing the source
+string.h,687,co::string::remove_prefix,[contract][strings] edge counts saturate without changing the source
+string.h,688,co::string::remove_prefix,[contract][strings] edge counts saturate without changing the source
+string.h,691,co::string::remove_suffix,[contract][strings] edge counts saturate without changing the source
+string.h,696,co::string::remove_suffix,[contract][strings] edge counts saturate without changing the source
+string.h,969,co::remove_outer,[contract][strings] edge counts saturate without changing the source
+string.h,973,co::remove_outer,[contract][strings] edge counts saturate without changing the source
+string.h,977,co::remove_prefix,[contract][strings] edge counts saturate without changing the source
+string.h,981,co::remove_prefix,[contract][strings] edge counts saturate without changing the source
+string.h,985,co::remove_suffix,[contract][strings] edge counts saturate without changing the source
+string.h,989,co::remove_suffix,[contract][strings] edge counts saturate without changing the source
+string.h,700,co::string::remove_prefix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,704,co::string::remove_prefix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,708,co::string::remove_prefix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,712,co::string::remove_prefix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,716,co::string::remove_suffix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,720,co::string::remove_suffix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,724,co::string::remove_suffix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,728,co::string::remove_suffix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,993,co::remove_prefix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,997,co::remove_prefix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,1001,co::remove_suffix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,1005,co::remove_suffix,[contract][strings] matching affixes remove exactly one occurrence
+string.h,733,co::string::trim,[contract][strings] trim selects edges and preserves interior bytes
+string.h,736,co::string::trim_left,[contract][strings] trim selects edges and preserves interior bytes
+string.h,739,co::string::trim_right,[contract][strings] trim selects edges and preserves interior bytes
+string.h,742,co::string::trim,[contract][strings] trim selects edges and preserves interior bytes
+string.h,745,co::string::trim_left,[contract][strings] trim selects edges and preserves interior bytes
+string.h,748,co::string::trim_right,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1009,co::trim,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1013,co::trim,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1017,co::trim,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1021,co::trim,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1025,co::trim_left,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1029,co::trim_left,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1033,co::trim_left,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1037,co::trim_left,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1041,co::trim_right,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1045,co::trim_right,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1049,co::trim_right,[contract][strings] trim selects edges and preserves interior bytes
+string.h,1053,co::trim_right,[contract][strings] trim selects edges and preserves interior bytes
+string.h,758,co::string::replace,[contract][strings] replacement limits apply to nonoverlapping binary matches
+string.h,931,co::replace,[contract][strings] replacement limits apply to nonoverlapping binary matches
+string.h,938,co::replace,[contract][strings] replacement limits apply to nonoverlapping binary matches
+string.h,946,co::split,[contract][strings] split counts cuts and preserves the remaining bytes
+string.h,948,co::split,[contract][strings] split counts cuts and preserves the remaining bytes
+string.h,953,co::split,[contract][strings] split counts cuts and preserves the remaining bytes
+string.h,957,co::split,[contract][strings] split counts cuts and preserves the remaining bytes
+string.h,961,co::split,[contract][strings] split counts cuts and preserves the remaining bytes
+string.h,965,co::split,[contract][strings] split counts cuts and preserves the remaining bytes
+string.h,953,co::split,[characterization][strings] split omits a final field and ignores empty separators in ad332dd
+string.h,961,co::split,[characterization][strings] split omits a final field and ignores empty separators in ad332dd
+string.h,965,co::split,[characterization][strings] split omits a final field and ignores empty separators in ad332dd
