@@ -40,6 +40,7 @@
   "scheduled_example": {"Out":"","Err":"completed=true\n"},
   "options_example": {"Out":"","Err":"limit=4 inputs=0\n"},
   "document_example": {"Out":"","Err":"first=7 note=true\n"},
+  "json_bytes_example": {"Out":"","Err":"bytes=3 json=\"A\\u0000B\"\n"},
   "journal_example": {"Out":"","Err":"warning delivered\n"},
   "disk_example": {"Out":"","Err":"bytes=3\n"},
   "clock_readings_example": {"Out":"","Err":"calendar and timer ready\n"},

@@ -42,7 +42,7 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
-For more hands-on practice, [coost-examples](https://github.com/aqpanaciy/coost-examples) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. You can build them with xmake on Windows using MinGW-w64 or MSVC.
+For more hands-on practice, [coost-examples v0.1.0](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.0) pins coost `c64b156`, before the JSON string fixes in this book. It offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. You can build them with xmake on Windows using MinGW-w64 or MSVC.
 
 ## License
 
@@ -69,7 +69,7 @@ git -C ../coost rev-parse HEAD
 git -C ../coost status --short
 ```
 
-The reference revision is `c64b156ef56ed67b67099875c90bfe930849b7b9` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
+The reference revision is `0ee31c1245c2f50e2688f0f623693f71553ce4d3` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
 ## Build on Windows x64
 
@@ -201,7 +201,7 @@ A header counts once if any linked test passes. A symbol counts only if all its 
 
 ### Declaration inventory
 
-The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. It records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. The inventory does not change test counts or the generated book index.
+The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. The update to [0ee31c1](https://github.com/aqpanaciy/coost/commit/0ee31c1245c2f50e2688f0f623693f71553ce4d3) changed three inline comparison bodies in `json.h` without changing public signatures or line numbers. The inventory records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. The inventory does not change test counts or the generated book index.
 
 - Locate an entry by `Source`, `Line` and `Name` in `include/co/` or `gen/`. Multiple values use `|`. Equivalent compiler branches share a row. `cplusplus17` selects the two allocator overloads when `__cplusplus >= 201703L`. MSVC without `/Zc:__cplusplus` selects the legacy signature even in C++17 mode.
 - For the Windows declaration count, omit `include`, `generator` and `scenario` kinds, the x86 branch, and decisions `exclude` (implementation details), `alias` (alternate spellings and deduction guides) and `constraint` (deleted operations). Count distinct qualified names separately from signatures.
@@ -257,6 +257,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run format_example` | `id=7 value=1.23 raw=3.125` | [Spelling and numerical accuracy](tests/strings/format.cc) |
 | `xmake run options_example` | `limit=4 inputs=0` | [Flags and precedence](tests/system/application.cc) |
 | `xmake run document_example` | `first=7 note=true` | [JSON types and syntax](tests/system/application.cc) |
+| `xmake run json_bytes_example` | `bytes=3 json="A\u0000B"` | [Embedded NUL comparisons and control byte escaping](tests/system/json_strings.cc) |
 | `xmake run journal_example` | `warning delivered` | [Severity and flush](tests/system/application.cc) |
 | `xmake run disk_example` | `bytes=3` | [File lifecycle](tests/system/platform.cc) |
 | `xmake run clock_readings_example` | `calendar and timer ready` | [Clocks and process state](tests/system/platform.cc) |

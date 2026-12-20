@@ -307,3 +307,13 @@ string.h,1113,co::operator==,[contract][strings] append repeats the requested by
 string.h,1133,co::operator!=,[characterization][tools] assembly compares equal strings and reports two rows
 flag.h,69,DEF_bool,[characterization][tools] a failed expectation reports the case and values
 log.h,132,log::check::check,[characterization][diagnostics] check records the supplied message
+json.h,453,json::any::operator==,[regression][json] string comparisons preserve bytes past zero
+json.h,454,json::any::operator==,[regression][json] string comparisons preserve bytes past zero
+json.h,455,json::any::operator==,[regression][json] string comparisons preserve bytes past zero
+json.h,462,json::any::operator!=,[regression][json] string comparisons preserve bytes past zero
+json.h,463,json::any::operator!=,[regression][json] string comparisons preserve bytes past zero
+json.h,464,json::any::operator!=,[regression][json] string comparisons preserve bytes past zero
+json.h,359,json::any::string_size,[regression][json] string comparisons preserve bytes past zero
+json.h,434,json::any::dbg,[regression][json] serializers escape every ASCII control byte
+json.h,435,json::any::pretty,[regression][json] serializers escape every ASCII control byte
+json.h,502,json::operator<<,[regression][json] serializers escape every ASCII control byte

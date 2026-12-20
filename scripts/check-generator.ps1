@@ -10,7 +10,7 @@ $missing = Invoke-Isolated $tool @($schema)
 if ($missing.Timeout -or $missing.Exit -ne 0 -or
     ($missing.Out + $missing.Err) -notmatch 'failed to open proto file' -or
     (Test-Path "$($missing.Dir)/sample.h")) {
-    throw "Review missing-input behavior for coost c64b156 in $($missing.Dir)"
+    throw "Review missing-input behavior for coost 0ee31c1 in $($missing.Dir)"
 }
 $results = @([pscustomobject]@{ Input='missing'; Exit=$missing.Exit; Header=$false; Result='pass' })
 foreach ($type in 'int','int64','double','bool','string') {
