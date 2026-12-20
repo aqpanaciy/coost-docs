@@ -27,6 +27,9 @@ $index = foreach ($letter in ($entries | Group-Object Letter | Sort-Object Name)
         if ($item.Section -eq 'file-paths' -and $name -ne 'fs::isdir') {
             $name += ' (пути)'
         }
+        if ($item.Section -eq 'file-owner' -and $name -in 'fs::file::file','fs::dir::open') {
+            $name += ' (владение)'
+        }
         if ($name -eq 'fs::file::write') {
             $name += $(if ($item.Section -eq 'sys-disk') { ' (2 аргумента)' } else { ' (1 аргумент)' })
         }

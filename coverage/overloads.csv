@@ -623,3 +623,26 @@ fs.h,66,fs::mkdir,[contract][files] owned paths create missing parents only with
 fs.h,70,fs::mkdir,[contract][files] owned paths create missing parents only with recursion
 fs.h,23,fs::mkdir,[characterization][files] recursive mkdir restores the mutable path in dd7760f
 fs.h,82,fs::mv,[contract][files] moving binary data preserves the source on a missing parent
+fs.h,111,fs::file::file,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,115,fs::file::file,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,121,fs::file::file,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,125,fs::file::file,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,137,fs::file::operator bool,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,139,fs::file::operator!,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,143,fs::file::path,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,146,fs::file::exists,[characterization][files] file state and stored paths after close in dd7760f
+fs.h,129,fs::file::file,[contract][files] file move transfers the cursor and releases the handle at scope exit
+fs.h,188,fs::dir::dir,[contract][files] directory constructors and open recover from invalid paths
+fs.h,191,fs::dir::dir,[contract][files] directory constructors and open recover from invalid paths
+fs.h,195,fs::dir::dir,[contract][files] directory constructors and open recover from invalid paths
+fs.h,196,fs::dir::dir,[contract][files] directory constructors and open recover from invalid paths
+fs.h,204,fs::dir::open,[contract][files] directory constructors and open recover from invalid paths
+fs.h,205,fs::dir::open,[contract][files] directory constructors and open recover from invalid paths
+fs.h,209,fs::dir::path,[contract][files] directory constructors and open recover from invalid paths
+fs.h,198,fs::dir::dir,[contract][files] moving a directory leaves the source reusable and the owner independent
+fs.h,218,fs::dir::iterator::operator*,[contract][files] directory iteration matches native names on two independent passes
+fs.h,219,fs::dir::iterator::operator++,[contract][files] directory iteration matches native names on two independent passes
+fs.h,221,fs::dir::iterator::operator==,[contract][files] directory iteration matches native names on two independent passes
+fs.h,225,fs::dir::iterator::operator!=,[contract][files] directory iteration matches native names on two independent passes
+fs.h,232,fs::dir::begin,[contract][files] directory iteration matches native names on two independent passes
+fs.h,233,fs::dir::end,[contract][files] directory iteration matches native names on two independent passes
