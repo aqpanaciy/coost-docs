@@ -452,6 +452,7 @@ string.h,446,co::string::ends_with,[contract][strings] predicates distinguish em
 string.h,454,co::string::ends_with,[contract][strings] predicates distinguish empty affixes from absent bytes
 string.h,466,co::string::find,[contract][strings] predicates distinguish empty affixes from absent bytes
 string.h,414,co::string::contains,[regression][strings] reserving space must not change empty pattern containment
+string.h,492,co::string::find,[regression][strings] reserving space must not change empty pattern containment
 string.h,38,co::ptoh,[contract][strings] pointer output matches hexadecimal digits within the buffer
 string.h,351,co::string::operator<<,[contract][strings] pointer output matches hexadecimal digits within the buffer
 string.h,358,co::string::operator<<,[contract][strings] pointer output matches hexadecimal digits within the buffer

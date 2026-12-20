@@ -210,8 +210,10 @@ include::{snippets}/strings/search.cc[tag=search,indent=0]
 |`s.find(other, pos)` |Длина образца берётся из строки `other`.
 |===
 
-В ревизии `{coost-revision}` пустой образец внутри строки находится
-в указанной позиции, но `s.find("", s.size())` даёт `npos`.
+Пустой образец находится в позиции `pos`, если `pos < s.size()`.
+Например, для строки `abc` вызов `s.find("", 1)` возвращает 1,
+а `s.find("", 3)` даёт `npos`. В <<empty-contains,пустой строке>>
+нет допустимой начальной позиции даже после `reserve(16)`.
 
 [[replace-compare]]
 ==== replace и compare

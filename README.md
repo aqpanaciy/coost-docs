@@ -42,7 +42,7 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
-For more hands-on practice, [coost-examples v0.1.1](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.1) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. You can build them with xmake on Windows using MinGW-w64 or MSVC.
+For more hands-on practice, [coost-examples v0.1.1](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.1) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. That release pins coost `0ee31c1`, before the empty pattern fix. You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
 
 ## License
 
@@ -69,7 +69,7 @@ git -C ../coost rev-parse HEAD
 git -C ../coost status --short
 ```
 
-The reference revision is `0ee31c1245c2f50e2688f0f623693f71553ce4d3` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
+The reference revision is `ad332dd9e4c3bb874ee186a33f73a6b70d953aa0` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
 ## Build on Windows x64
 
@@ -201,7 +201,7 @@ A header counts once if any linked test passes. A symbol counts only if all its 
 
 ### Declaration inventory
 
-The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. The update to [0ee31c1](https://github.com/aqpanaciy/coost/commit/0ee31c1245c2f50e2688f0f623693f71553ce4d3) changed three inline comparison bodies in `json.h` without changing public signatures or line numbers. The inventory records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. The inventory does not change test counts or the generated book index.
+The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. The update to [0ee31c1](https://github.com/aqpanaciy/coost/commit/0ee31c1245c2f50e2688f0f623693f71553ce4d3) changed three inline comparison bodies in `json.h` and [ad332dd](https://github.com/aqpanaciy/coost/commit/ad332dd9e4c3bb874ee186a33f73a6b70d953aa0) fixed empty pattern searches in `string.h`. Neither update changed public signatures or line numbers. The inventory records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. The inventory does not change test counts or the generated book index.
 
 - Locate an entry by `Source`, `Line` and `Name` in `include/co/` or `gen/`. Multiple values use `|`. Equivalent compiler branches share a row. `cplusplus17` selects the two allocator overloads when `__cplusplus >= 201703L`. MSVC without `/Zc:__cplusplus` selects the legacy signature even in C++17 mode.
 - For the Windows declaration count, omit `include`, `generator` and `scenario` kinds, the x86 branch, and decisions `exclude` (implementation details), `alias` (alternate spellings and deduction guides) and `constraint` (deleted operations). Count distinct qualified names separately from signatures.

@@ -33,10 +33,21 @@ TEST_CASE("[contract][strings] predicates distinguish empty affixes from absent 
 
 TEST_CASE("[regression][strings] reserving space must not change empty pattern containment") {
     co::string value;
-    const bool before = value.contains("");
+    const auto check_empty = [](const co::string& s) {
+        REQUIRE(s.empty());
+        CHECK_FALSE(s.contains(""));
+        CHECK(s.find("") == static_cast<size_t>(co::string::npos));
+        CHECK(s.ifind("") == static_cast<size_t>(co::string::npos));
+    };
+    check_empty(value);
     value.reserve(16);
-    REQUIRE(value.empty());
-    CHECK(value.contains("") == before);
+    check_empty(value);
+    value = "abc";
+    CHECK(value.contains(""));
+    CHECK(value.find("") == 0);
+    CHECK(value.ifind("") == 0);
+    value.clear();
+    check_empty(value);
 }
 
 TEST_CASE("[contract][strings] pointer output matches hexadecimal digits within the buffer") {
