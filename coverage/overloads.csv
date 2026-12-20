@@ -646,3 +646,45 @@ fs.h,221,fs::dir::iterator::operator==,[contract][files] directory iteration mat
 fs.h,225,fs::dir::iterator::operator!=,[contract][files] directory iteration matches native names on two independent passes
 fs.h,232,fs::dir::begin,[contract][files] directory iteration matches native names on two independent passes
 fs.h,233,fs::dir::end,[contract][files] directory iteration matches native names on two independent passes
+mem.h,114,co::make_rootic,[characterization][memory] root outlives a static dependent in dd7760f
+mem.h,128,co::unique::unique,[contract][memory] unique access distinguishes empty and live pointers
+mem.h,129,co::unique::unique,[contract][memory] unique access distinguishes empty and live pointers
+mem.h,185,co::unique::operator->,[contract][memory] unique access distinguishes empty and live pointers
+mem.h,186,co::unique::operator*,[contract][memory] unique access distinguishes empty and live pointers
+mem.h,188,co::unique::operator==,[contract][memory] unique access distinguishes empty and live pointers
+mem.h,189,co::unique::operator!=,[contract][memory] unique access distinguishes empty and live pointers
+mem.h,130,co::unique::unique,[contract][memory] unique lvalues transfer ownership on construction and assignment
+mem.h,145,co::unique::operator=,[contract][memory] unique lvalues transfer ownership on construction and assignment
+mem.h,150,co::unique::unique,[contract][memory] derived unique transfers to a virtual base
+mem.h,158,co::unique::unique,[contract][memory] derived unique transfers to a virtual base
+mem.h,166,co::unique::operator=,[contract][memory] derived unique transfers to a virtual base
+mem.h,178,co::unique::operator=,[contract][memory] derived unique transfers to a virtual base
+mem.h,201,co::unique::swap,[contract][memory] both unique swaps exchange owners without destruction
+mem.h,207,co::unique::swap,[contract][memory] both unique swaps exchange owners without destruction
+mem.h,243,co::shared::shared,[contract][memory] shared access observes writes through an alias
+mem.h,244,co::shared::shared,[contract][memory] shared access observes writes through an alias
+mem.h,301,co::shared::operator->,[contract][memory] shared access observes writes through an alias
+mem.h,302,co::shared::operator*,[contract][memory] shared access observes writes through an alias
+mem.h,304,co::shared::operator==,[contract][memory] shared access observes writes through an alias
+mem.h,305,co::shared::operator!=,[contract][memory] shared access observes writes through an alias
+mem.h,263,co::shared::operator=,[contract][memory] shared move assignment preserves the incoming count
+mem.h,269,co::shared::shared,[contract][memory] derived shared copies and moves retain the correct owners
+mem.h,277,co::shared::shared,[contract][memory] derived shared copies and moves retain the correct owners
+mem.h,285,co::shared::operator=,[contract][memory] derived shared copies and moves retain the correct owners
+mem.h,293,co::shared::operator=,[contract][memory] derived shared copies and moves retain the correct owners
+mem.h,327,co::shared::swap,[contract][memory] shared swap keeps aliases and counts with the object
+mem.h,333,co::shared::swap,[contract][memory] shared swap keeps aliases and counts with the object
+mem.h,385,co::stl_allocator::allocate,[contract][memory] allocator supports plain and hinted blocks of elements
+mem.h,388,co::stl_allocator::allocate,[contract][memory] allocator supports plain and hinted blocks of elements
+mem.h,390,co::stl_allocator::allocate,[contract][memory] allocator supports plain and hinted blocks of elements
+mem.h,395,co::stl_allocator::deallocate,[contract][memory] allocator supports plain and hinted blocks of elements
+stl.h,18,co::less::operator(),[contract][containers] generic ordering agrees with integer comparisons
+stl.h,33,co::greater::operator(),[contract][containers] generic ordering agrees with integer comparisons
+stl.h,47,co::hash::operator(),[contract][containers] generic integer hash agrees with the standard library
+stl.h,88,co::list,[contract][containers] list multimap and set preserve sequence and multiplicity
+stl.h,100,co::multimap,[contract][containers] list multimap and set preserve sequence and multiplicity
+stl.h,105,co::set,[contract][containers] list multimap and set preserve sequence and multiplicity
+clist.h,6,co::clink::next,[characterization][containers] intrusive head links to the tail in dd7760f
+clist.h,7,co::clink::prev,[characterization][containers] intrusive head links to the tail in dd7760f
+clist.h,11,co::clist::null,[characterization][containers] intrusive head links to the tail in dd7760f
+clist.h,147,co::clist::swap,[contract][containers] rvalue list swap exchanges chains without sharing nodes

@@ -33,6 +33,12 @@ $index = foreach ($letter in ($entries | Group-Object Letter | Sort-Object Name)
         if ($name -eq 'fs::file::write') {
             $name += $(if ($item.Section -eq 'sys-disk') { ' (2 аргумента)' } else { ' (1 аргумент)' })
         }
+        if ($item.Section -eq 'transfer-base') {
+            $name += ' (базовый класс)'
+        }
+        if ($item.Section -eq 'owners' -and $name -in 'shared::shared','unique::unique') {
+            $name += ' (пустой)'
+        }
         if ($name -eq 'bind') {
             $name += $(if ($item.Section -eq 'net-packets') { ' (UDP)' } else { ' (TCP)' })
         }

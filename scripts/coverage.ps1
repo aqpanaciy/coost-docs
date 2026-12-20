@@ -49,6 +49,14 @@ function Write-CoverageReport($Index, $Results, $Directory) {
     $platform = if ($info.StartsWith('MSVC ')) { 'windows-msvc-x64' }
         elseif ($info.StartsWith('MinGW-w64 ')) { 'windows-mingw-x86_64' }
         else { throw "Unsupported build: $info" }
+    if ($info -notmatch '__cplusplus=(\d+)') { throw "Missing __cplusplus in $info" }
+    $cpp17 = [long]$Matches[1] -ge 201703
+    $targets = @{}
+    foreach ($entry in Import-Csv coverage/inventory.csv) {
+        if ($entry.Target -in 'cplusplus17','msvc-legacy-cplusplus') {
+            $targets["$($entry.Header):$($entry.Line)"] = $entry.Target
+        }
+    }
     $mapped = foreach ($row in $Index) {
         $state = if (!$row.Test) { 'pending' }
             elseif (!$outcomes.ContainsKey($row.Test)) { 'not-run' }
@@ -59,7 +67,10 @@ function Write-CoverageReport($Index, $Results, $Directory) {
     }
     $mapped | Export-Csv "$Directory/coverage.csv"
     $overloads = foreach ($link in Import-Csv coverage/overloads.csv) {
-        $status = if ($outcomes.ContainsKey($link.Test)) { $outcomes[$link.Test] } else { 'not-run' }
+        $target = $targets["$($link.Header):$($link.Line)"]
+        $status = if ($target -and (($target -eq 'cplusplus17') -ne $cpp17)) { 'not-applicable' }
+            elseif ($outcomes.ContainsKey($link.Test)) { $outcomes[$link.Test] }
+            else { 'not-run' }
         $link | Select-Object *, @{n='Result';e={$status}}
     }
     $overloads | Export-Csv "$Directory/overloads.csv"

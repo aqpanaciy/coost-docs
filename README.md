@@ -235,7 +235,7 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 
 [Guide routes](coverage/guide.csv) assign inclusive source line ranges from the inventory to a book section and a related example. The first line in `Line` selects the range. Review the ranges when changing the pinned library revision. The renderer rejects overlaps, empty ranges and missing assignments for entries with a nonempty `Stage`.
 
-Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Signatures without an exact test link remain `pending` in the `Evidence` column of the generated `guide.csv`. They have no row in the test report. Deleted operations and aliases are documented separately. For the symbolic link recheck, inspect the actual Windows privilege and test result.
+Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Check `__cplusplus` in `reports/coverage.txt`. The overload report marks allocator signatures excluded by that build as `not-applicable`, even when the shared test passes. Signatures without an exact test link remain `pending` in the `Evidence` column of the generated `guide.csv`. They have no row in the test report. Deleted operations and aliases are documented separately. For the symbolic link recheck, inspect the actual Windows privilege and test result.
 
 [Declaration review](coverage/review.csv) records the 558 entries that were pending at [c68ed82](https://github.com/aqpanaciy/coost-docs/commit/c68ed82). Join on the case-sensitive triple `Header`, `Line`, `Symbol`. The two names at `json.h:397` share a line. Use the generated guide for current status.
 
@@ -256,6 +256,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run hello_example` | `items=3`<br>`ready` | [Console output](tests/basics/basics.cc) |
 | `xmake run types_example` | `size_t=64 count=42` | [Widths and architecture](tests/basics/basics.cc) |
 | `xmake run buffer_example` | `bytes=512 prefix=CO` | [Allocation and alignment](tests/memory/memory.cc) |
+| `xmake run transfer_base_example` | `cost=12 owners=2` | [Ownership across a base conversion](tests/memory/owners.cc) |
 | `xmake run owners_example` | `value=7 owners=1` | [Owner lifetime](tests/memory/memory.cc) |
 | `xmake run static_lifetime_example` | `leaving main`<br>`destroyed` | [Process exit](tests/memory/memory.cc) |
 | `xmake run containers_example` | `2=1 4=2` | [Deque and map](tests/containers/containers.cc) |

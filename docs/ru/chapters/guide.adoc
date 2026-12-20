@@ -61,6 +61,11 @@ include::{snippets}/guide/transfer.cc[tag=transfer,indent=0]
 
 `xmake run transfer_example` — результат `value=9 owners=2`
 
+Обе формы `swap` меняют владельцев местами, сохраняя адреса объектов.
+Сравнения с указателем проверяют адрес. Перед `operator*` и `operator->`
+убедитесь, что владелец непуст. См. <<transfer-base,передачу задачи через базовый класс>>
+и `tests/memory/owners.cc`.
+
 include::{reference-dir}/guide-transfer.adoc[]
 
 [[guide-allocator]]
@@ -73,6 +78,13 @@ include::{reference-dir}/guide-transfer.adoc[]
 В списке ниже {cpp}17 означает `__cplusplus >= 201703L`. В этой ветви есть отдельная форма с подсказкой размещения, которая игнорируется. MSVC с `/std:c++17` без `/Zc:__cplusplus` выбирает одну сигнатуру с аргументом по умолчанию. В обеих конфигурациях допустим вызов с одним аргументом.
 
 `xmake run containers_example` — результат `2=1 4=2`
+
+Тест `allocator supports` в `tests/memory/container_api.cc` выделяет
+блоки на 1 и 37 элементов с подсказкой и без неё. Он проверяет выравнивание,
+значения на обоих концах и число живых объектов до и после разрушения.
+В `reports/coverage.txt` смотрите значение `__cplusplus`, а в
+`reports/overloads.csv` — строки 385 и 388 либо 390 заголовка `mem.h`.
+У неактивной ветви стоит `not-applicable`. Строка 395 общая для обеих ветвей.
 
 include::{reference-dir}/guide-allocator.adoc[]
 
@@ -109,6 +121,11 @@ include::{snippets}/guide/keys.cc[tag=keys,indent=0]
 ----
 
 `xmake run keys_example` — результат `keys=1 top=8`
+
+Для целых чисел `tests/memory/container_api.cc` сравнивает результаты
+`co::less<int>` и `co::greater<int>` со встроенными операциями, включая
+равные значения разной разрядности. Для `co::hash<int>` эталоном служит
+`std::hash<int>` в том же процессе. Разные ключи могут иметь одинаковый хеш.
 
 include::{reference-dir}/guide-keys.adoc[]
 

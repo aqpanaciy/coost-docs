@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
 #else
         std::printf("C++");
 #endif
-        std::printf(" %s\n", DOCS_BUILD);
+        std::printf(" %s __cplusplus=%ld\n", DOCS_BUILD, static_cast<long>(__cplusplus));
         return 0;
     }
     return doctest::Context(argc, argv).run();

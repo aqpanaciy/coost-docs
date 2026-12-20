@@ -62,6 +62,8 @@
   "format_example": {"Out":"","Err":"id=7 value=1.23 raw=3.125\n"},
   "hello_example": {"Out":"","Err":"items=3\nready\n"},
   "intrusive_example": {"Out":"","Err":"1\n3\n"},
+  "transfer_base_example": {"Out":"","Err":"cost=12 owners=2\n"},
+  "[characterization][memory] root outlives a static dependent in dd7760f": {"Out":"returning\ndependent 41\nroot\n","Err":""},
   "owners_example": {"Out":"","Err":"value=7 owners=1\n"},
   "search_example": {"Out":"","Err":"offset=8 route=prod/api/dev\n"},
   "byte_search_example": {"Out":"","Err":"prefix=0 full=3 offset=3\n"},
