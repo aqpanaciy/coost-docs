@@ -427,3 +427,53 @@ string.h,44,co::memimem,[contract][strings] memory searches return the first or 
 string.h,45,co::memrmem,[contract][strings] memory searches return the first or last matching address
 string.h,42,co::memrchr,[contract][strings] reverse byte search respects the supplied prefix length
 string.h,47,co::memcmp,[contract][strings] memory comparison orders prefixes and bytes past zero
+string.h,102,co::string::operator=,[contract][strings] assignment respects the source length and overlapping suffixes
+string.h,110,co::string::operator=,[contract][strings] assignment respects the source length and overlapping suffixes
+string.h,114,co::string::assign,[contract][strings] assignment respects the source length and overlapping suffixes
+string.h,122,co::string::assign,[contract][strings] assignment respects the source length and overlapping suffixes
+string.h,130,co::string::assign,[contract][strings] assignment respects the source length and overlapping suffixes
+string.h,181,co::string::ensure,[contract][strings] ensure and shrink preserve binary data and terminator space
+string.h,762,co::string::shrink_to_fit,[contract][strings] ensure and shrink preserve binary data and terminator space
+string.h,140,co::string::zero_clear,[contract][strings] zero clear accepts empty strings and allows reuse
+string.h,152,co::string::back,[contract][strings] const access reads only live bytes
+string.h,155,co::string::front,[contract][strings] const access reads only live bytes
+string.h,158,co::string::operator[],[contract][strings] const access reads only live bytes
+string.h,189,co::string::swap,[contract][strings] swap exchanges both owners even with an rvalue
+string.h,195,co::string::swap,[contract][strings] swap exchanges both owners even with an rvalue
+string.h,238,co::string::append_nomchk,[contract][strings] unchecked append grows from independent sources
+string.h,245,co::string::append_nomchk,[contract][strings] unchecked append grows from independent sources
+string.h,249,co::string::operator+=,[contract][strings] chained addition preserves counted fields
+string.h,253,co::string::operator+=,[contract][strings] chained addition preserves counted fields
+string.h,261,co::string::operator+=,[contract][strings] chained addition preserves counted fields
+string.h,414,co::string::contains,[contract][strings] predicates distinguish empty affixes from absent bytes
+string.h,426,co::string::starts_with,[contract][strings] predicates distinguish empty affixes from absent bytes
+string.h,434,co::string::starts_with,[contract][strings] predicates distinguish empty affixes from absent bytes
+string.h,446,co::string::ends_with,[contract][strings] predicates distinguish empty affixes from absent bytes
+string.h,454,co::string::ends_with,[contract][strings] predicates distinguish empty affixes from absent bytes
+string.h,466,co::string::find,[contract][strings] predicates distinguish empty affixes from absent bytes
+string.h,414,co::string::contains,[regression][strings] reserving space must not change empty pattern containment
+string.h,38,co::ptoh,[contract][strings] pointer output matches hexadecimal digits within the buffer
+string.h,351,co::string::operator<<,[contract][strings] pointer output matches hexadecimal digits within the buffer
+string.h,358,co::string::operator<<,[contract][strings] pointer output matches hexadecimal digits within the buffer
+string.h,374,co::string::operator<<,[contract][strings] cat and stream insertion preserve bounded binary fields
+string.h,378,co::string::operator<<,[contract][strings] cat and stream insertion preserve bounded binary fields
+string.h,382,co::string::operator<<,[contract][strings] cat and stream insertion preserve bounded binary fields
+string.h,386,co::string::cat,[contract][strings] cat and stream insertion preserve bounded binary fields
+string.h,389,co::string::cat,[contract][strings] cat and stream insertion preserve bounded binary fields
+string.h,1221,co::operator<<,[contract][strings] cat and stream insertion preserve bounded binary fields
+string.h,1057,co::operator+,[contract][strings] concatenation on either side keeps the original bytes
+string.h,1063,co::operator+,[contract][strings] concatenation on either side keeps the original bytes
+string.h,1087,co::operator+,[contract][strings] concatenation on either side keeps the original bytes
+string.h,1094,co::operator+,[contract][strings] concatenation on either side keeps the original bytes
+string.h,1109,co::operator==,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1117,co::operator==,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1137,co::operator!=,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1153,co::operator<,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1169,co::operator>,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1173,co::operator<,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1177,co::operator>,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1193,co::operator<=,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1197,co::operator<=,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1213,co::operator>=,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1217,co::operator>=,[contract][strings] comparisons respect operand order and binary lengths
+string.h,1231,std::hash<co::string>::operator(),[contract][strings] hashed keys distinguish bytes after zero

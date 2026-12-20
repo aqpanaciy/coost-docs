@@ -255,6 +255,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run self_append_example` | `ABCDEFCDEF / ABCDEFCDEF` | [Suffixes with and without growth](tests/strings/self_append.cc) |
 | `xmake run search_example` | `offset=8 route=prod/api/dev` | [Search and replacement](tests/strings/search.cc) |
 | `xmake run byte_search_example` | `prefix=0 full=3 offset=3` | [Counted patterns and byte searches](tests/strings/byte_search.cc) |
+| `xmake run binary_key_example` | `bytes=6 keys=2 id=7` | [Binary keys and stream output](tests/strings/value_ops.cc) · [Storage and ownership](tests/strings/buffer_ops.cc) |
 | `xmake run format_example` | `id=7 value=1.23 raw=3.125` | [Spelling and numerical accuracy](tests/strings/format.cc) |
 | `xmake run options_example` | `limit=4 inputs=0` | [Flags and precedence](tests/system/application.cc) |
 | `xmake run document_example` | `first=7 note=true` | [JSON types and syntax](tests/system/application.cc) |

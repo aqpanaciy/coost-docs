@@ -88,6 +88,6 @@ footer:
       content: 'coost · {coost-revision}'
 toc:
   font-size: 10
-  line-height: 1.15
+  line-height: 1.11
   h1-font-style: bold
   h1-font-color: 144761
