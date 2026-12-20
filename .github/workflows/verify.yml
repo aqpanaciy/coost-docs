@@ -18,7 +18,7 @@ jobs:
         shell: pwsh
         working-directory: coost-docs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: coost-docs
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
           $pin = (Get-Content scripts/coost.rev -Raw).Trim()
           if ($pin -cnotmatch '^[a-f0-9]{40}$') { throw 'Invalid coost revision' }
           "revision=$pin" >> $env:GITHUB_OUTPUT
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: aqpanaciy/coost
           ref: ${{ steps.pin.outputs.revision }}
@@ -51,7 +51,7 @@ jobs:
         run: ./scripts/release.ps1 -Toolchain ${{ matrix.toolchain }}
       - name: Retain reports and editions
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coost-docs-${{ matrix.toolchain }}
           path: |
