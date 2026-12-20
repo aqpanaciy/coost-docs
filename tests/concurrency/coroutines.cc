@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <queue>
 #include <vector>
+#include <utility>
 
 namespace {
 void checkpoint(int n, const char* phase) {
@@ -196,5 +197,263 @@ TEST_CASE("[contract][coroutines] copied mutex and event share state across susp
         CHECK(local_stack);
         CHECK(delivered);
         CHECK(expired);
+    });
+}
+
+namespace {
+struct Dispatch {
+    co::wait_group finished{2};
+    int pointer_calls = 0, closure_calls = 0;
+    bool pointer_context = false, closure_context = false;
+};
+
+Dispatch* dispatch = nullptr;
+
+bool in_coroutine() {
+    co::coro_t* current = co::coroutine();
+    co::sched_t* scheduler = co::sched();
+    return current && scheduler;
+}
+
+void plain_task() {
+    auto done = dispatch->finished;
+    ++dispatch->pointer_calls;
+    dispatch->pointer_context = in_coroutine();
+    done.done();
+}
+
+int tokens_created = 0, tokens_destroyed = 0;
+
+void* create_token() { return new int(++tokens_created); }
+void destroy_token(void* p) {
+    ++tokens_destroyed;
+    delete static_cast<int*>(p);
+}
+}
+
+TEST_CASE("[contract][coroutines] plain and wrapped tasks each run in a coroutine") {
+    run(1, [](int) {
+        Dispatch state;
+        dispatch = &state;
+        CHECK(co::sched() == nullptr);
+        co::once_closure work([&state, done = state.finished] {
+            ++state.closure_calls;
+            state.closure_context = in_coroutine();
+            done.done();
+        });
+        co::go(std::move(work));
+        co::go(&plain_task);
+        state.finished.wait();
+        dispatch = nullptr;
+        CHECK(state.pointer_calls == 1);
+        CHECK(state.closure_calls == 1);
+        CHECK(state.pointer_context);
+        CHECK(state.closure_context);
+        CHECK(co::sched() == nullptr);
+    });
+}
+
+TEST_CASE("[contract][coroutines] sleeping yields the only scheduler to a ready peer") {
+    run(1, [](int) {
+        co::event waiting, start;
+        co::wait_group done(2);
+        std::vector<int> order;
+        co::go([&, done] {
+            waiting.notify_one();
+            start.wait();
+            order.push_back(2);
+            done.done();
+        });
+        co::go([&, done] {
+            waiting.wait();
+            order.push_back(1);
+            start.notify_one();
+            co::sleep(80);
+            order.push_back(3);
+            done.done();
+        });
+        done.wait();
+        const std::vector<int> expected{1, 2, 3};
+        CHECK(order == expected);
+    });
+}
+
+TEST_CASE("[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit") {
+    run(1, [](int) {
+        co::mutex source;
+        auto alias = source;
+        co::mutex owner(std::move(source));
+        co::event locked, tried, released;
+        co::wait_group done(2);
+        bool during = false, after = false;
+        co::go([&, done] {
+            {
+                co::mutex_guard guard(owner);
+                locked.notify_one();
+                tried.wait();
+            }
+            released.notify_one();
+            done.done();
+        });
+        co::go([&, done] {
+            locked.wait();
+            during = alias.try_lock();
+            if (during) alias.unlock();
+            tried.notify_one();
+            released.wait();
+            after = alias.try_lock();
+            if (after) alias.unlock();
+            done.done();
+        });
+        done.wait();
+        CHECK_FALSE(during);
+        CHECK(after);
+    });
+}
+
+TEST_CASE("[contract][coroutines] moved events retain reset mode across a blocking wait") {
+    run(1, [](int) {
+        for (bool manual : {false, true}) {
+            for (bool initial : {false, true}) {
+                CAPTURE(manual);
+                CAPTURE(initial);
+                co::event source(manual, initial);
+                auto alias = source;
+                co::event owner(std::move(source));
+                CHECK(owner.wait(10) == initial);
+                CHECK(alias.wait(10) == (initial && manual));
+                alias.reset();
+                co::event entered;
+                co::wait_group done(2);
+                bool resumed = false;
+                co::go([&, done] {
+                    entered.notify_one();
+                    owner.wait();
+                    resumed = true;
+                    done.done();
+                });
+                co::go([&, done] {
+                    entered.wait();
+                    alias.notify_one();
+                    done.done();
+                });
+                done.wait();
+                CHECK(resumed);
+                CHECK(owner.wait(10) == manual);
+                owner.reset();
+                CHECK_FALSE(alias.wait(10));
+            }
+        }
+    });
+}
+
+TEST_CASE("[contract][coroutines] group copies and moves share both worker completions") {
+    run(1, [](int) {
+        co::wait_group zero;
+        zero.wait();
+        zero.add(2);
+        co::wait_group counted(2);
+        for (const auto* group : {&zero, &counted}) {
+            auto copy = *group;
+            co::wait_group moved(std::move(copy));
+            co::event first, waiting;
+            co::wait_group finished(3);
+            int a = 0, b = 0, observed = 0;
+            co::go([&, group, finished] {
+                waiting.notify_one();
+                group->wait();
+                observed = a + b;
+                finished.done();
+            });
+            co::go([&, group, finished] {
+                waiting.wait();
+                a = 17;
+                group->done();
+                first.notify_one();
+                finished.done();
+            });
+            co::go([&, finished] {
+                first.wait();
+                co::sleep(20);
+                b = 25;
+                moved.done();
+                finished.done();
+            });
+            finished.wait();
+            CHECK(observed == 42);
+            CHECK(a == 17);
+            CHECK(b == 25);
+        }
+    });
+}
+
+TEST_CASE("[contract][coroutines] pool copies share tokens and release overflow and retained items") {
+    run(1, [](int) {
+        co::wait_group done(1);
+        bool empty = false, transferred = false, reused = false;
+        int at_capacity = 0, at_exit = 0;
+        tokens_created = tokens_destroyed = 0;
+        co::go([&, done] {
+            int token = 7;
+            auto owner = [&] {
+                co::pool source;
+                empty = source.pop() == nullptr;
+                source.push(&token);
+                auto copy = source;
+                return co::pool(std::move(copy));
+            }();
+            transferred = owner.pop() == &token;
+            {
+                co::pool::create_cb_t create = &create_token;
+                co::pool::destroy_cb_t destroy = &destroy_token;
+                co::pool pool(create, destroy, 1);
+                auto alias = pool;
+                void* a = pool.pop();
+                void* b = alias.pop();
+                alias.push(a);
+                void* same = pool.pop();
+                reused = a && a == same && a != b;
+                pool.push(same);
+                alias.push(b);
+                at_capacity = tokens_destroyed;
+            }
+            at_exit = tokens_destroyed;
+            done.done();
+        });
+        done.wait();
+        CHECK(empty);
+        CHECK(transferred);
+        CHECK(reused);
+        CHECK(tokens_created == 2);
+        CHECK(at_capacity == 1);
+        CHECK(at_exit == 2);
+    });
+}
+
+TEST_CASE("[contract][coroutines] pointer pool guard returns the mutated token") {
+    run(1, [](int) {
+        struct Token { int value = 0; };
+        co::wait_group done(1);
+        bool empty = false, live = false, returned = false;
+        co::go([&, done] {
+            Token item, other;
+            co::pool pool;
+            {
+                co::pool_guard<Token> guard(&pool);
+                empty = !guard && guard == nullptr && guard != &item;
+            }
+            pool.push(&item);
+            {
+                co::pool_guard<Token> guard(&pool);
+                live = guard && guard == &item && guard != &other;
+                if (guard) guard->value = 23;
+            }
+            returned = pool.pop() == &item && item.value == 23;
+            done.done();
+        });
+        done.wait();
+        CHECK(empty);
+        CHECK(live);
+        CHECK(returned);
     });
 }

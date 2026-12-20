@@ -688,3 +688,45 @@ clist.h,6,co::clink::next,[characterization][containers] intrusive head links to
 clist.h,7,co::clink::prev,[characterization][containers] intrusive head links to the tail in dd7760f
 clist.h,11,co::clist::null,[characterization][containers] intrusive head links to the tail in dd7760f
 clist.h,147,co::clist::swap,[contract][containers] rvalue list swap exchanges chains without sharing nodes
+closure.h,12,co::once_closure::once_closure,[contract][callbacks] moved once closure consumes its target on the first call
+closure.h,13,co::once_closure::once_closure,[contract][callbacks] moved once closure consumes its target on the first call
+closure.h,15,co::once_closure::once_closure,[contract][callbacks] moved once closure consumes its target on the first call
+closure.h,85,co::closure::closure,[contract][callbacks] replacing a closure releases its capture and retains repeat calls
+closure.h,86,co::closure::closure,[contract][callbacks] replacing a closure releases its capture and retains repeat calls
+closure.h,88,co::closure::closure,[contract][callbacks] replacing a closure releases its capture and retains repeat calls
+closure.h,93,co::closure::operator=,[contract][callbacks] replacing a closure releases its capture and retains repeat calls
+closure.h,161,co::closure::operator bool,[contract][callbacks] replacing a closure releases its capture and retains repeat calls
+atomic.h,14,co::mo_relaxed,[contract][threads] all memory orders match the standard constants
+atomic.h,15,co::mo_consume,[contract][threads] all memory orders match the standard constants
+atomic.h,16,co::mo_acquire,[contract][threads] all memory orders match the standard constants
+atomic.h,17,co::mo_release,[contract][threads] all memory orders match the standard constants
+atomic.h,18,co::mo_acq_rel,[contract][threads] all memory orders match the standard constants
+atomic.h,19,co::mo_seq_cst,[contract][threads] all memory orders match the standard constants
+atomic.h,21,co::atomic_thread_fence,[contract][threads] fences publish a payload through a relaxed flag
+co.h,19,co::go,[contract][coroutines] plain and wrapped tasks each run in a coroutine
+co.h,21,co::go,[contract][coroutines] plain and wrapped tasks each run in a coroutine
+co.h,56,co::sleep,[contract][coroutines] sleeping yields the only scheduler to a ready peer
+co.h,78,co::mutex::mutex,[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit
+co.h,81,co::mutex::mutex,[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit
+co.h,99,co::mutex_guard::mutex_guard,[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit
+co.h,103,co::mutex_guard::~mutex_guard,[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit
+co.h,117,co::event::event,[contract][coroutines] moved events retain reset mode across a blocking wait
+co.h,120,co::event::event,[contract][coroutines] moved events retain reset mode across a blocking wait
+co.h,130,co::event::wait,[contract][coroutines] moved events retain reset mode across a blocking wait
+co.h,143,co::wait_group::wait_group,[contract][coroutines] group copies and moves share both worker completions
+co.h,145,co::wait_group::wait_group,[contract][coroutines] group copies and moves share both worker completions
+co.h,149,co::wait_group::wait_group,[contract][coroutines] group copies and moves share both worker completions
+co.h,154,co::wait_group::wait_group,[contract][coroutines] group copies and moves share both worker completions
+co.h,176,co::pool::pool,[contract][coroutines] pool copies share tokens and release overflow and retained items
+co.h,186,co::pool::pool,[contract][coroutines] pool copies share tokens and release overflow and retained items
+co.h,189,co::pool::pool,[contract][coroutines] pool copies share tokens and release overflow and retained items
+co.h,195,co::pool::pop,[contract][coroutines] pool copies share tokens and release overflow and retained items
+co.h,198,co::pool::push,[contract][coroutines] pool copies share tokens and release overflow and retained items
+co.h,211,co::pool_guard::pool_guard,[contract][coroutines] pointer pool guard returns the mutated token
+co.h,220,co::pool_guard::operator->,[contract][coroutines] pointer pool guard returns the mutated token
+co.h,223,co::pool_guard::operator==,[contract][coroutines] pointer pool guard returns the mutated token
+co.h,224,co::pool_guard::operator!=,[contract][coroutines] pointer pool guard returns the mutated token
+co.h,225,co::pool_guard::operator bool,[contract][coroutines] pointer pool guard returns the mutated token
+thread.h,22,co::sync_event::sync_event,[contract][threads] default sync event releases a native waiter once
+thread.h,34,co::sync_event::wait,[contract][threads] default sync event releases a native waiter once
+tasked.h,12,co::tasked::tasked,[contract][tasks] moved scheduler runs pending and newly submitted work

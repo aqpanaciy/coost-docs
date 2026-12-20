@@ -285,6 +285,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run samples_example` | `first=16385 length=12` | [Seeds and bounds](tests/system/vectors.cc) |
 | `xmake run callbacks_example` | `sum=7` | [Binding and lifetime](tests/concurrency/threads.cc) |
 | `xmake run workers_example` | `old=1 count=5` | [Events and atomic operations](tests/concurrency/threads.cc) |
+| `xmake run shared_count_example` | `total=120` | [Shared completion count after a move](tests/concurrency/coroutines.cc) |
 | `xmake run mailbox_example` | `value=17` | [Message delivery](tests/concurrency/coroutines.cc) |
 | `xmake run switching_example` | `resume=true timer=true` | [Wake-up and timeout](tests/concurrency/coroutines.cc) |
 | `xmake run reuse_example` | `reused=19` | [Resource lifetime](tests/concurrency/coroutines.cc) |

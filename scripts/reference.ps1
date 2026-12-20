@@ -39,6 +39,13 @@ $index = foreach ($letter in ($entries | Group-Object Letter | Sort-Object Name)
         if ($item.Section -eq 'owners' -and $name -in 'shared::shared','unique::unique') {
             $name += ' (пустой)'
         }
+        if ($item.Section -eq 'cc-shared-count' -and $name -eq 'go') {
+            $name += ' (группа ожидания)'
+        }
+        if (($item.Section -eq 'guide-signal' -and $name -eq 'event::wait') -or
+            ($item.Section -eq 'guide-gate' -and $name -eq 'sync_event::wait')) {
+            $name += ' (без тайм-аута)'
+        }
         if ($name -eq 'bind') {
             $name += $(if ($item.Section -eq 'net-packets') { ' (UDP)' } else { ' (TCP)' })
         }

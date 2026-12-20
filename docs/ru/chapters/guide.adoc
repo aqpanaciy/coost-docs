@@ -629,6 +629,12 @@ include::{snippets}/guide/mask.cc[tag=mask,indent=0]
 
 `xmake run mask_example` — результат `old=1 new=4`
 
+В `tests/concurrency/handoffs.cc` шесть констант сверяются со стандартными при компиляции.
+После записи данных поток вызывает `co::atomic_thread_fence(co::mo_release)` и ставит
+атомарный флаг. Читатель, увидев эту запись флага, выполняет
+`co::atomic_thread_fence(co::mo_acquire)` до чтения данных.
+Обе операции с флагом используют `mo_relaxed`.
+
 include::{reference-dir}/guide-mask.adoc[]
 
 [[guide-once]]
@@ -647,6 +653,10 @@ include::{snippets}/guide/once.cc[tag=once,indent=0]
 
 `xmake run once_example` — результат `calls=3`
 
+Конструктор перемещения оставляет источник пустым. В `tests/concurrency/handoffs.cc`
+слабая ссылка подтверждает немедленное освобождение прежнего захвата при
+присваивании в `closure`.
+
 include::{reference-dir}/guide-once.adoc[]
 
 [[guide-gate]]
@@ -664,6 +674,9 @@ include::{snippets}/guide/gate.cc[tag=gate,indent=0]
 ----
 
 `xmake run gate_example` — результат `reset=true`
+
+У `sync_event()` исходно нет сигнала. В `tests/concurrency/handoffs.cc`
+один `notify_one()` освобождает поток из `wait()`. Следующий `wait(10)` даёт `false`.
 
 include::{reference-dir}/guide-gate.adoc[]
 
@@ -685,6 +698,9 @@ include::{snippets}/guide/signal_copy.cc[tag=signal_copy,indent=0]
 
 `xmake run signal_copy_example` — результат `value=42`
 
+См. <<cc-shared-count,две задачи с общим счётчиком>>. После передачи
+`once_closure` в `go` не вызывайте её повторно, даже если проверка `bool` даёт `true`.
+
 include::{reference-dir}/guide-signal.adoc[]
 
 [[guide-pool]]
@@ -698,6 +714,10 @@ include::{reference-dir}/guide-signal.adoc[]
 
 `xmake run reuse_example` — результат `reused=19`
 
+Без фабрики пустой пул возвращает `nullptr`. Если ёмкость равна 1 и задана
+функция уничтожения, она освобождает лишний объект при возврате,
+а сохранённый — при разрушении последнего владельца.
+
 include::{reference-dir}/guide-pool.adoc[]
 
 [[guide-schedule]]
@@ -710,6 +730,9 @@ include::{reference-dir}/guide-pool.adoc[]
 Зарегистрированный обработчик может обратиться к данным после возврата из функции постановки. Создайте их раньше планировщика, дождитесь результата с ограничением времени и вызовите `stop` до разрушения захватов. Не проверяйте выполнение по точному совпадению показаний часов.
 
 `xmake run scheduled_example` — результат `completed=true`
+
+В `tests/concurrency/handoffs.cc` задача, поставленная до перемещения,
+и задача нового владельца выполняются по одному разу до `stop()`.
 
 include::{reference-dir}/guide-schedule.adoc[]
 
