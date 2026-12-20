@@ -62,7 +62,11 @@ if ($Toolchain -eq 'mingw') {
 try {
     Invoke-Stage compile @('build','-j','6')
     $info.compiler = & "$build/bin/api_tests.exe" --build-info
-    $expected = if ($Toolchain -eq 'mingw') { '^MinGW-w64 .* mingw-x86_64-release$' } else { '^MSVC .* windows-x64-release$' }
+    $expected = if ($Toolchain -eq 'mingw') {
+        '^MinGW-w64 .* mingw-x86_64-release __cplusplus=[0-9]+$'
+    } else {
+        '^MSVC .* windows-x64-release __cplusplus=[0-9]+$'
+    }
     if ($LASTEXITCODE -or $info.compiler -notmatch $expected) { throw "Unexpected compiler: $($info.compiler)" }
     $info.generatorSha256 = (Get-FileHash "$build/bin/gen.exe").Hash
     $info | ConvertTo-Json | Set-Content "$reports/build.json"
