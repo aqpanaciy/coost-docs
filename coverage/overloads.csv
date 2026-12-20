@@ -603,3 +603,10 @@ string.h,965,co::split,[contract][strings] split counts cuts and preserves the r
 string.h,953,co::split,[characterization][strings] split omits a final field and ignores empty separators in ad332dd
 string.h,961,co::split,[characterization][strings] split omits a final field and ignores empty separators in ad332dd
 string.h,965,co::split,[characterization][strings] split omits a final field and ignores empty separators in ad332dd
+fs.h,168,fs::file::write,[contract][files] write distinguishes terminated text from strings and a zero byte
+fs.h,172,fs::file::write,[contract][files] write distinguishes terminated text from strings and a zero byte
+fs.h,176,fs::file::write,[contract][files] write distinguishes terminated text from strings and a zero byte
+fs.h,180,fs::file::write,[contract][files] write distinguishes terminated text from strings and a zero byte
+fs.h,168,fs::file::write,[contract][files] empty text and empty strings write no bytes
+fs.h,172,fs::file::write,[contract][files] empty text and empty strings write no bytes
+fs.h,176,fs::file::write,[contract][files] empty text and empty strings write no bytes

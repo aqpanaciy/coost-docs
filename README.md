@@ -263,6 +263,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run json_bytes_example` | `bytes=3 json="A\u0000B"` | [Embedded NUL comparisons and control byte escaping](tests/system/json_strings.cc) |
 | `xmake run journal_example` | `warning delivered` | [Severity and flush](tests/system/application.cc) |
 | `xmake run disk_example` | `bytes=3` | [File lifecycle](tests/system/platform.cc) |
+| `xmake run write_bytes_example` | `writes=1/3/3/1 bytes=8` | [File write overloads and empty inputs](tests/system/file_write.cc) |
 | `xmake run clock_readings_example` | `calendar and timer ready` | [Clocks and process state](tests/system/platform.cc) |
 | `xmake run wire_example` | `AAABAg== -> 258` | [Wire bytes and Base64](tests/system/vectors.cc) |
 | `xmake run digests_example` | `32/64 bytes=8` | [Hash vectors](tests/system/vectors.cc) |
