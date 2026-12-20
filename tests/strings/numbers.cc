@@ -6,7 +6,6 @@
 #include <string>
 
 namespace {
-constexpr int range_error = ERANGE;
 template<class T>
 void check_integer_text() {
     for (T value : {T(0), std::numeric_limits<T>::min(), std::numeric_limits<T>::max()}) {
@@ -110,15 +109,11 @@ TEST_CASE("[characterization][strings] negative unsigned input in ad332dd") {
 }
 
 TEST_CASE("[regression][strings] narrowing a positive uint64 maximum must report overflow") {
-    int error = 0;
-    co::stou32("18446744073709551615", &error);
-    CHECK(error == range_error);
+    check_parse(unsigned32, "18446744073709551615", 0u, ERANGE);
 }
 
 TEST_CASE("[regression][strings] scaling a positive uint64 maximum must report overflow") {
-    int error = 0;
-    co::stou64("18446744073709551615K", &error);
-    CHECK(error == range_error);
+    check_parse(unsigned64, "18446744073709551615K", 0u, ERANGE);
 }
 
 TEST_CASE("[contract][strings] boolean words and digits distinguish false from failure") {

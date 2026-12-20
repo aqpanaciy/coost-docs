@@ -2,7 +2,6 @@
 #include "co/string.h"
 #include "co/print.h"
 #include <cstdint>
-#include <limits>
 
 // tag::limit[]
 bool read_limit(co::string line, std::uint32_t& result) {
@@ -14,11 +13,9 @@ bool read_limit(co::string line, std::uint32_t& result) {
         if (s[i] < '0' || s[i] > '9') return false;
     }
     int error = 0;
-    const auto n = co::stou64(s, &error);
-    if (error || n > std::numeric_limits<std::uint32_t>::max()) {
-        return false;
-    }
-    result = static_cast<std::uint32_t>(n);
+    const auto n = co::stou32(s, &error);
+    if (error) return false;
+    result = n;
     return true;
 }
 // end::limit[]

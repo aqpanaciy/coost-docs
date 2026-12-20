@@ -514,7 +514,11 @@ string.h,888,co::stou64,[characterization][strings] negative unsigned input in a
 string.h,890,co::stou64,[characterization][strings] negative unsigned input in ad332dd
 string.h,894,co::stou64,[characterization][strings] negative unsigned input in ad332dd
 string.h,878,co::stou32,[regression][strings] narrowing a positive uint64 maximum must report overflow
+string.h,880,co::stou32,[regression][strings] narrowing a positive uint64 maximum must report overflow
+string.h,884,co::stou32,[regression][strings] narrowing a positive uint64 maximum must report overflow
 string.h,888,co::stou64,[regression][strings] scaling a positive uint64 maximum must report overflow
+string.h,890,co::stou64,[regression][strings] scaling a positive uint64 maximum must report overflow
+string.h,894,co::stou64,[regression][strings] scaling a positive uint64 maximum must report overflow
 string.h,911,co::stob,[contract][strings] boolean words and digits distinguish false from failure
 string.h,913,co::stob,[contract][strings] boolean words and digits distinguish false from failure
 string.h,917,co::stob,[contract][strings] boolean words and digits distinguish false from failure

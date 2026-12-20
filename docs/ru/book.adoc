@@ -4,7 +4,7 @@ coost-docs contributors
 :doctype: book
 :lang: ru
 :!webfonts:
-:coost-revision: ad332dd
+:coost-revision: dd7760f
 :revnumber: 0.9.1 · coost {coost-revision}
 :version-label: Версия
 ifdef::backend-html5[]
