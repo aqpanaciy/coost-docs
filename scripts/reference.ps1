@@ -2,6 +2,8 @@
 # Derive navigation from the same mappings as the test report.
 param([Parameter(Mandatory)][string]$Destination)
 
+& "$PSScriptRoot/guide.ps1" -Destination $Destination
+$guide = Import-Csv coverage/guide.csv
 $rows = Import-Csv coverage/api.csv | Where-Object Status -eq mapped
 $headers = @(Get-ChildItem ../coost/include/co -File -Filter '*.h' -Name)
 if (Compare-Object ($headers + 'gen') ($rows.Header | Sort-Object -Unique) -CaseSensitive) {
@@ -43,7 +45,10 @@ foreach ($item in $scope) {
 }
 foreach ($part in 0,1,2) {
     $table = foreach ($item in ($scope | Select-Object -Skip ($part * 12) -First 12)) {
-        "|xref:$($item.Section)[$($item.Header)] |$($item.Note)"
+        $extra = @($guide | Where-Object Header -ceq $item.Header | Select-Object -ExpandProperty Section -Unique)
+        $jump = foreach ($section in $extra) { "xref:${section}[$($extra.IndexOf($section)+1)]" }
+        $suffix = if ($extra.Count) { " Карточки: " + ($jump -join ', ') } else { '' }
+        "|xref:$($item.Section)[$($item.Header)] |$($item.Note)$suffix"
     }
     $table | Set-Content "$Destination/headers-$part.adoc" -Encoding utf8
 }

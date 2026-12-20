@@ -38,6 +38,8 @@ include::chapters/network.adoc[]
 
 include::chapters/tools.adoc[]
 
+include::chapters/guide.adoc[]
+
 include::appendices/verification.adoc[]
 
 include::appendices/reference.adoc[]

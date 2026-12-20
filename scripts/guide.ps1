@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: MIT
+# Join the source snapshot to reader-facing sections without inventing test results.
+param([Parameter(Mandatory)][string]$Destination)
+$ErrorActionPreference = 'Stop'
+$routes = Import-Csv coverage/guide.csv
+$inventory = Import-Csv coverage/inventory.csv
+$book = Get-Content docs/ru/chapters/guide.adoc -Raw
+$seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$groups = @{}
+$links = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+$review = foreach ($route in $routes) {
+    $id = $route.Section
+    if (!$book.Contains("[[$id]]") -or !$book.Contains("include::{reference-dir}/$id.adoc[]") -or
+        !(Test-Path -LiteralPath $route.Listing -PathType Leaf)) {
+        throw "Missing section, signature include or listing for $id"
+    }
+    if (!$groups.ContainsKey($id)) { $groups[$id] = [Collections.Generic.List[object]]::new() }
+    $items = @($inventory | Where-Object {
+        $_.Header -ceq $route.Header -and $_.Stage -and
+        [int]($_.Line.Split('|')[0]) -ge [int]$route.First -and
+        [int]($_.Line.Split('|')[0]) -le [int]$route.Last
+    })
+    if (!$items.Count) { throw "Empty section range $id / $($route.Header)" }
+    foreach ($row in $items) {
+        $key = "$($row.Source):$($row.Line):$($row.Name)"
+        if (!$seen.Add($key)) { throw "Overlapping routes for $key" }
+        $groups[$id].Add($row)
+        $links["$($row.Name)|$id"] = $id
+        [pscustomobject]@{
+            Header=$row.Header; Source=$row.Source; Line=$row.Line; Symbol=$row.Name
+            Signature=$row.Signature; Section=$id; Listing=$route.Listing
+            Evidence=$(switch ($row.Decision) {
+                required { 'pending' }
+                recheck { 'recheck' }
+                default { $row.Decision }
+            })
+        }
+    }
+}
+if ($review.Count -ne @($inventory | Where-Object Stage).Count) { throw 'Incomplete guide mapping' }
+$review | Export-Csv "$Destination/guide.csv" -Encoding utf8
+foreach ($id in $groups.Keys) {
+    $block = & {
+        $last = ''
+        foreach ($row in $groups[$id]) {
+            $owner = $row.Name -creplace '::[^:]+$', ''
+            if (!$row.Name.Contains('::')) { $owner = '' }
+            if ($row.Name -match '^co::(now|mono_time)\.') { $owner = $row.Name.Split('.')[0] }
+            if ($row.Name -eq 'co::print().flush') { $owner = 'co::print()' }
+            $context = $row.Header + $(if ($owner) { "   $owner" })
+            if ($context -cne $last) {
+                if ($last) { '....'; '' }
+                ".$context"
+                '....'
+                $last = $context
+            }
+            $sig = $row.Signature
+            if ($row.Target -eq 'cplusplus17') { $sig = '[C++17] ' + $sig }
+            if ($row.Target -eq 'msvc-legacy-cplusplus') { $sig = '[MSVC] ' + $sig }
+            while ($sig.Length -gt 68) {
+                $cut = $sig.LastIndexOf(' ',68)
+                if ($cut -le 3) { break }
+                $sig.Substring(0,$cut)
+                $sig = '    ' + $sig.Substring($cut+1)
+            }
+            $sig
+        }
+        '....'
+        ''
+    }
+    $block | Set-Content "$Destination/$id.adoc" -Encoding utf8
+}
+$entries = foreach ($key in $links.Keys) {
+    $label = $key.Split('|')[0]
+    $sort = $label -creplace '^co::','' -replace '^_+',''
+    $safe = [Net.WebUtility]::HtmlEncode($label).Replace('[','&#91;').Replace(']','&#93;').Replace('_','&#95;')
+    [pscustomobject]@{Letter=$sort.Substring(0,1).ToUpperInvariant(); Sort=$sort; Link="xref:$($links[$key])[$safe]"}
+}
+$index = foreach ($letter in ($entries | Group-Object Letter | Sort-Object Name)) {
+    $ordered = @($letter.Group | Sort-Object Sort,Link)
+    for ($i=0; $i -lt $ordered.Count; $i+=8) {
+        $end = [Math]::Min($i+7,$ordered.Count-1)
+        "*$($letter.Name)*  " + ($ordered[$i..$end].Link -join ' · ')
+        ''
+    }
+}
+$index | Set-Content "$Destination/guide-index.adoc" -Encoding utf8

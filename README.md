@@ -28,6 +28,8 @@ If verification fails, download both files again from the same release. Once you
 
 ## Explore the book
 
+Use the [operation and overload guide](docs/ru/chapters/guide.adoc) to choose between related calls. The rendered book includes signature lists and a second alphabetical index for the guide.
+
 Start with the [first program and basic types](docs/ru/chapters/introduction.adoc), then explore [co::string](docs/ru/chapters/first-string.adoc) and [memory, ownership and containers](docs/ru/chapters/memory.adoc). See the [runnable listings](snippets/), [independent tests](tests/) and [licensing appendix](docs/ru/appendices/licensing.adoc).
 
 Continue with [flags, JSON and diagnostics](docs/ru/chapters/application.adoc), [files, processes and clocks](docs/ru/chapters/system.adoc) and [encoding, hashes and random data](docs/ru/chapters/encoding.adoc).
@@ -189,6 +191,12 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 - `ApiLines` refers to one-based lines in [the audited index](https://github.com/aqpanaciy/coost-docs/blob/cbb055b/coverage/api.csv). Use those rows to pair sections, listings and tests. `Book=linked` and `Index=yes` identify an indexed relationship. `Index=family` only locates a related overload. Candidate sections and files are text matches that need review. Blank fields do not establish absence.
 - `MinGW` and `MSVC` report the linked cases from [release 0.9.1](https://github.com/aqpanaciy/coost-docs/releases/tag/v0.9.1). `Evidence` distinguishes a direct link, use of a type, indirect behavior, the generator scenario and the absence of `__arch32` on x64. A passing case establishes only the behavior it checks.
 
+### Guide coverage
+
+[Guide routes](coverage/guide.csv) assign inclusive source line ranges from the inventory to a book section and a related example. The first line in `Line` selects the range. Review the ranges when changing the pinned library revision. The renderer rejects overlaps, empty ranges and missing assignments for entries with a nonempty `Stage`.
+
+Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter it by `Symbol` or `Header` and follow `Section` as an HTML fragment. The 875 entries include 798 pending evidence reviews, 55 deleted operations, 21 aliases or deduction guides and one symbolic link recheck. A related example illustrates a task and may use only one overload. Independent results still come from `coverage/api.csv` and the test runner.
+
 ## Runnable listings
 
 After `xmake verify`, run any listing separately. The runner compares both streams against [expected output](tests/process-output.json) after exit for every listing and the printing and static lifetime tests. It normalizes CRLF to LF and checks trailing newlines. A direct executable run omits these parent-process checks. The table shows separate lines with line breaks. Output goes to stderr except for the static lifetime example, which uses stdout.
@@ -228,6 +236,38 @@ After `xmake verify`, run any listing separately. The runner compares both strea
 | `xmake run echo_example` | `echo=X stopped` | [Clients and shutdown](tests/network/tcp.cc) |
 | `xmake run manual_example` | `bytes=5` | [Manual registration and failure](tests/network/rpc.cc) |
 | `xmake run orders_example` | `amount=21 error=invalid item` | [Generated service and restart](tests/network/rpc.cc) |
+
+### Operation and overload examples
+
+Each command below runs a separate C++17 program. The output fixtures check stderr and require empty stdout. The file examples use temporary directories and remove the entries they create.
+
+| Command | Expected output | Source |
+| --- | --- | --- |
+| `xmake run bounds_example` | `aligned=16` | [bounds.cc](snippets/guide/bounds.cc) |
+| `xmake run transfer_example` | `value=9 owners=2` | [transfer.cc](snippets/guide/transfer.cc) |
+| `xmake run splice_example` | `nodes=2` | [splice.cc](snippets/guide/splice.cc) |
+| `xmake run keys_example` | `keys=1 top=8` | [keys.cc](snippets/guide/keys.cc) |
+| `xmake run tokens_example` | `port=8080` | [tokens.cc](snippets/guide/tokens.cc) |
+| `xmake run tailroom_example` | `bytes=5` | [tailroom.cc](snippets/guide/tailroom.cc) |
+| `xmake run snapshot_example` | `original=2 copy=3` | [snapshot.cc](snippets/guide/snapshot.cc) |
+| `xmake run members_example` | `sum=7` | [members.cc](snippets/guide/members.cc) |
+| `xmake run mask_example` | `old=1 new=4` | [mask.cc](snippets/guide/mask.cc) |
+| `xmake run signal_copy_example` | `value=42` | [signal_copy.cc](snippets/guide/signal_copy.cc) |
+| `xmake run chunks_example` | `digest bytes=32` | [chunks.cc](snippets/guide/chunks.cc) |
+| `xmake run parts_example` | `base=log.txt ext=.txt` | [parts.cc](snippets/guide/parts.cc) |
+| `xmake run offset_example` | `slice=BC` | [offset.cc](snippets/guide/offset.cc) |
+| `xmake run endpoint_example` | `valid=true connected=false` | [endpoint.cc](snippets/guide/endpoint.cc) |
+| `xmake run flush_line_example` | `ready` | [flush_line.cc](snippets/guide/flush_line.cc) |
+| `xmake run version_flag_example` | `batch=7` | [version_flag.cc](snippets/guide/version_flag.cc) |
+| `xmake run elapsed_example` | `timer ready` | [elapsed.cc](snippets/guide/elapsed.cc) |
+| `xmake run guard_value_example` | `limit=5` | [guard_value.cc](snippets/guide/guard_value.cc) |
+| `xmake run once_example` | `calls=3` | [once.cc](snippets/guide/once.cc) |
+| `xmake run gate_example` | `reset=true` | [gate.cc](snippets/guide/gate.cc) |
+| `xmake run b64bytes_example` | `encoded=QQBC` | [b64bytes.cc](snippets/guide/b64bytes.cc) |
+| `xmake run fields_example` | `count=3 last=B` | [fields.cc](snippets/guide/fields.cc) |
+| `xmake run entries_example` | `entries=1` | [entries.cc](snippets/guide/entries.cc) |
+| `xmake run pageblock_example` | `zero=true` | [pageblock.cc](snippets/guide/pageblock.cc) |
+| `xmake run wordkey_example` | `items=1` | [wordkey.cc](snippets/guide/wordkey.cc) |
 
 ### Developer tools
 
