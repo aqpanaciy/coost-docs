@@ -610,3 +610,16 @@ fs.h,180,fs::file::write,[contract][files] write distinguishes terminated text f
 fs.h,168,fs::file::write,[contract][files] empty text and empty strings write no bytes
 fs.h,172,fs::file::write,[contract][files] empty text and empty strings write no bytes
 fs.h,176,fs::file::write,[contract][files] empty text and empty strings write no bytes
+fs.h,10,fs::isdir,[contract][files] UTF-8 paths distinguish absent entries from files and directories
+fs.h,34,fs::exists,[contract][files] UTF-8 paths distinguish absent entries from files and directories
+fs.h,38,fs::exists,[contract][files] UTF-8 paths distinguish absent entries from files and directories
+fs.h,42,fs::isdir,[contract][files] UTF-8 paths distinguish absent entries from files and directories
+fs.h,46,fs::isdir,[contract][files] UTF-8 paths distinguish absent entries from files and directories
+fs.h,50,fs::mtime,[characterization][files] sizes and modification ticks match Windows in dd7760f
+fs.h,54,fs::mtime,[characterization][files] sizes and modification ticks match Windows in dd7760f
+fs.h,58,fs::fsize,[characterization][files] sizes and modification ticks match Windows in dd7760f
+fs.h,62,fs::fsize,[characterization][files] sizes and modification ticks match Windows in dd7760f
+fs.h,66,fs::mkdir,[contract][files] owned paths create missing parents only with recursion
+fs.h,70,fs::mkdir,[contract][files] owned paths create missing parents only with recursion
+fs.h,23,fs::mkdir,[characterization][files] recursive mkdir restores the mutable path in dd7760f
+fs.h,82,fs::mv,[contract][files] moving binary data preserves the source on a missing parent
