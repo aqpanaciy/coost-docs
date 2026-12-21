@@ -32,6 +32,8 @@ function Read-CoverageIndex($Catalog, $Path = 'coverage/api.csv') {
     return $rows
 }
 
+. "$PSScriptRoot/scenarios.ps1"
+
 function Write-CoverageReport($Index, $Results, $Directory) {
     $outcomes = @{}
     foreach ($result in $Results) { $outcomes[$result.Name] = $result.Status }
@@ -74,6 +76,7 @@ function Write-CoverageReport($Index, $Results, $Directory) {
         $link | Select-Object *, @{n='Result';e={$status}}
     }
     $overloads | Export-Csv "$Directory/overloads.csv"
+    Write-ScenarioReport $overloads $Directory
     $headers = @($Index.Header | Where-Object { $_ -ne 'gen' } | Sort-Object -Unique)
     $passed = @($mapped | Where-Object { $_.Header -ne 'gen' -and $_.Result -eq 'pass' })
     $hit = @($passed.Header | Sort-Object -Unique)

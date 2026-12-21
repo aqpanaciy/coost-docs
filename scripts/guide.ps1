@@ -41,19 +41,24 @@ if ($review.Count -ne @($inventory | Where-Object Stage).Count) { throw 'Incompl
 # Associate only explicitly reviewed declarations with evidence. A name match
 # alone cannot distinguish overloads or establish that a test passed.
 $api = Import-Csv coverage/api.csv
-$byLine = @{}
+$byKey = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 foreach ($item in $review) {
     $item | Add-Member NoteProperty Tests ''
-    $byLine["$($item.Header):$($item.Line)"] = $item
+    $byKey.Add("$($item.Header):$($item.Line):$($item.Symbol)", $item)
 }
 foreach ($link in Import-Csv coverage/overloads.csv) {
     $key = "$($link.Header):$($link.Line)"
-    $item = $byLine[$key]
+    $item = $byKey["${key}:$($link.Symbol)"]
+    if (!$item) {
+        # Older index entries include a parameter list after the symbol.
+        $name = $link.Symbol.Split('(')[0]
+        $item = $byKey["${key}:$name"]
+    }
     $match = @($api | Where-Object {
         $_.Header -ceq $link.Header -and $_.Symbol -ceq $link.Symbol -and
         $_.Test -ceq $link.Test -and $_.Status -eq 'mapped'
     })
-    if (!$item -or ($item.Symbol -cne $link.Symbol -and $item.Symbol -cne $link.Symbol.Split('(')[0]) -or
+    if (!$item -or
         $match.Count -ne 1 -or
         $item.Evidence -notin 'pending','recheck','mapped' -or $link.Test -cin $item.Tests.Split('|')) {
         throw "Invalid overload evidence: $key $($link.Test)"
@@ -70,6 +75,28 @@ foreach ($symbol in 'gen CLI','output','failure') {
     $item[0].Evidence = 'cli'
     $item[0].Tests = 'scripts/check-generator.ps1'
 }
+. "$PSScriptRoot/scenarios.ps1"
+$matrix = Read-ScenarioMap
+foreach ($item in $review) {
+    $key = "$($item.Header):$($item.Line):$($item.Symbol)"
+    $entry = $matrix[$key]
+    $item | Add-Member NoteProperty Scenario $(if ($entry) { $entry.Scenario } else { '' })
+    $item | Add-Member NoteProperty ContextBasis ''
+    if ($entry) {
+        if ($entry.Role -eq 'Context') {
+            if ($item.Evidence -ne 'pending' -or $item.Tests) { throw "Unexpected context link: $key" }
+            $item.Evidence = 'context'
+            $item.ContextBasis = $entry.Basis
+        } elseif ($item.Evidence -ne 'mapped' -or !$item.Tests) {
+            throw "Missing direct link: $key"
+        }
+        [void]$matrix.Remove($key)
+    }
+    if ($item.Evidence -eq 'pending' -or ($item.Evidence -in 'mapped','recheck' -and !$item.Tests)) {
+        throw "Unreviewed guide declaration: $key"
+    }
+}
+if ($matrix.Count) { throw "Missing guide declarations: $($matrix.Keys -join ', ')" }
 $review | Export-Csv "$Destination/guide.csv" -Encoding utf8
 foreach ($id in $groups.Keys) {
     $block = & {

@@ -72,6 +72,9 @@ try {
     $info | ConvertTo-Json | Set-Content "$reports/build.json"
     Invoke-Stage runner @('verify-runner')
     Invoke-Stage check @('check-all')
+    $scenarios = Import-Csv "$reports/scenarios.csv"
+    $incomplete = @($scenarios | Where-Object { $_.Role -eq 'Direct' -and $_.Result -ne 'pass' -and $_.Result -ne 'not-applicable' })
+    if ($incomplete.Count) { throw "Unconfirmed required scenarios: $($incomplete.Scenario -join ', ')" }
     if (!(Select-String -Quiet -SimpleMatch "Built $build/pdf/coost-reference-ru.pdf" "$reports/check.log")) {
         throw 'Release requires the canonical PDF path. Close any viewer locking the file.'
     }
@@ -83,7 +86,12 @@ $info.tests = $summary.counts
 $info.exceptions = @($summary.results | Where-Object Status -ne pass | Select-Object Name,Status,Detail)
 $info.listings = @(Get-ChildItem snippets -Recurse -Filter *.cc).Count
 $info | ConvertTo-Json -Depth 5 | Set-Content "$reports/build.json"
-$files = @('pdf/coost-reference-ru.pdf','html/index.html','reports/build.json',
+if ((Get-FileHash "$build/pdf/guide.csv").Hash -ne (Get-FileHash "$build/html/guide.csv").Hash) {
+    throw 'The PDF and HTML declaration maps differ'
+}
+Copy-Item "$build/html/guide.csv" "$reports/guide.csv" -Force
+$files = @('reports/guide.csv','reports/scenarios.csv',
+           'pdf/coost-reference-ru.pdf','html/index.html','reports/build.json',
            'reports/sources.sha256','reports/summary.json','reports/unit-tests.xml','reports/coverage.csv',
            'reports/coverage.txt','reports/overloads.csv','reports/generator.json')
 $files | ForEach-Object {

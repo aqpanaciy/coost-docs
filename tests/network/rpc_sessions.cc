@@ -138,8 +138,8 @@ TEST_CASE("[characterization][rpc] copied clients own separate sessions and reco
         first.close();
         ids[2] = query(copy);
         ids[3] = query(first);
-        copy.close();
         first.close();
+        // Leave the copy connected. Its peer must see EOF on scope exit.
     });
     CHECK(sessions == 3);
     CHECK(closed == 3);
