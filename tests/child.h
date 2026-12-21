@@ -14,7 +14,7 @@ std::string contents(const char* name) {
     return {std::istreambuf_iterator<char>(f), {}};
 }
 
-// Each isolated case launches one child in its own working directory.
+// Each launch requires a fresh capture file in the isolated case directory.
 DWORD run_child(const wchar_t* binary, const wchar_t* mode = L"") {
     wchar_t path[32768];
     const auto n = GetModuleFileNameW(nullptr, path, 32768);

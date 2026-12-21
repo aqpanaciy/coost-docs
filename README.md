@@ -318,8 +318,10 @@ Each command below runs a separate C++17 program. The output fixtures check stde
 | `xmake run parts_example` | `base=log.txt ext=.txt` | [parts.cc](snippets/guide/parts.cc) |
 | `xmake run offset_example` | `slice=BC` | [offset.cc](snippets/guide/offset.cc) |
 | `xmake run endpoint_example` | `valid=true connected=false` | [endpoint.cc](snippets/guide/endpoint.cc) |
+| `xmake run palette_example` | `job failed ok retry queued hold idle done` | [Style tags and redirected text](tests/system/diagnostics.cc) |
 | `xmake run flush_line_example` | `ready` | [flush_line.cc](snippets/guide/flush_line.cc) |
 | `xmake run version_flag_example` | `batch=7` | [version_flag.cc](snippets/guide/version_flag.cc) |
+| `xmake run version_flag_example --version` | `1.0` | [Version and visibility](tests/system/configuration.cc) |
 | `xmake run elapsed_example` | `timer ready` | [elapsed.cc](snippets/guide/elapsed.cc) |
 | `xmake run guard_value_example` | `limit=5` | [guard_value.cc](snippets/guide/guard_value.cc) |
 | `xmake run once_example` | `calls=3` | [once.cc](snippets/guide/once.cc) |

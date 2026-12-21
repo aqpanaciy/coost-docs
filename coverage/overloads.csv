@@ -757,3 +757,35 @@ rpc.h,47,co::rpc_client::rpc_client,[characterization][rpc] copied clients own s
 rpc.h,51,co::rpc_client::rpc_client,[characterization][rpc] copied clients own separate sessions and reconnect after close in dd7760f
 rpc.h,63,co::rpc_client::close,[characterization][rpc] copied clients own separate sessions and reconnect after close in dd7760f
 rpc.h,62,co::rpc_client::ping,[characterization][rpc] ping sends one request and consumes its own response in dd7760f
+flag.h,14,flag::set_program_version,[contract][cli] version and flag visibility agree across help and generated config
+flag.h,18,flag::hide,[contract][cli] version and flag visibility agree across help and generated config
+flag.h,21,flag::unhide,[contract][cli] version and flag visibility agree across help and generated config
+flag.h,55,DEC_bool,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,56,DEC_int32,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,57,DEC_int64,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,58,DEC_uint32,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,59,DEC_uint64,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,60,DEC_double,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,61,DEC_string,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,70,DEF_int32,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,71,DEF_int64,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,73,DEF_uint64,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,74,DEF_double,[contract][cli] seven declarations share defaults and overrides across translation units
+flag.h,76,DEF_string,[contract][cli] seven declarations share defaults and overrides across translation units
+log.h,119,log::fatal::fatal,[characterization][diagnostics] fatal terminates before the next statement in dd7760f
+log.h,144,log::check_notnull,[characterization][diagnostics] check_notnull rejects a null pointer in dd7760f
+log.h,157,log::check_eq,[characterization][diagnostics] check_eq rejects distinct values in dd7760f
+log.h,174,log::check_ne,[characterization][diagnostics] check_ne rejects equal values in dd7760f
+log.h,191,log::check_lt,[characterization][diagnostics] check_lt rejects equality in dd7760f
+log.h,208,log::check_le,[characterization][diagnostics] check_le accepts equality in dd7760f
+log.h,225,log::check_gt,[characterization][diagnostics] check_gt rejects equality in dd7760f
+log.h,242,log::check_ge,[characterization][diagnostics] check_ge accepts equality in dd7760f
+print.h,25,co::color::deflt,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,26,co::color::red,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,27,co::color::green,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,28,co::color::yellow,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,29,co::color::blue,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,30,co::color::magenta,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,31,co::color::cyan,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+print.h,32,co::color::bold,[characterization][diagnostics] style tags preserve ordered text in dd7760f
+benchmark.h,93,BM_sub_group_begin,[characterization][tools] subgroup resets the baseline once in dd7760f

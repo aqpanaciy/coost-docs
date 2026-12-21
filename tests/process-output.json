@@ -19,6 +19,7 @@
   "parts_example": {"Out":"","Err":"base=log.txt ext=.txt\n"},
   "offset_example": {"Out":"","Err":"slice=BC\n"},
   "endpoint_example": {"Out":"","Err":"valid=true connected=false\n"},
+  "palette_example": {"Out":"","Err":"job failed ok retry queued hold idle done\n"},
   "flush_line_example": {"Out":"","Err":"ready\n"},
   "version_flag_example": {"Out":"","Err":"batch=7\n"},
   "elapsed_example": {"Out":"","Err":"timer ready\n"},
