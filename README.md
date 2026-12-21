@@ -98,6 +98,8 @@ xmake docs-pdf
 xmake docs-html
 ```
 
+The HTML build normalizes SVG line endings to LF in a temporary copy before embedding the images. To check reproducibility, build both editions from fresh LF and CRLF checkouts of the same revision with the same dependencies. Compare the SHA-256 hashes of the two PDFs and the two HTML files without modifying the outputs.
+
 For a full build, configure the compiler once for this workspace. Repeat configuration after changing the toolchain.
 
 ```powershell

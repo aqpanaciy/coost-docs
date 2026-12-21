@@ -106,7 +106,18 @@ function Build-Edition($format, $output, [string[]]$options) {
 }
 
 if ($Action -in 'docs-html','check-all') {
-    Build-Edition html index.html @('-b','html5')
+    # Asciidoctor encodes SVG bytes verbatim in HTML data URIs.
+    $images = New-Item -ItemType Directory -Path "$work/tmp/images-$([guid]::NewGuid())"
+    try {
+        Copy-Item docs/images/* -Destination $images.FullName -Recurse
+        foreach ($svg in Get-ChildItem $images.FullName -Recurse -File -Filter '*.svg') {
+            $text = [IO.File]::ReadAllText($svg.FullName).Replace("`r`n", "`n")
+            [IO.File]::WriteAllText($svg.FullName, $text)
+        }
+        Build-Edition html index.html @('-b','html5','-a',"imagesdir=$($images.FullName)")
+    } finally {
+        Remove-Item -LiteralPath $images.FullName -Recurse -Force
+    }
 }
 if ($Action -in 'docs-pdf','check-all') {
     Build-Edition pdf coost-reference-ru.pdf @('-r','asciidoctor-pdf','-b','pdf',
