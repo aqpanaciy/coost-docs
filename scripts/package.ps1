@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$Mingw,
     [Parameter(Mandatory)][string]$Msvc,
     [Parameter(Mandatory)][string]$Destination,
+    [string]$ComparisonReport,
     [string]$SourceRoot = "$PSScriptRoot/..",
     [ValidatePattern('^[1-9][0-9]*$')][string]$ConfirmedSymlinkRun,
     [Parameter(Mandatory)][string]$Version,
@@ -24,6 +25,11 @@ if (!($book -cmatch ('^:revnumber: ' + [regex]::Escape($Version) + ' ')) -or
     (Get-Content -LiteralPath "$root/scripts/coost.rev" -Raw).Trim() -cne $CoostSha) {
     throw 'Book version or pinned coost SHA mismatch'
 }
+# Keep the diagnostic outside the destination, including when comparison fails.
+if (!$ComparisonReport) { $ComparisonReport = "$Destination.comparison.json" }
+& "$PSScriptRoot/compare-editions.ps1" -Mingw $Mingw -Msvc $Msvc -Version $Version `
+    -DocsSha $DocsSha -CoostSha $CoostSha -Candidate:$Candidate -Report $ComparisonReport
+
 $sourceNames = git -C $root -c core.quotepath=false ls-files --cached --others --exclude-standard -- . ':!vendor/cache'
 if ($LASTEXITCODE) { throw 'Cannot enumerate sources' }
 $files = @{}

@@ -98,7 +98,7 @@ xmake docs-pdf
 xmake docs-html
 ```
 
-The HTML build normalizes SVG line endings to LF in a temporary copy before embedding the images. To check reproducibility, build both editions from fresh LF and CRLF checkouts of the same revision with the same dependencies. Compare the SHA-256 hashes of the two PDFs and the two HTML files without modifying the outputs.
+The HTML build normalizes SVG line endings to LF in a temporary copy before embedding the images. Use the [reproducibility checks](#reproduce-the-editions) to compare clean LF and CRLF builds and diagnose differences.
 
 For a full build, configure the compiler once for this workspace. Repeat configuration after changing the toolchain.
 
@@ -145,6 +145,35 @@ Both jobs run the harness self-tests, all listings, all independent cases includ
 Under `../coost-project/build/` each job writes `pdf/coost-reference-ru.pdf`, a standalone `html/index.html`, `reports/build.json` and `SHA256SUMS`. The reports include stage logs, listing output, per-case results, JUnit and coverage. The probes subdirectory deliberately includes simulated failures and timeouts. Use the top-level summary for library results. Review skips, the documentation revision and its modified flag before distributing an edition. A local build does not publish a release.
 
 When changing coost, compare `git -C ../coost diff OLD NEW -- include/co` and the two isolated `reports/summary.json` files by test name, status and assertion count. Review behavioral differences before updating `scripts/coost.rev`, the book revision, notices, index, examples and tests together.
+
+### Reproduce the editions
+
+Use PowerShell 7.4 or newer. After [setup](scripts/setup.ps1), run these commands from the checkout you want to test. Choose an unused directory outside the repository. The test uses the committed `HEAD`, including its pinned coost revision. Local edits are excluded. The sibling library must contain that commit.
+
+```powershell
+$work = (Resolve-Path ../coost-project).Path
+$trial = "$work/build/repro-$([guid]::NewGuid())"
+./scripts/test-reproducibility.ps1 -Work $trial
+./scripts/test-edition-failures.ps1 -Work $trial
+```
+
+The first command creates two clean Git checkouts, checks the actual working tree line endings with `git ls-files --eol` (including every SVG), and verifies the pinned fonts and other dependencies. It renders HTML first in the LF copy and PDF first in the CRLF copy. See `lf/eol.txt`, `crlf/eol.txt`, the render logs, `checkouts.json` and `comparison.json` in the trial directory. Keep both copies until the second command finishes. It checks rejection of a missing input, a one-byte edit in each format and a changed SVG fill with a recalculated HTML checksum. The original editions stay intact.
+
+To compare two completed release jobs with two CI artifacts, download both named artifacts from **one** successful Actions run for the same commit. Extract each into its own directory. Each input must have `SHA256SUMS`, `reports/build.json`, `reports/sources.sha256`, `pdf/` and `html/` at the root. Use the `$inputs` and `$id` parameters from the packaging example below.
+
+```powershell
+$ci = @{
+    CiMingw = "$work/build/ci/coost-docs-mingw"
+    CiMsvc  = "$work/build/ci/coost-docs-msvc"
+}
+./scripts/compare-editions.ps1 @inputs @ci @id -Report "$work/build/comparison.json"
+```
+
+Omit `@ci` to compare just the two local jobs. To compare the line-ending trials directly against both CI results, pass `@ci` to `test-reproducibility.ps1` with a fresh work directory. Repeat the check on the release branch commit and its tag before publishing.
+
+The [comparator](scripts/compare-editions.ps1) checks the expected version, full revisions, build identities and checksums. It compares finished bytes without normalization. A missing input, a stale manifest or any byte difference fails the command. Inspect the JSON even on failure. It records file sizes, SHA-256 values, build tools and the zero-based offset of the first difference per file. Compare PDF metadata hashes, HTML encoding and line endings, embedded SVG hashes in document order, local path indicators, dependency fingerprints and render order. A shorter matching prefix first differs at its end.
+
+The workflow job **Compare PDF and HTML** downloads the two named artifacts from the current run only. It retains `edition-comparison` on success or failure. Packaging also runs the comparison before creating a ZIP and writes `<destination>.comparison.json` alongside the destination. Use `-ComparisonReport` to choose another report path outside the destination. The existing source fingerprint checks still apply to packaging.
 
 ### Assemble and verify a release pair
 

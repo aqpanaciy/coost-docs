@@ -59,3 +59,39 @@ jobs:
             coost-project/build/pdf/coost-reference-ru.pdf
             coost-project/build/html/index.html
             coost-project/build/SHA256SUMS
+
+  compare:
+    name: Compare PDF and HTML
+    needs: verify
+    if: ${{ !cancelled() }}
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Named downloads without a token or run-id are scoped to this run.
+      - uses: actions/download-artifact@v8
+        with:
+          name: coost-docs-mingw
+          path: inputs/mingw
+      - uses: actions/download-artifact@v8
+        if: ${{ !cancelled() }}
+        with:
+          name: coost-docs-msvc
+          path: inputs/msvc
+      - name: Compare finished editions
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $pin = (Get-Content scripts/coost.rev -Raw).Trim()
+          $version = (Select-String '^:revnumber: ([0-9.]+) ' docs/ru/book.adoc).Matches[0].Groups[1].Value
+          ./scripts/compare-editions.ps1 -Mingw inputs/mingw -Msvc inputs/msvc `
+            -DocsSha $env:GITHUB_SHA -CoostSha $pin -Version $version -Report comparison.json
+      - name: Retain comparison even on failure
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: edition-comparison
+          path: comparison.json
+          if-no-files-found: error
