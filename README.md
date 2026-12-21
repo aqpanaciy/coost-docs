@@ -131,7 +131,7 @@ Review the terminal output on failure. A failed render can leave a pending file 
 
 ## Local release verification
 
-Use a fresh sibling layout for each compiler. Do not share the build directory between jobs. The library must be clean at [the pinned commit](scripts/coost.rev). After setup, run one command in each copy from PowerShell 7.
+Make Python 3.10 or later available as `python` on PATH. The release audit uses only the Python standard library. Use a fresh sibling layout for each compiler. Do not share the build directory between jobs. The library must be clean at [the pinned commit](scripts/coost.rev). After setup, run one command in each copy from PowerShell 7.
 
 ```powershell
 # Primary job, with w64devkit on PATH
@@ -377,6 +377,26 @@ The historical inventory, review and current maps have different scopes. The inv
 The review used Clang 23.1.3 with C++17 and Windows x64 headers to resolve references, followed by inspection of the assertions, child processes and MinGW-w64 object symbols for string comparisons. It does not measure runtime coverage. Keep the two allocator branches separate when comparing MinGW-w64 and MSVC.
 
 See the [verification appendix](docs/ru/appendices/verification.adoc) for reproducible edge cases. Run `xmake verify --group=generated` to check a missing input, five freshly generated field types and both compiled schemas. The CLI results go to `reports/generator.json`. The [second schema](schema/records.proto) uses `-std` and exercises nested values, arrays and default literals. Run `pwsh -File scripts/verify-gen.ps1 -Toolchain msvc` for a disposable incremental MSVC build. Omitting the toolchain selects MinGW-w64.
+
+### Check declaration consistency
+
+Both release jobs run [the consistency audit](scripts/check_consistency.py) before testing and again after rendering. The first pass matches the compiled test catalog, tagged includes, guide routes, signatures, reviewed decisions and scenario roles. The second pass checks the checkout and build identity, actual results and both editions. It verifies HTML index labels and targets, compares the generated indices and validates PDF named links against page destinations using the locked [PDF reader](scripts/pdf_links.rb). A wrapped PDF link may have several annotations.
+
+The workflow retains `reports/consistency.json` in each compiler artifact. Read `status` first. Only `passed` denotes a complete audit. Each impact lists the historical key, current source line, reason, target, chapter anchors, tagged listings, tests, results and review action. The catalog and PDF link counts are job diagnostics. The public ZIP keeps its existing report format. The overload report now includes the reviewed signature.
+
+- **Identity.** Join by the exact header, full historical line key and case-sensitive name. Match the signature before assigning a test. Preserve `operator()`, `operator==` and both names at `json.h:397`. Use the first line only to expand ranges and scenario selectors. [Transfers](coverage/transfers.csv) describe moves, inherited and implicit members, merged internal overloads and new regression evidence. A move never renumbers the original map.
+- **Provenance.** [The snapshot](coverage/provenance.json) identifies the original inventory revision, the signed 1.0.0 baseline and the reviewed coost pin. Baseline fingerprints cover sorted key arrays serialized as compact ASCII JSON. Filter out the explicitly listed post-baseline tests for that comparison. Source fingerprints use SHA-256 after CRLF-to-LF conversion. Review a new pin with [the revision comparison](#compare-coost-revisions) before changing any fingerprints. Reconcile each changed name and both sides of ambiguous matches. Add evidence or a reasoned decision, update transfers and keep the original keys. Do not copy new digests over unexplained mismatches.
+- **Accounting.** Header, selected name, declaration and scenario counts have different denominators. Generator contracts are separate. Direct links require results on the applicable profile. Context requires a reason and earns no separate pass. Constraints, aliases, exclusions and deferrals retain their reasons. A skip, missing result, expected failure or unexpected pass never satisfies a mandatory direct check. The documented Windows 1314 exception remains visible outside mandatory scenarios. Only the inactive allocator branch is inapplicable among the current mandatory links.
+
+To verify a pin update locally, keep the full comparison tree for the baseline coost SHA and the new pin. Run the following in a completed job checkout with the same toolchain and build directory. The explicit comparison also checks transfer locations against the ASTs. CI uses the reviewed snapshot without installing LLVM or downloading history.
+
+```powershell
+$build = (Resolve-Path ../coost-project/build).Path
+$docs = git rev-parse HEAD
+# Set $trial to the comparison directory and select mingw or msvc.
+python -B scripts/check_consistency.py $build $docs mingw --delta "$trial/report.json"
+python -B scripts/test_consistency.py $build
+```
 
 ### Compare coost revisions
 

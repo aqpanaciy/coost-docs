@@ -68,7 +68,7 @@ if ($Action -in 'verify','check-all') {
     $results = @(foreach ($case in $catalog) {
         if ($Action -eq 'verify' -and $Group -ne 'slow' -and $case.name -match '^\[\w+\]\[slow\]') { continue }
         if ($Group -ne 'all' -and $case.name -notmatch "^\[$Group\]|^\[\w+\]\[$Group\]") { continue }
-        $row = $index | Where-Object Test -eq $case.name | Select-Object -First 1
+        $row = $index | Where-Object Test -CEQ $case.name | Select-Object -First 1
         Invoke-TestCase $exe $case $row.ExpectedExpression -ExpectedOutput $outputs[$case.name]
     })
     Write-TestReport $results $dir $Group

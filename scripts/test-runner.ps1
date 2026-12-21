@@ -118,6 +118,12 @@ function Write-TestReport($Results, $Directory, $Group) {
             Copy-Item -Destination $dest
     }
     $summary = [ordered]@{ group=$Group; cases=$Results.Count; assertions=$assertions; counts=$counts; results=$Results }
+    if ($Group -eq 'all' -and (Test-Path .git) -and (Test-Path ../coost/.git)) {
+        $summary.docs = git rev-parse HEAD
+        if ($LASTEXITCODE) { throw 'Cannot identify the documentation test revision' }
+        $summary.coost = git -C ../coost rev-parse HEAD
+        if ($LASTEXITCODE) { throw 'Cannot identify the library test revision' }
+    }
     $summary | ConvertTo-Json -Depth 5 | Set-Content "$Directory/summary.json"
     [xml]$xml = '<testsuites><testsuite name="coost-docs"/></testsuites>'
     $suite = $xml.testsuites.testsuite

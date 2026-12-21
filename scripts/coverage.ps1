@@ -35,7 +35,7 @@ function Read-CoverageIndex($Catalog, $Path = 'coverage/api.csv') {
 . "$PSScriptRoot/scenarios.ps1"
 
 function Write-CoverageReport($Index, $Results, $Directory) {
-    $outcomes = @{}
+    $outcomes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($result in $Results) { $outcomes[$result.Name] = $result.Status }
     $revision = (Select-String '^:coost-revision: (.+)' docs/ru/book.adoc).Matches[0].Groups[1].Value
     $checkout = 'archive'

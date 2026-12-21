@@ -1,0 +1,58 @@
+Header,Line,Name,Current,Reason
+closure.h,11,co::once_closure,99,Private base owns captures
+closure.h,12,co::once_closure::once_closure,104,Reordered wrapper definitions
+closure.h,13,co::once_closure::once_closure,100,Inherited function pointer constructor
+closure.h,15,co::once_closure::once_closure,105,Reordered wrapper definitions
+closure.h,20,co::once_closure::once_closure,106,Reordered wrapper definitions
+closure.h,21,co::once_closure::operator=,107,Reordered wrapper definitions
+closure.h,22,co::once_closure::operator=,108,Reordered wrapper definitions
+closure.h,26,co::once_closure::once_closure,100,Inherited forwarding constructor
+closure.h,57,co::once_closure::~once_closure,99,Implicit destructor releases the base
+closure.h,59,co::once_closure::operator(),110,Consume the task before invocation
+closure.h,73,co::once_closure::operator bool,101,Inherited conversion
+closure.h,77,co::once_closure::_p,102,Re-exported storage
+closure.h,81,co::closure,11,Reordered wrapper definitions
+closure.h,82,co::closure::_F,12,Reordered wrapper definitions
+closure.h,83,co::closure::_FP,13,Reordered wrapper definitions
+closure.h,85,co::closure::closure,15,Reordered wrapper definitions
+closure.h,86,co::closure::closure,16,Reordered wrapper definitions
+closure.h,88,co::closure::closure,18,Reordered wrapper definitions
+closure.h,93,co::closure::operator=,23,Reordered wrapper definitions
+closure.h,101,co::closure::closure,31,Reordered wrapper definitions
+closure.h,102,co::closure::operator=,32,Reordered wrapper definitions
+closure.h,106,co::closure::closure,36,Reordered wrapper definitions
+closure.h,140,co::closure::~closure,70,Reordered wrapper definitions
+closure.h,150,co::closure::operator(),80,Reordered wrapper definitions
+closure.h,161,co::closure::operator bool,91,Reordered wrapper definitions
+closure.h,165,co::closure::_p,95,Reordered wrapper definitions
+co.h,19,co::go,19,Scheduling consumes the one-shot wrapper
+stl.h,220,co::xx::Fmt::fmt,220,Merged internal formatter
+stl.h,225,co::xx::Fmt::fmt,220,Merged internal formatter
+stl.h,230,co::xx::Fmt::fmt,231,Shift after the merged formatter
+stl.h,235,co::xx::Fmt::fmt,236,Shift after the merged formatter
+stl.h,240,co::xx::Fmt::fmt,241,Shift after the merged formatter
+stl.h,245,co::xx::Fmt::fmt,246,Shift after the merged formatter
+stl.h,250,co::xx::Fmt::fmt,251,Shift after the merged formatter
+stl.h,255,co::xx::Fmt::fmt,256,Shift after the merged formatter
+stl.h,260,co::xx::Fmt::fmt,261,Shift after the merged formatter
+stl.h,265,co::xx::Fmt::fmt,266,Shift after the merged formatter
+stl.h,270,co::xx::Fmt::fmt,271,Shift after the merged formatter
+stl.h,275,co::xx::Fmt::fmt,276,Shift after the merged formatter
+stl.h,283,co::operator<<,284,Shift after the merged formatter
+stl.h,288,co::operator<<,289,Shift after the merged formatter
+stl.h,293,co::operator<<,294,Shift after the merged formatter
+stl.h,298,co::operator<<,299,Shift after the merged formatter
+stl.h,303,co::operator<<,304,Promoted queue formatting regression
+stl.h,308,co::operator<<,309,Promoted queue formatting regression
+stl.h,313,co::operator<<,314,Shift after the merged formatter
+stl.h,318,co::operator<<,319,Shift after the merged formatter
+stl.h,323,co::operator<<,324,Shift after the merged formatter
+stl.h,328,co::operator<<,329,Shift after the merged formatter
+stl.h,333,co::operator<<,334,Shift after the merged formatter
+stl.h,338,co::operator<<,339,Shift after the merged formatter
+stl.h,343,co::operator<<,344,Shift after the merged formatter
+stl.h,348,co::operator<<,349,Shift after the merged formatter
+stl.h,353,co::operator<<,354,Shift after the merged formatter
+stl.h,358,co::operator<<,359,Shift after the merged formatter
+stl.h,363,co::operator<<,364,Shift after the merged formatter
+string.h,59,co::string::npos,59,Inline constexpr sentinel has one address

@@ -18,6 +18,21 @@ function Assert-Checkout {
     if ($LASTEXITCODE -or $changes) { throw 'Expected an unchanged coost checkout' }
 }
 
+function Test-Consistency([switch]$Preflight) {
+    $options = @()
+    if ($Preflight) {
+        . "$PSScriptRoot/test-runner.ps1"
+        $catalog = @(Get-TestCatalog "$build/bin/api_tests.exe")
+        ConvertTo-Json -InputObject @($catalog.name) | Set-Content "$reports/catalog.json"
+        $options += '--preflight'
+    } else {
+        bundle exec ruby scripts/pdf_links.rb "$build/pdf/coost-reference-ru.pdf" > "$reports/pdf-links.json"
+        if ($LASTEXITCODE) { throw 'Invalid links in pdf/coost-reference-ru.pdf' }
+    }
+    python -B scripts/check_consistency.py $build $docs $Toolchain @options
+    if ($LASTEXITCODE) { throw "API consistency failed. See $reports/consistency.json" }
+}
+
 function Invoke-Stage($Name, [string[]]$Arguments) {
     $log = "$reports/$Name.log"
     & xmake @Arguments *> $log
@@ -70,8 +85,12 @@ try {
     if ($LASTEXITCODE -or $info.compiler -notmatch $expected) { throw "Unexpected compiler: $($info.compiler)" }
     $info.generatorSha256 = (Get-FileHash "$build/bin/gen.exe").Hash
     $info | ConvertTo-Json | Set-Content "$reports/build.json"
+    Test-Consistency -Preflight
     Invoke-Stage runner @('verify-runner')
     Invoke-Stage check @('check-all')
+    Test-Consistency
+    python -B scripts/test_consistency.py $build
+    if ($LASTEXITCODE) { throw "Consistency self-test failed" }
     $scenarios = Import-Csv "$reports/scenarios.csv"
     $incomplete = @($scenarios | Where-Object { $_.Role -eq 'Direct' -and $_.Result -ne 'pass' -and $_.Result -ne 'not-applicable' })
     if ($incomplete.Count) { throw "Unconfirmed required scenarios: $($incomplete.Scenario -join ', ')" }
