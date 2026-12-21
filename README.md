@@ -213,6 +213,43 @@ The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](http
 - `ApiLines` refers to one-based lines in [the audited index](https://github.com/aqpanaciy/coost-docs/blob/cbb055b/coverage/api.csv). Use those rows to pair sections, listings and tests. `Book=linked` and `Index=yes` identify an indexed relationship. `Index=family` only locates a related overload. Candidate sections and files are text matches that need review. Blank fields do not establish absence.
 - `MinGW` and `MSVC` report the linked cases from [release 0.9.1](https://github.com/aqpanaciy/coost-docs/releases/tag/v0.9.1). `Evidence` distinguishes a direct link, use of a type, indirect behavior, the generator scenario and the absence of `__arch32` on x64. A passing case establishes only the behavior it checks.
 
+### Standalone API probes
+
+These small programs exercise compilation, linkage and capture lifetime outside
+the test runner. Use a matching Windows x64 Release build of coost and the
+PowerShell environment above. Run the MSVC commands in a Visual Studio x64
+developer shell. Compile each variant separately and run only a freshly linked
+executable. The examples below build the value variant of the first probe.
+
+```powershell
+$bin = "$env:COOST_PROJECT/build/bin"
+$dir = New-Item -ItemType Directory -Path "$env:COOST_PROJECT/tmp/probe-$([guid]::NewGuid())"
+$src = 'scripts/npos_probe.cc'
+$defs = @()
+# MinGW-w64
+g++ -std=c++17 -O0 -I../coost/include @defs $src "$bin/libco.a" -lws2_32 -lmswsock -ldbghelp -o "$dir/probe.exe"
+# Or MSVC
+cl /nologo /std:c++17 /EHsc /MD /Od /utf-8 /I../coost/include @defs $src "$bin/co.lib" ws2_32.lib mswsock.lib dbghelp.lib "/Fo:$dir/probe.obj" "/Fe:$dir/probe.exe"
+```
+
+Set `$src` to the indicated file. To select a second variant, set `$defs`
+to an array such as `@('-DCOOST_DOCS_NPOS_ADDRESS')`. After a successful
+build run `& "$dir/probe.exe"` and inspect `$LASTEXITCODE`. The observations
+below apply to coost `dd7760f` with GCC 16.2.0 and MSVC 19.52.
+
+- [npos](scripts/npos_probe.cc) checks the copied value by default (exit 0).
+  With `COOST_DOCS_NPOS_ADDRESS`, MinGW-w64 reports an undefined reference
+  to `co::string::npos` at link time. MSVC links and exits 0.
+- [Queue formatting](scripts/queue_probe.cc) selects `co::priority_queue<int>`
+  by default and `std::priority_queue<int>` with `COOST_DOCS_STD_QUEUE`.
+  Both compilers reject both variants because the formatter calls `begin()`
+  and `end()` on a queue adaptor. To inspect the elements, pop a copy.
+- [Capture lifetime](scripts/once_probe.cc) takes one argument per process.
+  Run `& "$dir/probe.exe" call`, then repeat with `drop` and `throw`.
+  Exit 0 means the captured owner was released. Exit 1 means it survived
+  scope exit, as observed for both `drop` and `throw`. Ensure a capturing
+  one-shot callback runs once and handles exceptions inside the callback.
+
 ### Required API scenarios
 
 [Scenario matrix](coverage/scenarios.csv) defines acceptance criteria for all 494 declarations left without a test link in [the review at e5472fc](https://github.com/aqpanaciy/coost-docs/blob/e5472fc/coverage/review.csv). Each scenario has a stable ID and can span several focused tests. The matrix describes required behavior. Only the test reports establish pass or failure.
