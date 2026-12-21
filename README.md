@@ -378,6 +378,31 @@ The review used Clang 23.1.3 with C++17 and Windows x64 headers to resolve refer
 
 See the [verification appendix](docs/ru/appendices/verification.adoc) for reproducible edge cases. Run `xmake verify --group=generated` to check a missing input, five freshly generated field types and both compiled schemas. The CLI results go to `reports/generator.json`. The [second schema](schema/records.proto) uses `-std` and exercises nested values, arrays and default literals. Run `pwsh -File scripts/verify-gen.ps1 -Toolchain msvc` for a disposable incremental MSVC build. Omitting the toolchain selects MinGW-w64.
 
+### Compare coost revisions
+
+This optional maintainer check reads two **trusted** commits from the sibling Git object database. It writes isolated source trees and diagnostics to a new directory. No checkout, network fetch, edit to the registry or change to the pinned SHA is required. Use an x64 Visual Studio developer PowerShell with `cl`, w64devkit `g++`, Git supporting `cat-file --batch -Z` and Python 3.14 available. Set `LLVM_BIN` to the absolute WinLibs x64 UCRT LLVM 23.1.3 bin directory containing `clang++.exe` and `libclang.dll`. Keep the matching Clang resource directory and MinGW headers installed. The optional [analysis tools](THIRD-PARTY-NOTICES.md) are independent of normal builds.
+
+```powershell
+$project = (Resolve-Path ../coost-project).Path
+$env:TEMP = $env:TMP = "$project/tmp"
+New-Item -ItemType Directory -Force $env:TEMP | Out-Null
+# Install the bindings once.
+python -m pip install --only-binary=:all: --no-deps --no-cache-dir --target "$project/api-tools" clang==21.1.7
+$old = git -C ../coost rev-parse 'dd7760f^{commit}'
+$new = (Get-Content scripts/coost.rev -Raw).Trim()
+$trial = "$project/build/api-$([guid]::NewGuid())"
+python -B scripts/api_diff.py $old $new $trial
+Get-Content "$trial/summary.txt"
+python -B scripts/test_api_diff.py "$trial-tests"
+```
+
+Supply full lowercase 40-digit commit IDs. The self-test creates synthetic commits only inside its fixture repository. It also needs the pinned commit and the history from `c64b156` to `dd7760f`. An unavailable commit, incomplete compiler profile, unsupported include file or parsing error produces a nonzero exit and an `incomplete` report. A successful comparison can contain changes. Inspect `report.json`, `summary.txt` and the per-side, per-profile `declarations.json`. These local files can contain source excerpts and machine paths. Keep them out of release archives.
+
+- **Scope.** Check all `include/co/**/*.h` files together in sorted order, including top-level headers. GCC and MSVC syntax-check the original headers in x64 C++17 Release mode. The native preprocessors select conditional branches in disposable copies. libclang reads those branches with the corresponding target. The report retains commands, selected macro values, conditions, versions and diagnostics. In particular, MSVC without `/Zc:__cplusplus` selects the legacy allocator branch despite `_MSVC_LANG=201703L`.
+- **Matching.** Compare case-sensitive qualified names and declaration kinds within each profile. Retain template parameters, operators, aliases, enum members, variables, macro definitions, defaults, access and qualifiers. Cancel identical declarations first, then match unique signatures or types. A sole remaining pair is a change candidate. Ambiguous overload sets retain both lists. A header change is a move candidate. Line numbers locate evidence only. A body hash difference flags implementation review, including edits to comments or formatting inside a body.
+- **Triage.** Start with `files`, `implementationReview` and `reviewHeaders`. Inspect changed source files, inactive branches, macro expansions, inherited members, friends, anonymous scopes and each profile's `manual` entries. These are declaration candidates, including private and internal members. Clang types describe its target model. Parameter names, constructor initializers and spelling changes can require review. The family links in `registryCandidates` point to existing decisions, sections, listings and tests. Confirm individual overloads manually before updating coverage. An empty diff cannot establish ABI or behavioral compatibility.
+- **Generator.** Review `gen/` changes separately via `generatorReview` and the `gen` rows of the inventory. Check help, one or more input schemas, `-std`, generated header names, diagnostics and fresh output in a clean directory. Run the independent generator check for changes to grammar, JSON conversion or RPC output. These CLI contracts are outside the header totals.
+
 ## Runnable listings
 
 After `xmake verify`, run any listing separately. For help choosing between related calls, see the [overload guide](docs/ru/chapters/guide.adoc). The runner compares both streams against [expected output](tests/process-output.json) after exit for every listing and the printing and static lifetime tests. It normalizes CRLF to LF and checks trailing newlines. A direct executable run omits these parent-process checks. The table shows separate lines with line breaks. Output goes to stderr except for the static lifetime example, which uses stdout.
