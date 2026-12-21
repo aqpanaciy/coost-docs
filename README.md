@@ -146,6 +146,51 @@ Under `../coost-project/build/` each job writes `pdf/coost-reference-ru.pdf`, a 
 
 When changing coost, compare `git -C ../coost diff OLD NEW -- include/co` and the two isolated `reports/summary.json` files by test name, status and assertion count. Review behavioral differences before updating `scripts/coost.rev`, the book revision, notices, index, examples and tests together.
 
+### Assemble and verify a release pair
+
+Use PowerShell 7.4 or newer. Run [package.ps1](scripts/package.ps1) from the documentation checkout that supplied the sources, or pass its path as `-SourceRoot`. Supply the **build directories** of the two completed jobs above. Each must contain `SHA256SUMS`, both editions, the reports and `reports/listings/`. Use the same checkout contents and line endings in both jobs and the source directory. Use a new destination directory for each attempt.
+
+```powershell
+$work = (Resolve-Path ../coost-project).Path
+$inputs = @{
+    Mingw = "$work/build/rehearsal/mingw/coost-project/build"
+    Msvc  = "$work/build/rehearsal/msvc/coost-project/build"
+}
+$id = @{
+    Version  = (Select-String '^:revnumber: ([0-9.]+) ' docs/ru/book.adoc).Matches[0].Groups[1].Value
+    DocsSha  = (git rev-parse HEAD)
+    CoostSha = (Get-Content scripts/coost.rev -Raw).Trim()
+}
+$trial = "$work/build/candidate-$($id.DocsSha)"
+./scripts/package.ps1 @inputs @id -Destination $trial -Candidate
+./scripts/verify-package.ps1 @id -Candidate -Archive "$trial/coost-docs-$($id.Version)-candidate.zip"
+```
+
+Replace the example input paths with your two build directories. Check the version and full Git IDs against the intended release before running the commands. A candidate may include identical local documentation edits. Its filename and `reports/release.json` identify it as a candidate. The library must always be clean. The final mode requires clean documentation sources and unmodified reports from clean builds.
+
+The only accepted skip is the exact Windows 1314 diagnostic for the symbolic link test on both local jobs. For final packaging with this skip, first check both CI logs for a complete pass including that test. Pass the numeric **run ID** from the Actions URL as `-ConfirmedSymlinkRun`. This is your confirmation of the test result. The script uses the public GitHub API to verify the workflow, successful push to main and matching documentation SHA. Offline archive verification checks the recorded reference only. Omit the option for a run without skips.
+
+```powershell
+$final = "$work/build/final-$($id.DocsSha)"
+$evidence = @{}
+# When required, set $evidence.ConfirmedSymlinkRun to the reviewed run ID.
+./scripts/package.ps1 @inputs @id -Destination $final @evidence
+$archive = "$final/coost-docs-$($id.Version).zip"
+./scripts/verify-package.ps1 @id -Archive $archive
+```
+
+The packager checks the source fingerprints, both job manifests, compiler targets, expected listing output, generator results, test catalog, statuses and assertion counts by name. Any unexplained difference stops packaging. PDF and HTML must match byte for byte before packaging. The archive contains one copy of each edition, licenses and notices, release metadata and separate compiler reports. Listing records retain the exit status, timeout flag and verification result. Raw process output, scratch paths, binaries and logs stay outside the ZIP. Both summaries retain any skip and its reason.
+
+[verify-package.ps1](scripts/verify-package.ps1) and [package-common.ps1](scripts/package-common.ps1) work together without a checkout, build directory or network. Keep the ZIP and its `.zip.sha256` side by side. Pass the expected version and SHAs from a trusted source. The verifier reads entries without extracting them, derives the allowed file list from the source inventory, checks every internal digest and the external checksum, and validates the reports. Checksums detect corruption. Verify the signed release tag separately for provenance.
+
+Only a verified pair moves into the destination, in one directory rename. No existing directory is replaced. No command uploads files. Compare the edition hashes in `reports/release.json` across builds because ZIP timestamps may differ. After publishing, check the downloaded pair with the [download commands](#download-and-verify-the-book).
+
+Run the [packaging tests](scripts/test-package.ps1) with the same inputs and a fresh scratch directory. The script runs both CLIs as child processes, changes disposable copies, checks diagnostic messages and exit codes and verifies that the original pair survives. It leaves the fixtures and logs in the specified directory.
+
+```powershell
+./scripts/test-package.ps1 @inputs @id -Work "$work/tmp/package-$([guid]::NewGuid())"
+```
+
 ## Independent checks
 
 Run one module or one evidence type after configuring xmake. A filtered run skips the listing sweep and writes case reports to `reports/groups/<group>/`. The `generated` group also refreshes `reports/generator.json`. Evidence filters exclude slow cases. Use `--group=slow` to run those separately.
