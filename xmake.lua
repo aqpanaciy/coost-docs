@@ -11,6 +11,35 @@ if is_plat("windows") then
 elseif is_plat("mingw") then
     add_defines("_WIN32_WINNT=0x0600")
 end
+-- Apply one runtime and optimization policy to coost, gen and all callers.
+if is_mode("debug", "asan") then
+    if is_plat("windows") then
+        -- Embed symbols in each object without a shared compiler PDB.
+        add_cxflags("/Z7", {force = true})
+        add_ldflags("/DEBUG:FULL", "/INCREMENTAL:NO", {force = true})
+    else
+        set_symbols("debug")
+    end
+    set_optimize("none")
+    if is_mode("asan") then
+        set_runtimes("MD")
+        add_cxflags("/fsanitize=address", {force = true})
+    else
+        add_defines("_DEBUG")
+        if is_plat("windows") then
+            -- coost stores a trivially destructible timer iterator in raw storage.
+            set_runtimes("MDd")
+            add_defines("_ITERATOR_DEBUG_LEVEL=0")
+            add_cxflags("/RTC1", {force = true})
+        else
+            add_defines("_GLIBCXX_ASSERTIONS")
+        end
+    end
+elseif is_mode("release") then
+    set_optimize("fast")
+    add_defines("NDEBUG")
+    if is_plat("windows") then set_runtimes("MD") end
+end
 includes("../coost/src/xmake.lua")
 includes("../coost/gen/xmake.lua")
 
@@ -57,6 +86,22 @@ for _, source in ipairs(os.files("snippets/**.cc")) do
             add_files("service/*.cc")
         end
         set_rundir("$(projectdir)")
+    target_end()
+end
+
+if is_mode("debug", "asan") then
+    target("npos_probe")
+        set_kind("binary")
+        add_defines("COOST_DOCS_NPOS_ADDRESS")
+        add_files("scripts/npos_probe.cc")
+        add_deps("libco")
+    target_end()
+end
+
+if is_mode("asan") then
+    target("asan_probe")
+        set_kind("binary")
+        add_files("scripts/asan_probe.cc")
     target_end()
 end
 

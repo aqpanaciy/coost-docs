@@ -1,6 +1,14 @@
 # SPDX-License-Identifier: MIT
 name: Verify the book
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      asan:
+        description: Run the additional MSVC AddressSanitizer checks
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -49,6 +57,19 @@ jobs:
         run: ./scripts/setup.ps1
       - name: Build, test and render
         run: ./scripts/release.ps1 -Toolchain ${{ matrix.toolchain }}
+      - name: Verify Debug against Release
+        run: ./scripts/diagnostics.ps1 -Toolchain ${{ matrix.toolchain }} -Work ../coost-project/build/debug-job
+      - name: Verify AddressSanitizer
+        if: matrix.toolchain == 'msvc' && inputs.asan
+        run: ./scripts/diagnostics.ps1 -Toolchain msvc -Mode asan -Work ../coost-project/build/asan-job
+      - name: Retain diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostics-${{ matrix.toolchain }}
+          path: |
+            coost-project/build/debug-job/coost-project/build/reports/
+            coost-project/build/asan-job/coost-project/build/reports/
       - name: Retain reports and editions
         if: always()
         uses: actions/upload-artifact@v7

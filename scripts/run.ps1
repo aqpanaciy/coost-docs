@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-param([Parameter(Mandatory)][ValidateSet('verify','verify-runner','docs-html','docs-pdf','check-all')]$Action,
+param([Parameter(Mandatory)][ValidateSet('verify','verify-runner','docs-html','docs-pdf','debug-check','check-all')]$Action,
       [ValidatePattern('^[a-z0-9_-]+$')][string]$Group = 'all')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/environment.ps1"
@@ -19,7 +19,7 @@ if ($Action -eq 'verify-runner') {
     Test-Runner "$build/bin/runner_probes.exe" "$build/reports/probes"
 }
 
-if ($Action -in 'verify','check-all') {
+if ($Action -in 'verify','debug-check','check-all') {
     Invoke-CheckedProgram xmake @('build')
     . "$PSScriptRoot/coverage.ps1"
     $dir = "$build/reports"

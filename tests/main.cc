@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #define DOCTEST_CONFIG_IMPLEMENT
 #include <doctest/doctest.h>
+#include <vector>
 #include <cstdio>
 #include <cstring>
 
@@ -14,6 +15,38 @@ int main(int argc, char** argv) {
         std::printf("C++");
 #endif
         std::printf(" %s __cplusplus=%ld\n", DOCS_BUILD, static_cast<long>(__cplusplus));
+        return 0;
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--runtime-info") == 0) {
+        std::printf("bits=%zu", sizeof(void*) * 8);
+#if defined(_MSC_VER)
+#if defined(_DLL) && defined(_DEBUG)
+        std::printf(" crt=MDd");
+#elif defined(_DLL)
+        std::printf(" crt=MD");
+#else
+        std::printf(" crt=static");
+#endif
+        std::printf(" iterators=%d", _ITERATOR_DEBUG_LEVEL);
+#elif defined(__MINGW64__)
+        std::printf(" crt=mingw");
+#ifdef _GLIBCXX_ASSERTIONS
+        std::printf(" checked-stl");
+#endif
+#ifdef __OPTIMIZE__
+        std::printf(" optimized");
+#endif
+#endif
+#ifdef _DEBUG
+        std::printf(" _DEBUG");
+#endif
+#ifdef NDEBUG
+        std::printf(" NDEBUG");
+#endif
+#ifdef __SANITIZE_ADDRESS__
+        std::printf(" asan");
+#endif
+        std::puts("");
         return 0;
     }
     return doctest::Context(argc, argv).run();

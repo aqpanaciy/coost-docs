@@ -83,6 +83,14 @@ try {
         '^MSVC .* windows-x64-release __cplusplus=[0-9]+$'
     }
     if ($LASTEXITCODE -or $info.compiler -notmatch $expected) { throw "Unexpected compiler: $($info.compiler)" }
+    $runtime = & "$build/bin/api_tests.exe" --runtime-info
+    $expectedRuntime = if ($Toolchain -eq 'mingw') {
+        'bits=64 crt=mingw optimized NDEBUG'
+    } else {
+        'bits=64 crt=MD iterators=0 NDEBUG'
+    }
+    if ($LASTEXITCODE -or $runtime -cne $expectedRuntime) { throw "Unexpected Release runtime: $runtime" }
+    $info.runtime = $runtime
     $info.generatorSha256 = (Get-FileHash "$build/bin/gen.exe").Hash
     $info | ConvertTo-Json | Set-Content "$reports/build.json"
     Test-Consistency -Preflight

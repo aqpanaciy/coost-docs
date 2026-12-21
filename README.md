@@ -42,7 +42,7 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
-For more hands-on practice, [coost-examples v0.1.2](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.2) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. This tag pins `dd7760f`. The current book targets `ee81b29`, which also fixes the three issues described in [Standalone API probes](#standalone-api-probes). You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
+For more hands-on practice, [coost-examples v0.1.2](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.2) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. This tag pins `dd7760f`. The current book targets `da8f57a`, which also fixes the three issues described in [Standalone API probes](#standalone-api-probes). You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
 
 ## License
 
@@ -69,7 +69,7 @@ git -C ../coost rev-parse HEAD
 git -C ../coost status --short
 ```
 
-The reference revision is `ee81b2939e8af6fc27fab7fe06e2c6fb6829a963` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
+The reference revision is `da8f57aaa8426134710830d42407de62d3b5773f` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
 ## Build on Windows x64
 
@@ -145,6 +145,35 @@ Both jobs run the harness self-tests, all listings, all independent cases includ
 Under `../coost-project/build/` each job writes `pdf/coost-reference-ru.pdf`, a standalone `html/index.html`, `reports/build.json` and `SHA256SUMS`. The reports include stage logs, listing output, per-case results, JUnit and coverage. The probes subdirectory deliberately includes simulated failures and timeouts. Use the top-level summary for library results. Review skips, the documentation revision and its modified flag before distributing an edition. A local build does not publish a release.
 
 When changing coost, compare `git -C ../coost diff OLD NEW -- include/co` and the two isolated `reports/summary.json` files by test name, status and assertion count. Review behavioral differences before updating `scripts/coost.rev`, the book revision, notices, index, examples and tests together.
+
+### Windows diagnostic builds
+
+The Windows matrix requires Release and Debug on both x64 compilers. Each job runs the strict release checks first, then builds Debug from a separate source snapshot. Run these commands in the same checkout as the matching [Release job](#local-release-verification). Use a new PowerShell process for each invocation.
+
+```powershell
+# In the MinGW-w64 workspace
+pwsh -NoProfile -File scripts/diagnostics.ps1 -Toolchain mingw
+# In the MSVC workspace
+pwsh -NoProfile -File scripts/diagnostics.ps1 -Toolchain msvc
+```
+
+The script exports the pinned library, copies the documentation sources and uses private xmake, binary, temporary and report directories. It prints the workspace path. Use `-Work` to choose a fresh directory under `../coost-project/build`. Use `-Release` for the matching Release build directory when it is elsewhere. Keep the same source revision, compiler installation and working tree for both jobs.
+
+Debug disables optimization, defines `_DEBUG`, emits symbols and runs a separate address probe for `co::string::npos`. MinGW-w64 enables libstdc++ assertions. The pinned MSVC profile uses the debug DLL runtime, /RTC1 and iterator level 0 consistently across the library, generator and callers. Release requires optimization on MinGW-w64, the release DLL runtime on MSVC and `NDEBUG` on both.
+
+Read `coost-project/build/reports/diagnostics.json` inside the diagnostic workspace first. It records the stage, input revisions, mode, compiler, architecture and runtime. See `modes.json` for case-sensitive differences in test names, status, assertion counts, exits, listing outcomes and generator checks. Each mode validates listing output against its own fixtures. Expected negative runner controls appear in `runner.log`. Investigate timeouts and crashes in `check.log` and the isolated case reports. The only permitted skip is the documented local symlink limitation and both modes must agree. GitHub retains `diagnostics-mingw` and `diagnostics-msvc` separately from the release artifacts.
+
+#### AddressSanitizer
+
+Install the Visual Studio C++ AddressSanitizer component. Select **asan** in the manual **Verify the book** workflow or use the following local command.
+
+```powershell
+pwsh -NoProfile -File scripts/diagnostics.ps1 -Toolchain msvc -Mode asan
+```
+
+ASan uses /MD, embedded symbols and non-incremental linking. Check `asan-control.json` for the isolated negative control. The runner must reject it with the expected sanitizer diagnostic. A missing runtime, build failure, startup error or unsuccessful selected case fails the job. Inspect the log for the recorded stage and the separate `summary.json` when available. Run this additional check before promoting a new library pin. For a local experiment only, add `-UseWorkingTree` to overlay tracked edits under src, include and gen on the pinned base. The report identifies the overlay by file hashes. Repeat without this switch after updating the pin.
+
+The selection covers strings, JSON, containers, memory, callback lifetime, Windows paths, a coroutine handoff and a subprocess. A passing handoff does not establish support for all custom stack transitions. The sanitizer may only see the backing block of a pooled allocation. Keep the full native Debug and Release checks, including lifetime and boundary assertions. Expand the sanitizer selection after verifying stack transitions and child process instrumentation independently. No sanitizer warnings are suppressed.
 
 ### Reproduce the editions
 
@@ -312,7 +341,7 @@ Set `$src` to the indicated file. To select a second variant, set `$defs`
 to an array such as `@('-DCOOST_DOCS_NPOS_ADDRESS')`. After a successful
 build run `& "$dir/probe.exe"` and inspect `$LASTEXITCODE`. The observations
 below describe the previous revision `dd7760f` with GCC 16.2.0 and MSVC 19.52.
-On `ee81b29` every variant must build and exit 0 on both compilers.
+On `da8f57a` every variant must build and exit 0 on both compilers.
 Run `xmake verify --group=regression` for the permanent checks.
 
 - [npos](scripts/npos_probe.cc) checks the copied value by default (exit 0).
