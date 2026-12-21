@@ -11,11 +11,11 @@ coost объединяет инструменты для прикладных п
 
 На https://github.com/aqpanaciy/coost-docs/releases/latest[странице последнего выпуска] в разделе *Assets* скачайте ZIP с книгой и одноимённый файл с окончанием `.sha256` в один каталог. Архивы *Source code* содержат исходники. Опубликованная книга может отставать от ветки `main`.
 
-В каталоге загрузки выполните команды PowerShell. Замените `0.9.1` номером выбранного выпуска.
+В каталоге загрузки выполните команды PowerShell. Замените `1.0.0` номером выбранного выпуска.
 
 [source,powershell]
 ----
-$zip = 'coost-docs-0.9.1.zip'
+$zip = 'coost-docs-1.0.0.zip'
 $line = Get-Content "$zip.sha256" -Raw -ErrorAction Stop
 $hash = Get-FileHash $zip -Algorithm SHA256 -ErrorAction Stop
 if ($hash.Hash -ne $line.Split(' ')[0]) { throw 'SHA-256 mismatch' }

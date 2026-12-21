@@ -4,14 +4,14 @@ A Russian-language guide and API reference for [coost](https://github.com/aqpana
 
 ## Download and verify the book
 
-Open the [latest GitHub release](https://github.com/aqpanaciy/coost-docs/releases/latest). Under **Assets**, save the book archive and its matching checksum file in the same folder. For example, version 0.9.1 provides `coost-docs-0.9.1.zip` and `coost-docs-0.9.1.zip.sha256`. The **Source code** archives contain the project sources.
+Open the [latest GitHub release](https://github.com/aqpanaciy/coost-docs/releases/latest). Under **Assets**, save the book archive and its matching checksum file in the same folder. The filenames for version 1.0.0 are `coost-docs-1.0.0.zip` and `coost-docs-1.0.0.zip.sha256`. The **Source code** archives contain the project sources.
 
-Open a terminal in the download folder. Use either command below, replacing `0.9.1` with the version you downloaded.
+Open a terminal in the download folder. Use either command below, replacing `1.0.0` with the version you downloaded.
 
 **PowerShell**
 
 ```powershell
-$zip = 'coost-docs-0.9.1.zip'
+$zip = 'coost-docs-1.0.0.zip'
 $expected = (Get-Content -LiteralPath "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
 $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
 if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
@@ -21,14 +21,14 @@ if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
 **Shell with sha256sum**
 
 ```sh
-sha256sum -c coost-docs-0.9.1.zip.sha256
+sha256sum -c coost-docs-1.0.0.zip.sha256
 ```
 
 If verification fails, download both files again from the same release. Once you see `OK`, extract the ZIP and open `pdf/coost-reference-ru.pdf` for printing or `html/index.html` for offline reading.
 
 ## Explore the book
 
-The following sections describe the current sources. The published 0.9.1 archive predates the overload guide and its `guide.csv` file.
+Version 1.0.0 includes the operation and overload guide. The archive pairs the book with separate MinGW-w64 and MSVC reports under `reports/mingw/` and `reports/msvc/`. See `guide.csv` for declarations and `scenarios.csv` for the checks behind them.
 
 Use the [operation and overload guide](docs/ru/chapters/guide.adoc) to choose between related calls. The rendered book includes signature lists and a second alphabetical index for the guide.
 

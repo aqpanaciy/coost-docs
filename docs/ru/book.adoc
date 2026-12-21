@@ -5,7 +5,7 @@ coost-docs contributors
 :lang: ru
 :!webfonts:
 :coost-revision: dd7760f
-:revnumber: 0.9.1 · coost {coost-revision}
+:revnumber: 1.0.0 · coost {coost-revision}
 :version-label: Версия
 ifdef::backend-html5[]
 :docinfo: private
