@@ -42,7 +42,7 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
-For more hands-on practice, [coost-examples v0.1.2](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.2) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. This tag pins `dd7760f`. The current book targets `da8f57a`, which also fixes the three issues described in [Standalone API probes](#standalone-api-probes). You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
+For more hands-on practice, [coost-examples v0.1.3](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.3) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
 
 ## License
 
