@@ -275,6 +275,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run document_example` | `first=7 note=true` | [JSON types and syntax](tests/system/application.cc) |
 | `xmake run json_bytes_example` | `bytes=3 json="A\u0000B"` | [Embedded NUL comparisons and control byte escaping](tests/system/json_strings.cc) |
 | `xmake run journal_example` | `warning delivered` | [Severity and flush](tests/system/application.cc) |
+| `xmake run path_prefix_example` | `cache// \| cache \| .csv` | [Counted paths](tests/system/path_text.cc) |
 | `xmake run disk_example` | `bytes=3` | [File lifecycle](tests/system/platform.cc) |
 | `xmake run file_owner_example` | `file=item.bin tail=CD` | [File and directory ownership, cursor and iteration](tests/system/file_owners.cc) |
 | `xmake run move_file_example` | `moved=record.bin bytes=3` | [UTF-8 paths, file metadata, recursive creation and moves](tests/system/file_paths.cc) |

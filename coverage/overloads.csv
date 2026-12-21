@@ -789,3 +789,27 @@ print.h,30,co::color::magenta,[characterization][diagnostics] style tags preserv
 print.h,31,co::color::cyan,[characterization][diagnostics] style tags preserve ordered text in dd7760f
 print.h,32,co::color::bold,[characterization][diagnostics] style tags preserve ordered text in dd7760f
 benchmark.h,93,BM_sub_group_begin,[characterization][tools] subgroup resets the baseline once in dd7760f
+path.h,16,path::clean,[contract][system] clean preserves relative parents and clamps rooted paths
+path.h,22,path::clean,[contract][system] clean preserves relative parents and clamps rooted paths
+path.h,55,path::split,[contract][system] split keeps the last separator in the directory
+path.h,57,path::split,[contract][system] split keeps the last separator in the directory
+path.h,61,path::split,[contract][system] split keeps the last separator in the directory
+path.h,71,path::dir,[contract][system] dir cleans the parent within the supplied prefix
+path.h,73,path::dir,[contract][system] dir cleans the parent within the supplied prefix
+path.h,77,path::dir,[contract][system] dir cleans the parent within the supplied prefix
+path.h,89,path::base,[contract][system] base strips trailing slashes and preserves UTF-8 bytes
+path.h,91,path::base,[contract][system] base strips trailing slashes and preserves UTF-8 bytes
+path.h,95,path::base,[contract][system] base strips trailing slashes and preserves UTF-8 bytes
+path.h,104,path::ext,[contract][system] ext uses only the last suffix of the final element
+path.h,106,path::ext,[contract][system] ext uses only the last suffix of the final element
+path.h,110,path::ext,[contract][system] ext uses only the last suffix of the final element
+os.h,15,os::homedir,[characterization][system] homedir uses the child profile or an empty path in dd7760f
+os.h,33,os::cpunum,[contract][system] processor count and page bytes match Windows
+os.h,36,os::pagesize,[contract][system] processor count and page bytes match Windows
+os.h,38,os::sig_handler_t,[contract][system] typed signal handlers return the previous function by identity
+os.h,46,os::system,[characterization][system] string commands report launch even for exit seven in dd7760f
+error.h,11,co::error,[contract][system] current error and message are local to each native thread
+error.h,21,co::strerror,[contract][system] current error and message are local to each native thread
+time.h,11,co::now.ns,[contract][system] epoch nanoseconds and microseconds match the system clock
+time.h,14,co::now.us,[contract][system] epoch nanoseconds and microseconds match the system clock
+time.h,27,co::mono_time.ms,[contract][system] monotonic milliseconds stay between nanosecond samples and advance
