@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include <doctest/doctest.h>
 #include "local.h"
+#include <string>
 #include <cerrno>
 #include <cstring>
 
@@ -92,4 +93,163 @@ TEST_CASE("[contract][sockets] UDP preserves boundaries and sender endpoint") {
 TEST_CASE("[characterization][sockets] unanswered datagram expires") {
     REQUIRE(local::init());
     CHECK(local::run([] { return datagrams(true); }));
+}
+
+namespace {
+int option(sock_t fd, int level, int name) {
+    int value = 0, size = sizeof value;
+    if (::getsockopt(fd, level, name, reinterpret_cast<char*>(&value), &size)) return -1;
+    if (level == SOL_SOCKET && (name == SO_SNDBUF || name == SO_RCVBUF))
+        return size == sizeof value ? value : -1;
+    // Winsock can return a single byte for a Boolean option.
+    if (size != 1 && size != sizeof value) return -1;
+    return value != 0;
+}
+
+bool readable(sock_t fd) {
+    fd_set input;
+    FD_ZERO(&input);
+    FD_SET(fd, &input);
+    timeval limit{1, 500000};
+    return ::select(0, &input, nullptr, nullptr, &limit) == 1;
+}
+}
+
+TEST_CASE("[characterization][sockets] address insertion appends numeric endpoints in dd7760f") {
+    REQUIRE(local::init());
+    co::sockaddr empty;
+    co::string text("peer=");
+    CHECK_FALSE(empty.valid());
+    text << empty;
+    CHECK(text == "peer=");
+    co::sockaddr v4("127.0.0.1", 3210), v6("::1", 4321);
+    REQUIRE(v4.valid());
+    REQUIRE(v6.valid());
+    CHECK(v4.af() == AF_INET);
+    CHECK(v6.af() == AF_INET6);
+    text << v4;
+    CHECK(text == "peer=127.0.0.1:3210");
+    co::string other("peer=");
+    other << v6;
+    CHECK(other == "peer=::1:4321");
+}
+
+TEST_CASE("[contract][sockets] read and write events have distinct bit values") {
+    constexpr co::ev_t read_event = co::ev_read;
+    constexpr co::ev_t write_event = co::ev_write;
+    static_assert(read_event == 1);
+    static_assert(write_event == 2);
+    CHECK((read_event & write_event) == 0);
+}
+
+TEST_CASE("[contract][sockets] listener reports the client endpoint and respects an exclusive bind") {
+    REQUIRE(local::init());
+    Socket reserved(co::tcp_socket());
+    REQUIRE(reserved.fd != local::invalid);
+    const int on = 1;
+    REQUIRE(::setsockopt(reserved.fd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
+                         reinterpret_cast<const char*>(&on), sizeof on) == 0);
+    REQUIRE(reserved.bind_here());
+    auto port = local::bound_port(reserved.fd);
+    REQUIRE(port != 0);
+    Socket clash(co::tcp_server_socket(local::host, port));
+    CHECK(clash.fd == local::invalid);
+    CHECK_FALSE(co::peeraddr(reserved.fd).valid());
+
+    std::string expected, actual;
+    REQUIRE(local::run([&] {
+        Socket listener(co::tcp_server_socket(local::host, 0, 2));
+        if (listener.fd == local::invalid) return false;
+        const auto assigned = local::bound_port(listener.fd);
+        Socket client(co::tcp_socket());
+        if (!assigned || client.fd == local::invalid ||
+            co::connect(client.fd, co::sockaddr(local::host, assigned), local::ms)) return false;
+        Socket accepted(co::accept(listener.fd));
+        if (accepted.fd == local::invalid) return false;
+        const auto peer = co::peeraddr(accepted.fd);
+        const auto source = local::bound_port(client.fd);
+        if (!peer.valid() || peer.af() != AF_INET || !source) return false;
+        expected = std::string(local::host) + ":" + std::to_string(source);
+        actual = co::string().cat(peer).c_str();
+        return true;
+    }));
+    CHECK(actual == expected);
+}
+
+TEST_CASE("[contract][sockets] native socket options reflect each TCP setter") {
+    REQUIRE(local::init());
+    Socket socket(co::tcp_socket());
+    REQUIRE(socket.fd != local::invalid);
+    auto fd = socket.fd;
+    CHECK(option(fd, SOL_SOCKET, SO_REUSEADDR) == 0);
+    co::set_reuseaddr(fd);
+    CHECK(option(fd, SOL_SOCKET, SO_REUSEADDR) > 0);
+    REQUIRE(socket.bind_here());
+    CHECK(option(fd, IPPROTO_TCP, TCP_NODELAY) == 0);
+    co::set_tcp_nodelay(fd);
+    CHECK(option(fd, IPPROTO_TCP, TCP_NODELAY) > 0);
+    CHECK(option(fd, SOL_SOCKET, SO_KEEPALIVE) == 0);
+    co::set_tcp_keepalive(fd);
+    CHECK(option(fd, SOL_SOCKET, SO_KEEPALIVE) > 0);
+    const int original = option(fd, SOL_SOCKET, SO_RCVBUF);
+    REQUIRE(original >= 0);
+    for (int n : {16384, 32768}) {
+        co::set_send_buffer_size(fd, n);
+        CHECK(option(fd, SOL_SOCKET, SO_SNDBUF) == n);
+        CHECK(option(fd, SOL_SOCKET, SO_RCVBUF) == original);
+    }
+    for (int n : {24576, 49152}) {
+        co::set_recv_buffer_size(fd, n);
+        CHECK(option(fd, SOL_SOCKET, SO_RCVBUF) == n);
+        CHECK(option(fd, SOL_SOCKET, SO_SNDBUF) == 32768);
+    }
+}
+
+TEST_CASE("[contract][sockets] native blocking socket becomes nonblocking before delivery") {
+    REQUIRE(local::init());
+    int idle = 0, error = 0;
+    char byte = 0;
+    REQUIRE(local::run([&] {
+        Socket listener(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
+        if (!listener.bind_here() || co::listen(listener.fd)) return false;
+        Socket client(co::tcp_socket());
+        co::sockaddr addr(local::host, local::bound_port(listener.fd));
+        if (client.fd == local::invalid || co::connect(client.fd, addr, local::ms) ||
+            !readable(listener.fd)) return false;
+        Socket peer(::accept(listener.fd, nullptr, nullptr));
+        if (peer.fd == local::invalid) return false;
+        const DWORD timeout = local::ms;
+        if (::setsockopt(peer.fd, SOL_SOCKET, SO_RCVTIMEO,
+                         reinterpret_cast<const char*>(&timeout), sizeof timeout)) return false;
+        co::set_nonblock(peer.fd);
+        idle = ::recv(peer.fd, &byte, 1, 0);
+        error = ::WSAGetLastError();
+        return co::send(client.fd, "X", 1, local::ms) == 1 && readable(peer.fd) &&
+               ::recv(peer.fd, &byte, 1, 0) == 1;
+    }));
+    CHECK(idle == SOCKET_ERROR);
+    CHECK(error == WSAEWOULDBLOCK);
+    CHECK(byte == 'X');
+}
+
+TEST_CASE("[contract][sockets] abortive close resets the peer with and without a delay") {
+    REQUIRE(local::init());
+    for (int delay : {0, 20}) {
+        CAPTURE(delay);
+        int status = -1, received = 0, error = 0;
+        REQUIRE(local::run([&] {
+            return stream([&](Socket& sender, sock_t peer) {
+                status = co::reset_tcp_socket(sender.fd, delay);
+                sender.fd = local::invalid;
+                if (!readable(peer)) return false;
+                char byte;
+                received = ::recv(peer, &byte, 1, 0);
+                error = ::WSAGetLastError();
+                return true;
+            });
+        }));
+        CHECK(status == 0);
+        CHECK(received == SOCKET_ERROR);
+        CHECK(error == WSAECONNRESET);
+    }
 }

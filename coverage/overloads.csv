@@ -730,3 +730,30 @@ co.h,225,co::pool_guard::operator bool,[contract][coroutines] pointer pool guard
 thread.h,22,co::sync_event::sync_event,[contract][threads] default sync event releases a native waiter once
 thread.h,34,co::sync_event::wait,[contract][threads] default sync event releases a native waiter once
 tasked.h,12,co::tasked::tasked,[contract][tasks] moved scheduler runs pending and newly submitted work
+sock.h,26,co::sockaddr::sockaddr,[characterization][sockets] address insertion appends numeric endpoints in dd7760f
+sock.h,27,co::sockaddr::sockaddr,[characterization][sockets] address insertion appends numeric endpoints in dd7760f
+sock.h,31,co::sockaddr::af,[characterization][sockets] address insertion appends numeric endpoints in dd7760f
+sock.h,36,co::operator<<,[characterization][sockets] address insertion appends numeric endpoints in dd7760f
+sock.h,39,co::ev_read,[contract][sockets] read and write events have distinct bit values
+sock.h,40,co::ev_write,[contract][sockets] read and write events have distinct bit values
+sock.h,113,co::tcp_server_socket,[contract][sockets] listener reports the client endpoint and respects an exclusive bind
+sock.h,154,co::peeraddr,[contract][sockets] listener reports the client endpoint and respects an exclusive bind
+sock.h,136,co::set_reuseaddr,[contract][sockets] native socket options reflect each TCP setter
+sock.h,137,co::set_tcp_nodelay,[contract][sockets] native socket options reflect each TCP setter
+sock.h,138,co::set_tcp_keepalive,[contract][sockets] native socket options reflect each TCP setter
+sock.h,141,co::set_send_buffer_size,[contract][sockets] native socket options reflect each TCP setter
+sock.h,142,co::set_recv_buffer_size,[contract][sockets] native socket options reflect each TCP setter
+sock.h,144,co::set_nonblock,[contract][sockets] native blocking socket becomes nonblocking before delivery
+sock.h,151,co::reset_tcp_socket,[contract][sockets] abortive close resets the peer with and without a delay
+tcp.h,9,co::tcp_client::tcp_client,[contract][tcp] copying a connected client creates an independent session
+tcp.h,15,co::tcp_client::tcp_client,[contract][tcp] copying a connected client creates an independent session
+tcp.h,32,co::tcp_client::recv,[characterization][tcp] recv distinguishes a short fragment timeout and EOF in dd7760f
+tcp.h,50,co::tcp_server::tcp_server,[contract][tcp] server retains a callback copied from a const lvalue
+tcp.h,63,co::tcp_server::on_connection,[contract][tcp] server retains a callback copied from a const lvalue
+rpc.h,26,co::rpc_service::name,[contract][rpc] service dispatch and destruction follow the abstract interface
+rpc.h,27,co::rpc_service::methods,[contract][rpc] service dispatch and destruction follow the abstract interface
+rpc.h,31,co::rpc_server::rpc_server,[characterization][rpc] loopback server routes one method and rejects unknown names in dd7760f
+rpc.h,47,co::rpc_client::rpc_client,[characterization][rpc] copied clients own separate sessions and reconnect after close in dd7760f
+rpc.h,51,co::rpc_client::rpc_client,[characterization][rpc] copied clients own separate sessions and reconnect after close in dd7760f
+rpc.h,63,co::rpc_client::close,[characterization][rpc] copied clients own separate sessions and reconnect after close in dd7760f
+rpc.h,62,co::rpc_client::ping,[characterization][rpc] ping sends one request and consumes its own response in dd7760f

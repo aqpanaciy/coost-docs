@@ -290,6 +290,7 @@ After `xmake verify`, run any listing separately. For help choosing between rela
 | `xmake run switching_example` | `resume=true timer=true` | [Wake-up and timeout](tests/concurrency/coroutines.cc) |
 | `xmake run reuse_example` | `reused=19` | [Resource lifetime](tests/concurrency/coroutines.cc) |
 | `xmake run scheduled_example` | `completed=true` | [Timed callbacks and stop](tests/concurrency/tasks.cc) |
+| `xmake run sessions_example` | `first=closed copy=B` | [Independent TCP sessions and partial reads](tests/network/tcp.cc) |
 | `xmake run frames_example` | `frame=hello` | [TCP frames, EOF and timeout](tests/network/sockets.cc) |
 | `xmake run packets_example` | `sizes=3/1` | [UDP messages and sender](tests/network/sockets.cc) |
 | `xmake run echo_example` | `echo=X stopped` | [Clients and shutdown](tests/network/tcp.cc) |

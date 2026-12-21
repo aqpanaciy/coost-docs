@@ -31,6 +31,7 @@
   "orders_example": {"Out":"","Err":"amount=21 error=invalid item\n"},
   "manual_example": {"Out":"","Err":"bytes=5\n"},
   "echo_example": {"Out":"","Err":"echo=X stopped\n"},
+  "sessions_example": {"Out":"","Err":"first=closed copy=B\n"},
   "frames_example": {"Out":"","Err":"frame=hello\n"},
   "packets_example": {"Out":"","Err":"sizes=3/1\n"},
   "callbacks_example": {"Out":"","Err":"sum=7\n"},
