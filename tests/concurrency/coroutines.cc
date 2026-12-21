@@ -457,3 +457,22 @@ TEST_CASE("[contract][coroutines] pointer pool guard returns the mutated token")
         CHECK(returned);
     });
 }
+
+TEST_CASE("[regression][coroutines] scheduling consumes the source once closure") {
+    run(1, [](int) {
+        co::event start;
+        co::wait_group done(1);
+        int result = 0;
+        {
+            co::once_closure task([start, done, &result] {
+                if (start.wait(3000)) result = 42;
+                done.done();
+            });
+            co::go(std::move(task));
+            CHECK_FALSE(task);
+        }
+        start.notify_one();
+        done.wait();
+        CHECK(result == 42);
+    });
+}

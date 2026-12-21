@@ -813,3 +813,9 @@ error.h,21,co::strerror,[contract][system] current error and message are local t
 time.h,11,co::now.ns,[contract][system] epoch nanoseconds and microseconds match the system clock
 time.h,14,co::now.us,[contract][system] epoch nanoseconds and microseconds match the system clock
 time.h,27,co::mono_time.ms,[contract][system] monotonic milliseconds stay between nanosecond samples and advance
+string.h,59,co::string::npos,[regression][strings] npos has one address across translation units
+stl.h,303,co::operator<<,[regression][containers] formatting preserves a co priority queue
+stl.h,308,co::operator<<,[regression][containers] formatting preserves a standard priority queue
+closure.h,57,co::once_closure::~once_closure,[regression][callbacks] dropping an unused task releases its capture without calling it
+closure.h,59,co::once_closure::operator(),[regression][callbacks] a throwing task releases its capture and bound argument
+co.h,19,co::go,[regression][coroutines] scheduling consumes the source once closure

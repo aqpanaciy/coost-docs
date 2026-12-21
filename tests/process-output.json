@@ -7,7 +7,7 @@
   "bounds_example": {"Out":"","Err":"aligned=16\n"},
   "transfer_example": {"Out":"","Err":"value=9 owners=2\n"},
   "splice_example": {"Out":"","Err":"nodes=2\n"},
-  "keys_example": {"Out":"","Err":"keys=1 top=8\n"},
+  "keys_example": {"Out":"","Err":"keys=1 top=8 order=[8,2]\n"},
   "tokens_example": {"Out":"","Err":"port=8080\n"},
   "tailroom_example": {"Out":"","Err":"bytes=5\n"},
   "snapshot_example": {"Out":"","Err":"original=2 copy=3\n"},

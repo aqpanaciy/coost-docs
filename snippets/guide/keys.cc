@@ -11,6 +11,10 @@ int main() {
     co::priority_queue<int> pending;
     pending.push(2);
     pending.push(ids.at(first));
-    co::println("keys=", ids.size(), " top=", pending.top());
+    co::string order;
+    order << pending;
+    if (pending.size() != 2 || order != "[8,2]") return 1;
+    co::println("keys=", ids.size(), " top=", pending.top(),
+                " order=", order);
     // end::keys[]
 }

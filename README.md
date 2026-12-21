@@ -42,7 +42,7 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
-For more hands-on practice, [coost-examples v0.1.2](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.2) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. The examples and this book use the same coost revision (`dd7760f`). You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
+For more hands-on practice, [coost-examples v0.1.2](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.2) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. This tag pins `dd7760f`. The current book targets `ee81b29`, which also fixes the three issues described in [Standalone API probes](#standalone-api-probes). You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
 
 ## License
 
@@ -69,7 +69,7 @@ git -C ../coost rev-parse HEAD
 git -C ../coost status --short
 ```
 
-The reference revision is `dd7760f52268083d7bc876d22e754902f8e3460f` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
+The reference revision is `ee81b2939e8af6fc27fab7fe06e2c6fb6829a963` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
 ## Build on Windows x64
 
@@ -205,7 +205,9 @@ A header counts once if any linked test passes. A symbol counts only if all its 
 
 ### Declaration inventory
 
-The [inventory](coverage/inventory.csv) is a snapshot of [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. The update to [0ee31c1](https://github.com/aqpanaciy/coost/commit/0ee31c1245c2f50e2688f0f623693f71553ce4d3) changed three inline comparison bodies in `json.h` and [ad332dd](https://github.com/aqpanaciy/coost/commit/ad332dd9e4c3bb874ee186a33f73a6b70d953aa0) fixed empty pattern searches in `string.h`. [dd7760f](https://github.com/aqpanaciy/coost/commit/dd7760f52268083d7bc876d22e754902f8e3460f) fixed overflow checks in `stou32` and `stou64` in `src/string.cc`. These updates preserved public signatures and header line numbers. The inventory records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. The inventory does not change test counts or the generated book index.
+The [inventory](coverage/inventory.csv) uses stable declaration keys from [coost at c64b156](https://github.com/aqpanaciy/coost/tree/c64b156/include/co) for Windows x64. The update to [0ee31c1](https://github.com/aqpanaciy/coost/commit/0ee31c1245c2f50e2688f0f623693f71553ce4d3) changed three inline comparison bodies in `json.h` and [ad332dd](https://github.com/aqpanaciy/coost/commit/ad332dd9e4c3bb874ee186a33f73a6b70d953aa0) fixed empty pattern searches in `string.h`. [dd7760f](https://github.com/aqpanaciy/coost/commit/dd7760f52268083d7bc876d22e754902f8e3460f) fixed overflow checks in `stou32` and `stou64` in `src/string.cc`. These updates preserved public signatures and header line numbers.
+
+[ee81b29](https://github.com/aqpanaciy/coost/commit/ee81b2939e8af6fc27fab7fe06e2c6fb6829a963) makes `string::npos` constexpr, formats both priority queue adaptors and gives `once_closure` a nontrivial destructor. Rebuild callers together with the library. The inventory keeps the original line keys for joins and updates the affected signatures and decisions. In the new checkout, look up declarations by name and signature in `closure.h` and `stl.h`. The queue overloads at keys 303 and 308 now occupy lines 304 and 309. The one-shot wrapper inherits its callable constructors and bool conversion from `closure`. The inventory records normalized signatures and overloads separately. The runner still reads `coverage/api.csv`. Only rows with a nonempty `Stage` enter the generated guide. Test counts come from the runner.
 
 - Locate an entry by `Source`, `Line` and `Name` in `include/co/` or `gen/`. Multiple values use `|`. Equivalent compiler branches share a row. `cplusplus17` selects the two allocator overloads when `__cplusplus >= 201703L`. MSVC without `/Zc:__cplusplus` selects the legacy signature even in C++17 mode.
 - For the Windows declaration count, omit `include`, `generator` and `scenario` kinds, the x86 branch, and decisions `exclude` (implementation details), `alias` (alternate spellings and deduction guides) and `constraint` (deleted operations). Count distinct qualified names separately from signatures.
@@ -235,7 +237,9 @@ cl /nologo /std:c++17 /EHsc /MD /Od /utf-8 /I../coost/include @defs $src "$bin/c
 Set `$src` to the indicated file. To select a second variant, set `$defs`
 to an array such as `@('-DCOOST_DOCS_NPOS_ADDRESS')`. After a successful
 build run `& "$dir/probe.exe"` and inspect `$LASTEXITCODE`. The observations
-below apply to coost `dd7760f` with GCC 16.2.0 and MSVC 19.52.
+below describe the previous revision `dd7760f` with GCC 16.2.0 and MSVC 19.52.
+On `ee81b29` every variant must build and exit 0 on both compilers.
+Run `xmake verify --group=regression` for the permanent checks.
 
 - [npos](scripts/npos_probe.cc) checks the copied value by default (exit 0).
   With `COOST_DOCS_NPOS_ADDRESS`, MinGW-w64 reports an undefined reference
@@ -247,8 +251,14 @@ below apply to coost `dd7760f` with GCC 16.2.0 and MSVC 19.52.
 - [Capture lifetime](scripts/once_probe.cc) takes one argument per process.
   Run `& "$dir/probe.exe" call`, then repeat with `drop` and `throw`.
   Exit 0 means the captured owner was released. Exit 1 means it survived
-  scope exit, as observed for both `drop` and `throw`. Ensure a capturing
-  one-shot callback runs once and handles exceptions inside the callback.
+  scope exit, as observed for both `drop` and `throw` on the previous revision.
+
+The [string tests](tests/strings/boundaries.cc) compare the address and value
+with a [second translation unit](tests/strings/npos.cc). The [queue tests](tests/memory/collections.cc)
+check empty, single and repeated elements and the entire remaining pop order.
+The [callback tests](tests/concurrency/handoffs.cc) track ownership on scope
+exit and exception. The [scheduler test](tests/concurrency/coroutines.cc)
+destroys the moved-from wrapper before allowing its task to finish.
 
 ### Required API scenarios
 
@@ -266,11 +276,11 @@ below apply to coost `dd7760f` with GCC 16.2.0 and MSVC 19.52.
 |---|---:|---:|---:|---:|
 | Strings, JSON and files | 48 | 271 | 19 | 290 |
 | Memory and containers (`mem`, `stl`, `clist`) | 15 | 42 | 5 | 47 |
-| Concurrency (`atomic`, `closure`, `co`, `thread`, `tasked`) | 13 | 42 | 14 | 56 |
+| Concurrency (`atomic`, `closure`, `co`, `thread`, `tasked`) | 13 | 43 | 13 | 56 |
 | Networking (`sock`, `tcp`, `rpc`) | 13 | 27 | 14 | 41 |
 | Configuration and diagnostics (`flag`, `log`, `print`, `benchmark`) | 6 | 32 | 2 | 34 |
 | System utilities (`path`, `os`, `error`, `time`) | 12 | 24 | 2 | 26 |
-| **Total** | **107** | **438** | **56** | **494** |
+| **Total** | **107** | **439** | **55** | **494** |
 
 The matrix covers the 494 remaining review entries, not the entire public API. The runner expands it into `reports/scenarios.csv` (or the selected group directory). Filter by `Scenario`. Each `Direct` row carries a linked test, its actual result and the acceptance criteria. One declaration can have multiple rows. A `Context` row has a rationale in `Basis` and empty `Test` and `Result` fields. Count declarations with the full case-sensitive triple, including both names on JSON line 397. A filtered run keeps `not-run` for tests outside the selection. Compare the two release reports to cover both allocator branches.
 
@@ -280,7 +290,7 @@ The release script rejects missing direct results and requires identical PDF and
 
 [Guide routes](coverage/guide.csv) assign inclusive source line ranges from the inventory to a book section and a related example. The first line in `Line` selects the range. Review the ranges when changing the pinned library revision. The renderer rejects overlaps, empty ranges and missing assignments for entries with a nonempty `Stage`.
 
-Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Check `__cplusplus` in `reports/coverage.txt`. The overload report marks allocator signatures excluded by that build as `not-applicable`, even when the shared test passes. The generated `guide.csv` distinguishes 739 mapped declarations from 56 contextual entries (`Evidence=context`). Follow `Scenario` to the report and read `ContextBasis` for the scope of indirect checks. Contextual entries have no overload result. The remaining entries describe 55 deleted operations, 21 aliases or deduction guides, three generator CLI cases and one privilege-dependent recheck. The renderer rejects unreviewed declarations. For the symbolic link recheck, inspect the actual Windows privilege and test result.
+Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the edition. Filter by `Header` and `Line`, then follow `Section` as an HTML fragment. The [overload map](coverage/overloads.csv) binds reviewed declarations to individual tests in [the API index](coverage/api.csv). Match these keys and the test name in `reports/overloads.csv` for the outcome of the current run. A mapping alone does not establish a pass. Check `__cplusplus` in `reports/coverage.txt`. The overload report marks allocator signatures excluded by that build as `not-applicable`, even when the shared test passes. The generated `guide.csv` distinguishes 742 mapped declarations from 55 contextual entries (`Evidence=context`). Follow `Scenario` to the report and read `ContextBasis` for the scope of indirect checks. Contextual entries have no overload result. The remaining entries describe 55 deleted operations, 21 aliases or deduction guides, three generator CLI cases and one privilege-dependent recheck. The renderer rejects unreviewed declarations. For the symbolic link recheck, inspect the actual Windows privilege and test result.
 
 [Declaration review](coverage/review.csv) records the 558 entries that were pending at [c68ed82](https://github.com/aqpanaciy/coost-docs/commit/c68ed82). Join on the case-sensitive triple `Header`, `Line`, `Symbol`. The two names at `json.h:397` share a line. Use the generated guide for current status.
 
@@ -288,7 +298,7 @@ Run `xmake docs-html` or `xmake docs-pdf` to generate `guide.csv` alongside the 
 - `use` identifies a reference in a test or its support code without a separate assertion for that declaration. `example` identifies a reference in a listing or service. Neither counts as a mapping.
 - Other entries are grouped by what needs review. `operation` covers functions and constructors, `lifetime` covers destructors, `declaration` covers types and imports, `value` covers fields and constants, and `macro` covers macros. An empty source means no location was selected. Implicit calls, template instantiations and compiler-specific branches can escape a source scan.
 
-The historical inventory, review and current maps have different scopes. The inventory includes 336 implementation exclusions and 75 deferrals outside the guide. The latter cover x86, overlapped I/O, controlled calendar time, allocator protocol details, additional colors, formatting and mixed operand types. Keep their reasons separate from the 56 contextual entries. A successful header or symbol count does not establish coverage of deferred behavior.
+The historical inventory, review and current maps have different scopes. The inventory includes 336 implementation exclusions and 73 deferrals outside the guide after promoting the two priority queue overloads. The latter cover x86, overlapped I/O, controlled calendar time, allocator protocol details, additional colors, formatting and mixed operand types. Keep their reasons separate from the 55 contextual entries. A successful header or symbol count does not establish coverage of deferred behavior.
 
 The review used Clang 23.1.3 with C++17 and Windows x64 headers to resolve references, followed by inspection of the assertions, child processes and MinGW-w64 object symbols for string comparisons. It does not measure runtime coverage. Keep the two allocator branches separate when comparing MinGW-w64 and MSVC.
 
@@ -354,7 +364,7 @@ Each command below runs a separate C++17 program. The output fixtures check stde
 | `xmake run bounds_example` | `aligned=16` | [bounds.cc](snippets/guide/bounds.cc) |
 | `xmake run transfer_example` | `value=9 owners=2` | [transfer.cc](snippets/guide/transfer.cc) |
 | `xmake run splice_example` | `nodes=2` | [splice.cc](snippets/guide/splice.cc) |
-| `xmake run keys_example` | `keys=1 top=8` | [keys.cc](snippets/guide/keys.cc) |
+| `xmake run keys_example` | `keys=1 top=8 order=[8,2]` | [keys.cc](snippets/guide/keys.cc) |
 | `xmake run tokens_example` | `port=8080` | [tokens.cc](snippets/guide/tokens.cc) |
 | `xmake run tailroom_example` | `bytes=5` | [tailroom.cc](snippets/guide/tailroom.cc) |
 | `xmake run snapshot_example` | `original=2 copy=3` | [snapshot.cc](snippets/guide/snapshot.cc) |

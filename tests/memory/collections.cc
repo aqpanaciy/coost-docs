@@ -68,3 +68,38 @@ TEST_CASE("[contract][memory] allocator works across vector growth and rebinding
     CHECK(values[256] == 768);
     CHECK(values.back() == 1536);
 }
+
+namespace {
+template<class Queue>
+void check_queue_format() {
+    Queue q;
+    co::string out("empty=");
+    out << q;
+    CHECK(out == "empty=[]");
+    q.push(7);
+    out.clear();
+    out << q;
+    CHECK(out == "[7]");
+    q.push(-3);
+    q.push(7);
+    q.push(12);
+    out.clear();
+    out << q;
+    CHECK(out == "[12,7,7,-3]");
+    REQUIRE(q.size() == 4);
+    for (int expected : {12, 7, 7, -3}) {
+        REQUIRE_FALSE(q.empty());
+        CHECK(q.top() == expected);
+        q.pop();
+    }
+    CHECK(q.empty());
+}
+}
+
+TEST_CASE("[regression][containers] formatting preserves a co priority queue") {
+    check_queue_format<co::priority_queue<int>>();
+}
+
+TEST_CASE("[regression][containers] formatting preserves a standard priority queue") {
+    check_queue_format<std::priority_queue<int>>();
+}

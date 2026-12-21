@@ -134,3 +134,47 @@ TEST_CASE("[contract][tasks] moved scheduler runs pending and newly submitted wo
     CHECK(first.load() == 1);
     CHECK(second.load() == 1);
 }
+
+TEST_CASE("[regression][callbacks] dropping an unused task releases its capture without calling it") {
+    int calls = 0;
+    std::weak_ptr<int> tracked;
+    {
+        auto value = std::make_shared<int>(4);
+        tracked = value;
+        co::once_closure task([value, &calls] { calls += *value; });
+        value.reset();
+        co::once_closure pending(std::move(task));
+        REQUIRE_FALSE(task);
+        REQUIRE(pending);
+        REQUIRE_FALSE(tracked.expired());
+    }
+    CHECK(tracked.expired());
+    CHECK(calls == 0);
+}
+
+TEST_CASE("[regression][callbacks] a throwing task releases its capture and bound argument") {
+    auto first = std::make_shared<int>(5);
+    auto second = std::make_shared<int>(8);
+    std::weak_ptr<int> capture = first, argument = second;
+    int calls = 0;
+    co::once_closure task([first, &calls](const std::shared_ptr<int>& n) {
+        ++calls;
+        throw *first + *n;
+    }, second);
+    first.reset();
+    second.reset();
+    REQUIRE_FALSE(capture.expired());
+    REQUIRE_FALSE(argument.expired());
+    int caught = 0;
+    try {
+        task();
+    } catch (int sum) {
+        caught = sum;
+    }
+    CHECK(caught == 13);
+    CHECK(capture.expired());
+    CHECK(argument.expired());
+    REQUIRE_FALSE(task);
+    task();
+    CHECK(calls == 1);
+}

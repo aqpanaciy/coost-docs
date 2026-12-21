@@ -139,3 +139,16 @@ TEST_CASE("[contract][strings] integer formatting preserves sign and field order
     const auto length = co::utoh(255u, buffer, sizeof buffer);
     CHECK(std::string(buffer, length) == "0xff");
 }
+
+namespace strings_test {
+const size_t* missing_position();
+}
+
+TEST_CASE("[regression][strings] npos has one address across translation units") {
+    constexpr size_t missing = co::string::npos;
+    const auto* other = strings_test::missing_position();
+    REQUIRE(other != nullptr);
+    CHECK(other == &co::string::npos);
+    CHECK(*other == std::string::npos);
+    CHECK(missing == std::string::npos);
+}
