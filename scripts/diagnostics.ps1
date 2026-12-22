@@ -2,7 +2,7 @@
 # Run in a separate pwsh process. The build always uses a new sibling layout.
 param(
     [Parameter(Mandatory)][ValidateSet('mingw','msvc')][string]$Toolchain,
-    [ValidateSet('debug','asan')][string]$Mode = 'debug',
+    [ValidateSet('debug','asan','heob')][string]$Mode = 'debug',
     [string]$Release,
     [string]$Work,
     [switch]$UseWorkingTree
@@ -77,7 +77,8 @@ try {
         $expected = '^MSVC .+ windows-x64-'
         $runtime = 'bits=64 crt=MDd iterators=0 _DEBUG'
     }
-    Invoke-Step configure xmake (@('f') + $platform + @('-m',$Mode,'-o',$build))
+    $buildMode = if ($Mode -eq 'heob') { 'debug' } else { $Mode }
+    Invoke-Step configure xmake (@('f') + $platform + @('-m',$buildMode,'-o',$build))
     if ($Mode -eq 'asan') {
         $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.ASAN -property installationPath
         if (!$vs) { throw 'Install Visual Studio C++ AddressSanitizer' }
@@ -100,7 +101,7 @@ try {
         if ($LASTEXITCODE) { throw "Cannot read $arg. See $reports/$arg.log" }
         $report[$arg] = $value
     }
-    if ($report['build-info'] -cnotmatch ($expected + $Mode + ' __cplusplus=[0-9]+$') -or
+    if ($report['build-info'] -cnotmatch ($expected + $buildMode + ' __cplusplus=[0-9]+$') -or
         $report['runtime-info'] -cne $runtime) { throw 'Unexpected diagnostic compiler or runtime' }
     if ($Mode -eq 'asan') {
         Invoke-Step instrumented pwsh @('-NoProfile','-File','scripts/check-asan.ps1','-Build',$build)
@@ -109,6 +110,11 @@ try {
         $report.npos = 'passed'
         Invoke-Step runner xmake @('verify-runner')
         Invoke-Step check pwsh @('-NoProfile','-File','scripts/run.ps1','debug-check')
+        if ($Mode -eq 'heob') {
+            Invoke-Step control-build xmake @('build','heob_probe')
+            $report.status = 'passed'
+            return
+        }
         $report.stage = 'compare'
         $baseline = Get-Content "$Release/reports/build.json" -Raw | ConvertFrom-Json
         if ($baseline.docs -cne $docs -or $baseline.coost -cne $pin -or $baseline.toolchain -cne $Toolchain -or

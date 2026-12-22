@@ -20,6 +20,10 @@ RubyInstaller 3.4.13-1 and the gems pinned in Gemfile.lock are build tools. Keep
 
 Before distributing a third-party asset, excerpt or compiled dependency, record its source, version, copyright holder, license and affected files here. Include the required notices and license texts in every applicable distribution, including standalone PDF and HTML editions.
 
+## Optional Windows heap diagnostics
+
+The manual jobs build [heob 4.3-dev](https://github.com/aqpanaciy/heob/tree/526d1e5d82a882d4d301574a40a04e4856d2da4e) from the aqpanaciy fork of [ssbssa/heob](https://github.com/ssbssa/heob), copyright Hannes Domani 2014–2026, [Boost Software License 1.0](https://github.com/aqpanaciy/heob/blob/526d1e5d82a882d4d301574a40a04e4856d2da4e/LICENSE_1_0.txt). Its [dwarfstack 2.3](https://github.com/ssbssa/dwarfstack/tree/3a25bb5ae81420d84daaa6c81433043af81718eb) submodule, copyright Hannes Domani 2013–2025, uses [LGPL 2.1](https://github.com/ssbssa/dwarfstack/blob/3a25bb5ae81420d84daaa6c81433043af81718eb/LICENSE.txt). Keep the upstream notices with the tool sources. Only diagnostic reports are uploaded. Neither tool is included in the book or release archive.
+
 ## Optional API comparison tools
 
 [scripts/api_diff.py](scripts/api_diff.py) and [its self-test](scripts/test_api_diff.py) use external installations of [LLVM Clang and libclang](https://llvm.org/) 23.1.3 (tested with [WinLibs](https://winlibs.com/) x64 UCRT r3) and the [clang Python bindings](https://pypi.org/project/clang/21.1.7/) 21.1.7. Copyright belongs to the LLVM Project contributors. The LLVM components use the [Apache License 2.0 with LLVM Exceptions](https://llvm.org/LICENSE.txt). Keep notices with the installed tools. No LLVM binary, binding, compiler header or generated AST is distributed with the book.

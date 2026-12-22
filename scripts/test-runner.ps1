@@ -54,12 +54,14 @@ function Get-OutputDifference($Run, $Expected) {
     }
 }
 
-function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds = 15, $ExpectedOutput) {
+function Invoke-TestCase($Exe, $Case, [string]$ExpectedExpression, [int]$Seconds = 15, $ExpectedOutput, $Captured) {
     $name = $Case.name
     $result = [pscustomobject]@{ Name=$name; Source=$Case.filename.Replace('\','/')
         Status='skip'; Assertions=0; Detail='doctest::skip'; Exit=$null; Directory=$null }
     if ($Case.skipped -eq 'true') { return $result }
-    $run = Invoke-Isolated $Exe @('--reporters=xml',"--test-case=$name",'--out=result.xml') $Seconds
+    $run = if ($Captured) { $Captured } else {
+        Invoke-Isolated $Exe @('--reporters=xml',"--test-case=$name",'--out=result.xml') $Seconds
+    }
     $result.Exit = $run.Exit
     $result.Directory = $run.Dir
     $result.Status = 'error'

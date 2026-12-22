@@ -124,6 +124,14 @@ target("api_tests")
     add_files("tests/**.cc")
 target_end()
 
+if is_mode("debug") then
+    target("heob_probe")
+        set_kind("binary")
+        set_default(false)
+        add_files("scripts/heob_probe.cc")
+    target_end()
+end
+
 target("runner_probes")
     add_defines('DOCS_BUILD="$(plat)-$(arch)-$(mode)"')
     set_kind("binary")

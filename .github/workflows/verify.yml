@@ -9,6 +9,10 @@ on:
         description: Run the additional MSVC AddressSanitizer checks
         type: boolean
         default: false
+      heob:
+        description: Run additional heob checks on MinGW-w64 and MSVC Debug
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -80,6 +84,62 @@ jobs:
             coost-project/build/pdf/coost-reference-ru.pdf
             coost-project/build/html/index.html
             coost-project/build/SHA256SUMS
+
+  heob:
+    if: github.event_name == 'workflow_dispatch' && inputs.heob
+    name: heob / Windows x64 / ${{ matrix.toolchain }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: [mingw, msvc]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: coost-docs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: coost-docs
+          persist-credentials: false
+      - id: pin
+        run: |
+          $pin = (Get-Content scripts/coost.rev -Raw).Trim()
+          if ($pin -cnotmatch '^[a-f0-9]{40}$') { throw 'Invalid coost revision' }
+          "revision=$pin" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v7
+        with:
+          repository: aqpanaciy/coost
+          ref: ${{ steps.pin.outputs.revision }}
+          path: coost
+          persist-credentials: false
+      - uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a # v1
+        with:
+          xmake-version: '3.1.2'
+      - name: Install w64devkit
+        run: |
+          $file = "$env:RUNNER_TEMP/w64devkit.7z.exe"
+          Invoke-WebRequest https://github.com/skeeto/w64devkit/releases/download/v2.11.0/w64devkit-x64-2.11.0.7z.exe -OutFile $file
+          if ((Get-FileHash $file).Hash -ne '54c2bb9962e8a30c8270e34c5efc3d5fee579f53087fa7d435b95fbba2af7b2b') { throw 'Unexpected w64devkit archive' }
+          7z x $file "-o$env:RUNNER_TEMP" -y
+          if ($LASTEXITCODE) { throw 'Extraction failed' }
+          "$env:RUNNER_TEMP/w64devkit/bin" >> $env:GITHUB_PATH
+      - name: Install locked dependencies
+        run: ./scripts/setup.ps1
+      - name: Build pinned heob and dwarfstack
+        run: ./scripts/build-heob.ps1 -Destination ../coost-project/build/heob-tool
+      - name: Build and verify the Debug baseline
+        run: ./scripts/diagnostics.ps1 -Toolchain ${{ matrix.toolchain }} -Mode heob -Work ../coost-project/build/heob-job
+      - name: Run heob controls and compare every test with Debug
+        run: ./scripts/check-heob.ps1 -Work ../coost-project/build/heob-job -Tool ../coost-project/build/heob-tool
+      - name: Retain heob diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: heob-${{ matrix.toolchain }}
+          path: coost-project/build/heob-job/heob-reports/
+          if-no-files-found: warn
 
   compare:
     name: Compare PDF and HTML

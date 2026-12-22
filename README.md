@@ -175,6 +175,36 @@ ASan uses /MD, embedded symbols and non-incremental linking. Check `asan-control
 
 The selection covers strings, JSON, containers, memory, callback lifetime, Windows paths, a coroutine handoff and a subprocess. A passing handoff does not establish support for all custom stack transitions. The sanitizer may only see the backing block of a pooled allocation. Keep the full native Debug and Release checks, including lifetime and boundary assertions. Expand the sanitizer selection after verifying stack transitions and child process instrumentation independently. No sanitizer warnings are suppressed.
 
+#### heob on Windows x64
+
+Select **heob** in **Actions → Verify the book → Run workflow** to add separate MinGW-w64 and MSVC jobs. The default is off. Both jobs build [heob](https://github.com/aqpanaciy/heob) with w64devkit from [the pinned commit](scripts/heob.rev) and verify its upstream dwarfstack gitlink. The jobs run independently of ASan and never add files to the book archive.
+
+After the development setup, put the x64 w64devkit bin directory first on PATH, including for the MSVC run. Use PowerShell 7 from the repository root. Start with fresh tool and work directories.
+
+```powershell
+$root = "../coost-project/build/heob-$([guid]::NewGuid().ToString('N').Substring(0,8))"
+pwsh -NoProfile -File scripts/build-heob.ps1 -Destination "$root/tool"
+if ($LASTEXITCODE) { throw 'Tool build failed' }
+foreach ($tc in 'mingw','msvc') {
+    pwsh -NoProfile -File scripts/diagnostics.ps1 -Toolchain $tc -Mode heob -Work "$root/$tc"
+    if ($LASTEXITCODE) { throw "Debug baseline failed for $tc" }
+    pwsh -NoProfile -File scripts/check-heob.ps1 -Work "$root/$tc" -Tool "$root/tool"
+    if ($LASTEXITCODE) { throw "heob failed for $tc" }
+}
+```
+
+The first diagnostic step builds the Debug baseline and probes. The second runs the controls and observes each independent test from the same binary in a fresh directory with a 45-second deadline. Read `heob-reports/summary.json` and `results.jsonl` in the work directory or download the `heob-mingw` and `heob-msvc` artifacts. Match the row ID to its TXT and XML files. A controlled leak in `leak.xml` is expected. The `sourceLine` flag records whether the control resolved a function and source line using DWARF or the MSVC PDB. Keep binaries and symbols together. Raw logs remain local under `heob-temp`.
+
+To repeat a case, reuse the tool and baseline directories. Choose a new session name for each run. Omit `-Test` to repeat the whole catalog.
+
+```powershell
+$case = (Get-Content "$root/msvc/heob-reports/results.jsonl" | ConvertFrom-Json |
+    Where-Object status -eq pass | Select-Object -First 1).name
+pwsh -NoProfile -File scripts/check-heob.ps1 -Work "$root/msvc" -Tool "$root/tool" -Session repeat -Test $case
+```
+
+The runner preserves program exit codes (`-E0`) and checks heob reports separately (`-l2`). Reachable allocations are counted separately from lost blocks. A diagnostic error, incomplete report, timeout or difference from the baseline fails the check. Child processes are outside the observer. Pool suballocations and custom coroutine stacks limit visibility. Passing this check does not establish full memory coverage.
+
 ### Reproduce the editions
 
 Use PowerShell 7.4 or newer. After [setup](scripts/setup.ps1), run these commands from the checkout you want to test. Choose an unused directory outside the repository. The test uses the committed `HEAD`, including its pinned coost revision. Local edits are excluded. The sibling library must contain that commit.
