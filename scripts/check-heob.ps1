@@ -39,17 +39,24 @@ function Read-HeobReport($Run, $Text, $Xml) {
     return 'clear'
 }
 
+function Remove-HeobBanner([string]$Stdout, [string]$Report) {
+    # The process header includes only the streams named by Windows. The
+    # disk report adds OS information where stdout has a blank separator.
+    $banner = [regex]::Match($Stdout, '\A(\r?\napplication: [^\r\n]+\r?\n(?:[^\r\n]+\r?\n)*)\r?\n')
+    if (!$banner.Success) { return $Stdout }
+    $prefix = $banner.Groups[1].Value.Replace("`r`n", "`n") + 'OS platform: '
+    if ($Report.Replace("`r`n", "`n").StartsWith($prefix, [StringComparison]::Ordinal)) {
+        return $Stdout.Substring($banner.Length)
+    }
+    return $Stdout
+}
+
 function Invoke-Observed($Program, [string[]]$Arguments, $Id, $Seconds=45) {
     $run = Invoke-Isolated "$Tool/heob64.exe" ($options + $Program + $Arguments) $Seconds
     $txt = Get-Content "$($run.Dir)/heob.txt" -Raw -ErrorAction SilentlyContinue
     $xml = Get-Content "$($run.Dir)/heob.xml" -Raw -ErrorAction SilentlyContinue
     $state = Read-HeobReport $run $txt $xml
-    # heob also writes its startup banner to stdout. Remove only a verified copy.
-    $banner = '^\r?\napplication: [^\n]+\ncommand line: [^\n]+\ndirectory: [^\n]+\nPID: [^\n]+\nprocess creation time: [^\n]+\nstdout: [^\n]+\nstderr: [^\n]+\n\r?\n'
-    if ($run.Out -cmatch $banner -and $txt -and
-        $txt.Replace([string][char]13,'').StartsWith($Matches[0].TrimEnd().Replace([string][char]13,''),[StringComparison]::Ordinal)) {
-        $run.Out = $run.Out.Substring($Matches[0].Length)
-    }
+    $run.Out = Remove-HeobBanner $run.Out $txt
     # Keep raw files local. Export only the diagnostic body and stack basenames.
     if ($txt -match '(?s)system start time: [^\n]+\n(.*)') {
         $body = $Matches[1] -replace '(?im)[a-z]:[\\/][^\r\n]*[\\/]', ''
@@ -74,8 +81,26 @@ function Confirm-Control($Name, $Condition) {
 }
 
 function Test-Controls {
+    $process = "`napplication: probe.exe`ncommand line: probe.exe`ndirectory: work`nPID: 42`nprocess creation time: 12:00`n"
+    $payload = "`r`nstdout: application output  `r`n"
+    foreach ($inputLine in @('', "stdin: pipe`n")) {
+        $header = $process + $inputLine + "stdout: out`nstderr: err`n"
+        $report = $header + "OS platform: WIN32_NT`n"
+        $banner = ($header + "`n").Replace("`n", "`r`n")
+        $stream = $banner + $payload
+        if ((Remove-HeobBanner $stream $report) -cne $payload -or
+            (Remove-HeobBanner $banner $report) -cne '' -or
+            (Remove-HeobBanner $stream $report.Replace('42','43')) -cne $stream -or
+            (Remove-HeobBanner $stream $header) -cne $stream -or
+            (Remove-HeobBanner ($banner + $stream) $report) -cne $stream -or
+            (Remove-HeobBanner $stream '') -cne $stream -or
+            (Remove-HeobBanner $payload $report) -cne $payload) {
+            throw 'Unexpected heob stdout normalization'
+        }
+    }
+    $summary.controls.banner = $true
     $clean = Invoke-Observed "$bin/heob_probe.exe" @('clean') clean
-    Confirm-Control clean ($clean.State -eq 'clear' -and !$clean.Run.Exit)
+    Confirm-Control clean ($clean.State -eq 'clear' -and !$clean.Run.Exit -and $clean.Run.Out -ceq '')
     $text = Get-Content "$($clean.Run.Dir)/heob.txt" -Raw
     foreach ($bad in @($null,'','<broken','<valgrindoutput/>')) {
         if ((Read-HeobReport $clean.Run $text $bad) -notin 'missing','invalid') { throw 'Accepted bad XML' }
