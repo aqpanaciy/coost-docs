@@ -1,0 +1,274 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+[[portability]]
+[appendix]
+== Переносимость между Windows и Linux
+
+Запустим <<hello,одну и ту же программу>> на двух системах. Она пишет
+в `stderr` две строки, `items=3` и `ready`. Если файл после перенаправления
+`>out.txt` пуст, проверьте поток ошибок. Ниже мы сохраняем именно его.
+
+[[port-windows]]
+=== Windows x64. Первый запуск
+
+Нужны Git, PowerShell 7 и xmake. Для MinGW-w64 добавьте каталог с
+`g++.exe` в `PATH`. Для MSVC установите средства разработки {cpp} x64
+и Windows SDK. В пустом каталоге выполните в PowerShell следующий блок.
+Для второго компилятора начните с другого пустого каталога.
+
+[source,powershell]
+----
+git clone https://github.com/aqpanaciy/coost-docs.git
+Set-Location coost-docs
+git clone https://github.com/aqpanaciy/coost.git ../coost
+git -C ../coost checkout --detach (Get-Content scripts/coost.rev)
+. ./scripts/environment.ps1
+----
+
+Выберите одну настройку. Для MinGW-w64 найдите корень комплекта по пути
+к компилятору. Обратная кавычка должна завершать строку без пробелов.
+
+[source,powershell]
+----
+$bin = Split-Path -Parent (Get-Command g++).Source
+$mingw = Split-Path -Parent $bin
+xmake f -p mingw -a x86_64 -m release "--mingw=$mingw" `
+    -o "$env:COOST_PROJECT/build"
+----
+
+Для MSVC достаточно следующей команды.
+
+[source,powershell]
+----
+xmake f -p windows -a x64 -m release -o "$env:COOST_PROJECT/build"
+----
+
+Дальше команды одинаковы для обоих компиляторов.
+
+[source,text]
+----
+xmake build hello_example
+& "$env:COOST_PROJECT/build/bin/hello_example.exe" 2> hello.txt
+Get-Content hello.txt
+----
+
+Для первого запуска достаточно исходников двух репозиториев.
+Для проверок понадобятся также системный `tar.exe` с поддержкой 7z
+и доступ к GitHub и RubyGems. Выполните <<port-checks,подготовку тестов>>.
+
+<<<
+
+[[port-linux]]
+=== Ubuntu x86-64. Первый запуск
+
+В Ubuntu откройте Bash в пустом каталоге внутри домашнего каталога Linux.
+Нужны поддержка ссылок, различение регистра имён и право запуска файлов.
+
+[source,bash]
+----
+set -e
+sudo apt update
+sudo apt install -y --no-install-recommends \
+    build-essential clang xmake git curl ca-certificates \
+    python3 libicu-dev libssl-dev libunwind-dev
+----
+
+Установите PowerShell для Linux локально. Хеш относится к архиву x64
+версии 7.7.1. При несовпадении суммы остановитесь до распаковки.
+
+[source,bash]
+----
+ps="$PWD/coost-project/pwsh-7.7.1"
+mkdir -p "$ps"
+url=https://github.com/PowerShell/PowerShell/releases/download
+curl -fL "$url/v7.7.1/powershell-7.7.1-linux-x64.tar.gz" \
+    -o "$ps/pwsh.tar.gz"
+hash=a65a8c81e51dbc4d4f492c737b0a0c63
+hash=${hash}5444107748bfb470b04819932dde79eb
+echo "$hash  $ps/pwsh.tar.gz" | sha256sum -c -
+tar -xzf "$ps/pwsh.tar.gz" -C "$ps"
+chmod +x "$ps/pwsh"
+----
+
+Подготовьте исходники в том же каталоге. В первом запуске сценарий
+загружает заголовок doctest и его лицензию, затем проверяет их хеши.
+
+[source,bash]
+----
+git clone https://github.com/aqpanaciy/coost-docs.git
+git clone https://github.com/aqpanaciy/coost.git
+cd coost-docs
+git -C ../coost checkout --detach "$(cat scripts/coost.rev)"
+export PATH="$PWD/../coost-project/pwsh-7.7.1:/usr/local/bin:/usr/bin:/bin"
+ulimit -c 0
+cc=gcc
+pwsh -NoProfile -File scripts/linux.ps1 -Toolchain "$cc" -Mode release
+bin="../coost-project/build/linux/$cc/release/bin"
+"$bin/hello_example" 2>hello.txt
+cat hello.txt
+----
+
+Для Clang повторите блок от `cc=gcc`, заменив эту строку на `cc=clang`.
+В новом сеансе из `coost-docs` повторите `export PATH` и `ulimit`.
+Последняя команда отключает дампы при самопроверке.
+
+<<<
+
+[[port-checks]]
+=== Как воспроизвести проверку
+
+В Windows выполните из корня проекта после <<port-windows,настройки>>.
+В новом сеансе снова загрузите `environment.ps1`. При первом запуске
+`setup.ps1` подготовит и инструменты сборки книги.
+
+[source,powershell]
+----
+. ./scripts/environment.ps1
+./scripts/setup.ps1
+xmake verify-runner
+xmake verify --group=files
+----
+
+Самопроверка намеренно вызывает ошибку, аварийное завершение и тайм-аут.
+Дождитесь `Runner probes passed`. Для группы файлов откройте
+`../coost-project/build/reports/groups/files/summary.json`.
+Запись `skip` с кодом 1314 означает, что создать ссылку не удалось.
+Она не подтверждает работу ссылки.
+
+В Ubuntu после <<port-linux,первого запуска>> выполните в Bash от обычного
+пользователя. Для проверки отказа в чтении процесс не должен обходить
+права файла. Нужны также `/proc/self/fd`, псевдотерминал и локальные
+соединения IPv4 и IPv6.
+
+[source,bash]
+----
+set -e
+ulimit -c 0
+for cc in gcc clang; do
+    for mode in release debug; do
+        pwsh -NoProfile -File scripts/linux.ps1 \
+            -Toolchain "$cc" -Mode "$mode" -Full
+    done
+done
+python3 -B scripts/compare_linux.py
+----
+
+В `../coost-project/build/linux/` откройте `comparison.json`.
+Для разбора конкретного случая перейдите, например, в
+`gcc/debug/reports/`. В `build.json` проверьте компилятор, режим и ревизию,
+в `summary.json` найдите тест по имени. В `repeat-2` и `repeat-3` лежат
+повторные прогоны проверок сети, синхронизации и времени.
+Без `-Full` программа запускает только короткую проверку и пишет её
+результаты отдельно в `smoke/`.
+
+Границы проверки для coost `{coost-revision}` задают отчёты Windows x64
+(MinGW-w64 GCC 16.2.0 и MSVC 19.52, Release) и Ubuntu 26.04.1 LTS
+в WSL 2 (GCC 15.2.0 и Clang 21.1.8, Release и Debug, заголовки
+libstdc++ 15). Использованы xmake 3.1.2 в Windows и 3.0.7 в Ubuntu.
+Эти прогоны не подтверждают работу с libc++, на x86, ARM, macOS
+или в других дистрибутивах Linux.
+
+<<<
+
+[[port-matrix]]
+=== Где искать причину расхождения
+
+В последнем столбце даны ссылка на пример и фрагмент имени теста
+для поиска в `summary.json`.
+
+[cols="24,47,29",options="header"]
+|===
+|Что проверяем |Различие в проверенных сборках |Пример и тест
+
+|Файлы. Сохранить ошибку открытия
+|Для отсутствующего файла Windows возвращает `ERROR_FILE_NOT_FOUND`,
+Linux — `ENOENT`. Прочитайте `co::error()` сразу после отказа.
+|<<sys-disk,disk>> +
+`missing file preserves`
+
+|Метаданные. Прочитать время изменения
+|В Windows `fs::mtime` даёт интервалы по 100 нс с 1601 года,
+в Linux — секунды с 1970 года. На обеих ОС ошибка даёт `-1`.
+|<<file-paths,move_file>> +
+`sizes and modification`
+
+|Процесс. Проверить путь программы
+|Windows запускает `api_tests.exe`, Linux — `api_tests`. Сверяйте путь с фактически запущенным файлом.
+|<<sys-clock_readings,clock_readings>> +
+`process identity`
+
+|Диагностика. Распознать аварийный выход
+|В Windows проверяем код `0xffffffff`, в Linux — сигнал `SIGABRT`. В обоих случаях сверяем текст ошибки.
+|<<sys-invariant,system_probe>> +
+`assert reports`
+
+|Вывод. Сохранить буквы и порядок
+|При `TERM=xterm` в канале Windows есть коды цвета, в Linux их нет.
+В Linux коды появляются на псевдотерминале. В обычном файле их нет.
+|<<guide-flush,bright>> +
+`bright output to a file`
+
+|Сеть. Дождаться байта
+|В Windows удаление регистрации не отменяет начатое чтение IOCP.
+В Linux после удаления из epoll нужна новая регистрация для пробуждения.
+|<<guide-endpoint,readiness>> +
+`IOCP deletion`, `epoll`
+
+|Память. Выделить блок с подсказкой и без неё
+|GCC и Clang выбирают две перегрузки. В проверенном режиме MSVC
+одна сигнатура допускает оба вызова.
+|<<guide-allocator,containers>> +
+`allocator supports`
+|===
+
+Ветвь <<guide-allocator,allocate>> зависит от `__cplusplus` (201703 или 199711),
+а не от ОС. У <<guide-keys,хеш-таблиц>> сравнивайте пары ключей и значений.
+Порядок обхода может измениться при смене стандартной библиотеки.
+
+<<<
+
+[[port-recipes]]
+=== Пять приёмов переноса
+
+*Путь и время.* Пример <<sys-disk,disk>> ищет временный каталог в `TEMP`.
+Задайте его в подоболочке Bash после <<port-linux,первого запуска>>.
+
+[source,bash]
+----
+(
+    export TEMP
+    TEMP=$(mktemp -d) || exit 1
+    trap 'rmdir "$TEMP"' EXIT
+    "$bin/disk_example"
+)
+----
+
+Программа выводит `bytes=3` и закрывает файл до удаления.
+При сравнении `mtime` сначала исключите `-1`, затем приведите
+метки к одной эпохе и точности.
+
+*Права и ссылки.* Проверьте чтение через ссылку и сохранность цели
+после удаления ссылки. Тест `mode bits deny` снимает права у своего файла
+в Linux, проверяет `EACCES` и возвращает режим `0600`.
+
+[[port-events]]
+*Сетевой обмен.* В <<guide-endpoint,примере readiness>> ограничены и `wait`, и `recv`.
+Проверьте число байтов и содержимое. После разрушения объекта ожидания
+сокет остаётся у владельца. Закрывайте его через `defer`.
+В тестах epoll после удаления регистрации отправляем байт. Срабатывает
+таймер. Снова регистрируем чтение и получаем тот же байт.
+
+*Завершение процесса.* Для <<sys-failures,дочернего процесса>> задайте срок.
+После остановки дождитесь завершения. В Linux проверьте `WIFEXITED`
+перед `WEXITSTATUS` или `WIFSIGNALED` перед `WTERMSIG`.
+Даже при коде 0 сверяйте <<sys-invalid-flag,диагностику парсера>>.
+
+*Ожидание задачи.* В <<cc-scheduled,примере scheduled>> задержка
+`run_in` задаётся в секундах, срок `wait` — в миллисекундах.
+
+[source%unbreakable,cpp]
+----
+include::{snippets}/concurrency/scheduled.cc[tag=scheduled,indent=0]
+----
+
+После тайм-аута тоже вызовите `stop()` из управляющего потока.
+Только затем уничтожайте данные, доступные обработчику.

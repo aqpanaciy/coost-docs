@@ -53,4 +53,6 @@ include::appendices/verification.adoc[]
 
 include::appendices/reference.adoc[]
 
+include::appendices/portability.adoc[]
+
 include::appendices/licensing.adoc[]

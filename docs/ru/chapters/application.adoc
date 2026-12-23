@@ -191,7 +191,7 @@ include::{snippets}/system/journal.cc[tag=journal,indent=0]
 [[sys-invariant]]
 ==== Нарушение инварианта
 
-Макрос `runtime_assert(condition, message)` из `co/assert.h` действует и в Release. При ложном условии диагностика содержит выражение, место проверки и сообщение. В отчёте `logs/system_probe.fatal` тест ищет `runtime_assert failed`. Подробный текст самого условия сверяется с выводом процесса.
+Макрос `runtime_assert(condition, message)` из `co/assert.h` действует и в Release. При ложном условии диагностика содержит выражение, место проверки и сообщение. В `logs/system_probe.fatal` тест ищет `runtime_assert failed` в Windows и `SIGABRT: aborted` в Linux. Подробный текст самого условия сверяется с выводом процесса.
 
 Объект `log::check(condition, message)` из `co/log.h` завершает процесс при ложном условии. Ниже намеренный отказ из изолированной проверки.
 
@@ -200,7 +200,7 @@ include::{snippets}/system/journal.cc[tag=journal,indent=0]
 include::{root}/scripts/system_probe.cc[tag=check,indent=0]
 ----
 
-Для него тест ищет `check failed! check-marker` в выводе, обычном журнале и файле `.fatal`. В Windows x64 оба аварийных сценария вернули `0xffffffff`. Ни адреса стека, ни время события не входят в ожидаемый результат.
+Для него тест ищет `check failed! check-marker` в выводе, обычном журнале и файле `.fatal`. В Windows x64 оба аварийных сценария вернули `0xffffffff`. В Linux родитель регистрирует <<port-recipes,завершение по сигналу>> `SIGABRT`. Ни адреса стека, ни время события не входят в ожидаемый результат.
 
 На каждый дочерний процесс отводится семь секунд. Тест различает отказ запуска, превышение срока и ожидаемое завершение. Не полагайтесь на <<cleanup,очистку при выходе из области видимости>> после аварии. Для обычной ошибки открытия файла сохраните код и верните управление вызывающей стороне, как в <<sys-disk,примере записи>>.
 

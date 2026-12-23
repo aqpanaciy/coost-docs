@@ -33,7 +33,9 @@ if ($hash.Hash -ne $line.Split(' ')[0]) { throw 'SHA-256 mismatch' }
 [[getting-started]]
 === Сборка из локальных исходников
 
-В Windows x64 понадобятся Git, PowerShell 7, xmake и системный `tar.exe` с поддержкой 7z. Для основной сборки добавьте `g++` из MinGW-w64 в `PATH`. В пустом каталоге выполните в PowerShell следующие команды.
+Начните с <<port-linux,инструкции для Ubuntu>> или <<port-windows,быстрого запуска в Windows>>. Ниже подготовим также инструменты сборки книги. Команды `xmake run` и `xmake verify` в главах рассчитаны на Windows. Для Linux см. <<port-checks,полную проверку>>.
+
+В Windows x64 нужны Git, PowerShell 7, xmake и системный `tar.exe` с поддержкой 7z. Добавьте MinGW-w64 в `PATH` или установите MSVC. Откройте PowerShell в пустом каталоге.
 
 [source,powershell]
 ----
@@ -43,7 +45,7 @@ git clone https://github.com/aqpanaciy/coost.git ../coost
 git -C ../coost checkout --detach (Get-Content scripts/coost.rev)
 ----
 
-Если оба репозитория уже есть, пропустите этот блок. Из корня `coost-docs` сверьте хеш библиотеки с `scripts/coost.rev` и проверьте, что нет местных изменений. При расхождении для повторения опыта создайте отдельную пару копий.
+Если оба репозитория уже есть, пропустите клонирование. Сверьте хеш с `scripts/coost.rev`. Для другой ревизии создайте отдельную копию.
 
 [source,powershell]
 ----
@@ -64,7 +66,7 @@ xmake f -p mingw -a x86_64 -m release "--mingw=$mingw" `
 xmake build hello_example
 ----
 
-Для MSVC с инструментами {cpp} x64 замените блок MinGW-w64 следующими командами. Для сравнения компиляторов используйте разные рабочие каталоги.
+В отдельном рабочем каталоге для MSVC замените блок MinGW-w64 следующим.
 
 [source,powershell]
 ----
@@ -72,9 +74,7 @@ xmake f -p windows -a x64 -m release -o "$env:COOST_PROJECT/build"
 xmake build hello_example
 ----
 
-При первой настройке `setup.ps1` нужен доступ к GitHub и RubyGems. Повторите его при их обновлении. В новом сеансе снова загрузите `environment.ps1`, чтобы файлы сборки попадали в соседний каталог `coost-project`.
-
-Если PowerShell не находит компилятор MinGW-w64, выполните `Get-Command g++` в том же сеансе. Если не найден `co/all.h`, проверьте путь `../coost/include/co/all.h` относительно корня проекта.
+Для `setup.ps1` нужен доступ к GitHub и RubyGems. В новом сеансе снова загрузите `environment.ps1`. При ошибке поиска заголовков проверьте `../coost/include/co/all.h`.
 
 <<<
 

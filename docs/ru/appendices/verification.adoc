@@ -23,8 +23,7 @@
 [[reading-coverage]]
 === Как читать отчёт
 
-В <<getting-started,подготовленной среде>> выполните `xmake verify` для быстрого прогона
-или `xmake check-all` для проверки с длительными сценариями и сборки книги.
+В <<getting-started,Windows>> команда `xmake verify` запускает быстрые тесты, `xmake check-all` добавляет длительные сценарии и сборку книги. В <<port-checks,Linux>> используйте `-Full`.
 В каталоге `../coost-project/build/reports/` откройте `coverage.csv`.
 Чтобы найти проверку, выберите заголовок в столбце `Header` и сигнатуру
 в `Symbol`. `Section` указывает на раздел книги, `Listing` — на учебный пример,
