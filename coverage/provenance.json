@@ -74,6 +74,13 @@
     "include/co/unitest.h": "3141b8e19287b75070c037ebfbdd02f1169d448866c41851997bac4b35fe2320"
   },
   "addedTests": [
+    "[contract][strings] signed and unsigned byte values append one byte each",
+    "[contract][strings] byte pointers stop at the first zero",
+    "[contract][strings] integer widths preserve decimal limits",
+    "[contract][strings] mixed comparisons include bytes after zero in both orders",
+    "[contract][strings] mixed sums preserve the bytes of both operands",
+    "[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a",
+    "[characterization][diagnostics] bright output to a file is plain in da8f57a",
     "[regression][callbacks] a throwing task releases its capture and bound argument",
     "[regression][callbacks] dropping an unused task releases its capture without calling it",
     "[regression][containers] formatting preserves a co priority queue",

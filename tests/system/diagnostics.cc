@@ -73,3 +73,25 @@ TEST_CASE("[characterization][diagnostics] style tags preserve ordered text in d
     const auto plain = std::regex_replace(contents("diagnostic.txt"), std::regex("\x1b\\[[0-9;]*m"), "");
     CHECK(plain == "job failed ok retry queued hold idle done\n");
 }
+
+TEST_CASE("[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a") {
+    using c = co::color;
+    const auto styles = {c::bright_red, c::bright_green, c::bright_yellow,
+                         c::bright_blue, c::bright_magenta, c::bright_cyan};
+    char text[] = "status";
+    for (int repeat = 0; repeat < 2; ++repeat) {
+        int expected = 9;
+        for (auto style : styles) {
+            const auto token = style(text);
+            CHECK(static_cast<const void*>(token.s) == static_cast<const void*>(text));
+            CHECK(token.c == expected);
+            CHECK(std::string(text, sizeof(text)) == std::string("status\0", 7));
+            ++expected;
+        }
+    }
+}
+
+TEST_CASE("[characterization][diagnostics] bright output to a file is plain in da8f57a") {
+    REQUIRE(run_child(L"bright_example.exe") == 0);
+    CHECK(contents("diagnostic.txt") == "RGYBMC\nRGYBMC\n");
+}

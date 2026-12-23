@@ -819,3 +819,37 @@ stl.h,308,co::operator<<,[regression][containers] formatting preserves a standar
 closure.h,57,co::once_closure::~once_closure,[regression][callbacks] dropping an unused task releases its capture without calling it,~once_closure()
 closure.h,59,co::once_closure::operator(),[regression][callbacks] a throwing task releases its capture and bound argument,void operator()()
 co.h,19,co::go,[regression][coroutines] scheduling consumes the source once closure,void go(once_closure&& c)
+print.h,33,co::color::bright_red,[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a,static _text bright_red (const char* s)
+print.h,33,co::color::bright_red,[characterization][diagnostics] bright output to a file is plain in da8f57a,static _text bright_red (const char* s)
+print.h,34,co::color::bright_green,[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a,static _text bright_green (const char* s)
+print.h,34,co::color::bright_green,[characterization][diagnostics] bright output to a file is plain in da8f57a,static _text bright_green (const char* s)
+print.h,35,co::color::bright_yellow,[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a,static _text bright_yellow (const char* s)
+print.h,35,co::color::bright_yellow,[characterization][diagnostics] bright output to a file is plain in da8f57a,static _text bright_yellow (const char* s)
+print.h,36,co::color::bright_blue,[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a,static _text bright_blue (const char* s)
+print.h,36,co::color::bright_blue,[characterization][diagnostics] bright output to a file is plain in da8f57a,static _text bright_blue (const char* s)
+print.h,37,co::color::bright_magenta,[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a,static _text bright_magenta(const char* s)
+print.h,37,co::color::bright_magenta,[characterization][diagnostics] bright output to a file is plain in da8f57a,static _text bright_magenta(const char* s)
+print.h,38,co::color::bright_cyan,[characterization][diagnostics] bright tags borrow text and preserve style in da8f57a,static _text bright_cyan (const char* s)
+print.h,38,co::color::bright_cyan,[characterization][diagnostics] bright output to a file is plain in da8f57a,static _text bright_cyan (const char* s)
+string.h,277,co::string::operator<<,[contract][strings] signed and unsigned byte values append one byte each,string& operator<<(signed char v) noexcept
+string.h,281,co::string::operator<<,[contract][strings] signed and unsigned byte values append one byte each,string& operator<<(unsigned char v) noexcept
+string.h,285,co::string::operator<<,[contract][strings] integer widths preserve decimal limits,string& operator<<(short v) noexcept
+string.h,291,co::string::operator<<,[contract][strings] integer widths preserve decimal limits,string& operator<<(unsigned short v) noexcept
+string.h,309,co::string::operator<<,[contract][strings] integer widths preserve decimal limits,string& operator<<(long v) noexcept
+string.h,315,co::string::operator<<,[contract][strings] integer widths preserve decimal limits,string& operator<<(unsigned long v) noexcept
+string.h,321,co::string::operator<<,[contract][strings] integer widths preserve decimal limits,string& operator<<(long long v) noexcept
+string.h,328,co::string::operator<<,[contract][strings] integer widths preserve decimal limits,string& operator<<(unsigned long long v) noexcept
+string.h,366,co::string::operator<<,[contract][strings] byte pointers stop at the first zero,string& operator<<(const signed char* s) noexcept
+string.h,370,co::string::operator<<,[contract][strings] byte pointers stop at the first zero,string& operator<<(const unsigned char* s) noexcept
+string.h,1075,co::operator+,[contract][strings] mixed sums preserve the bytes of both operands,"inline co::string operator+(const co::string& a, const std::string& b) noexcept"
+string.h,1081,co::operator+,[contract][strings] mixed sums preserve the bytes of both operands,"inline co::string operator+(const std::string& a, const co::string& b) noexcept"
+string.h,1125,co::operator!=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator!=(const co::string& a, const std::string& b) noexcept"
+string.h,1129,co::operator!=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator!=(const std::string& a, const co::string& b) noexcept"
+string.h,1145,co::operator<,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator<(const co::string& a, const std::string& b) noexcept"
+string.h,1149,co::operator<,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator<(const std::string& a, const co::string& b) noexcept"
+string.h,1161,co::operator>,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator>(const co::string& a, const std::string& b) noexcept"
+string.h,1165,co::operator>,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator>(const std::string& a, const co::string& b) noexcept"
+string.h,1185,co::operator<=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator<=(const co::string& a, const std::string& b) noexcept"
+string.h,1189,co::operator<=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator<=(const std::string& a, const co::string& b) noexcept"
+string.h,1205,co::operator>=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator>=(const co::string& a, const std::string& b) noexcept"
+string.h,1209,co::operator>=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator>=(const std::string& a, const co::string& b) noexcept"

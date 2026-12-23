@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Each child gets fresh process state, a working directory and a time limit.
-function Invoke-Isolated($Exe, [string[]]$Arguments, [int]$Seconds = 15) {
+function Invoke-Isolated($Exe, [string[]]$Arguments, [int]$Seconds = 15, [string]$Terminal) {
     $dir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString('N')))
     $proc = [Diagnostics.Process]::new()
     $info = $proc.StartInfo
@@ -10,6 +10,7 @@ function Invoke-Isolated($Exe, [string[]]$Arguments, [int]$Seconds = 15) {
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $info.RedirectStandardError = $true
     foreach ($key in 'TMP','TEMP','TMPDIR') { $info.Environment[$key] = $dir.FullName }
+    if ($Terminal) { $info.Environment['TERM'] = $Terminal }
     foreach ($arg in $Arguments) { $info.ArgumentList.Add($arg) }
     try {
         if (!$proc.Start()) { throw "Cannot start $Exe" }

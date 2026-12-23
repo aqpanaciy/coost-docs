@@ -40,12 +40,23 @@ if ($Action -in 'verify','debug-check','check-all') {
         New-Item -ItemType Directory -Force "$dir/listings" | Out-Null
         foreach ($name in $targets) {
             if (!$outputs[$name]) { throw "Missing output fixture: $name" }
-            $run = Invoke-Isolated "$build/bin/$name.exe"
+            $terminal = if ($name -eq 'bright_example') { 'dumb' }
+            $run = Invoke-Isolated "$build/bin/$name.exe" -Terminal $terminal
             $run | ConvertTo-Json | Set-Content "$dir/listings/$name.json"
             if ($run.Timeout -or $run.Exit) { throw "$name failed in $($run.Dir): $($run.Err)" }
             $difference = Get-OutputDifference $run $outputs[$name]
             if ($difference) { throw "$name $difference" }
             Write-Host "$name $(($run.Out + $run.Err).Trim())"
+        }
+        # On Windows a pipe with a non-dumb TERM selects the terminal escape sequences.
+        if ($IsWindows) {
+            $run = Invoke-Isolated "$build/bin/bright_example.exe" -Terminal 'xterm'
+            $run | ConvertTo-Json | Set-Content "$dir/bright-terminal.json"
+            $line = (1..6 | ForEach-Object { "`e[1m`e[9$($_)m$('RGYBMC'[$_ - 1])`e[0m" }) -join ''
+            $expected = @{ Out = ''; Err = "$line`n$line`n" }
+            if ($run.Timeout -or $run.Exit -or (Get-OutputDifference $run $expected)) {
+                throw 'Unexpected bright terminal output'
+            }
         }
         $config = (Resolve-Path schema/prices.conf).Path
         foreach ($price in 11,13) {
