@@ -5,7 +5,7 @@ coost-docs contributors
 :lang: ru
 :!webfonts:
 :coost-revision: a9f4d39
-:revnumber: 1.1.0 · coost {coost-revision}
+:revnumber: 1.2.0 · coost {coost-revision}
 :version-label: Версия
 ifdef::backend-html5[]
 :docinfo: private

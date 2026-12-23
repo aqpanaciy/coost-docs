@@ -4,14 +4,14 @@ A Russian-language guide and API reference for [coost](https://github.com/aqpana
 
 ## Download and verify the book
 
-Open the [latest GitHub release](https://github.com/aqpanaciy/coost-docs/releases/latest). Under **Assets**, save the book archive and its matching checksum file in the same folder. The filenames for version 1.1.0 are `coost-docs-1.1.0.zip` and `coost-docs-1.1.0.zip.sha256`. The **Source code** archives contain the project sources.
+Open the [latest GitHub release](https://github.com/aqpanaciy/coost-docs/releases/latest). Under **Assets**, save the book archive and its matching checksum file in the same folder. The filenames for version 1.2.0 are `coost-docs-1.2.0.zip` and `coost-docs-1.2.0.zip.sha256`. The **Source code** archives contain the project sources.
 
-Open a terminal in the download folder. Use either command below, replacing `1.1.0` with the version you downloaded.
+Open a terminal in the download folder. Use either command below, replacing `1.2.0` with the version you downloaded.
 
 **PowerShell**
 
 ```powershell
-$zip = 'coost-docs-1.1.0.zip'
+$zip = 'coost-docs-1.2.0.zip'
 $expected = (Get-Content -LiteralPath "$zip.sha256" -Raw -ErrorAction Stop).Split(' ')[0]
 $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
 if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
@@ -21,14 +21,14 @@ if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
 **Shell with sha256sum**
 
 ```sh
-sha256sum -c coost-docs-1.1.0.zip.sha256
+sha256sum -c coost-docs-1.2.0.zip.sha256
 ```
 
 If verification fails, download both files again from the same release. Once you see `OK`, extract the ZIP and open `pdf/coost-reference-ru.pdf` for printing or `html/index.html` for offline reading.
 
 ## Explore the book
 
-Version 1.1.0 aligns the guide and the example catalog with coost `da8f57a`. The build checks the guide against the API registry and independent tests, then compares the PDF and HTML produced by both toolchains. The archive pairs the book with separate MinGW-w64 and MSVC reports under `reports/mingw/` and `reports/msvc/`. See `guide.csv` for declarations and `scenarios.csv` for the checks behind them.
+Version 1.2.0 adds a Windows and Linux portability guide and expands the API reference. The book and coost-examples v0.1.4 use coost `a9f4d39`. CI checks the listings and independent tests in Release and Debug with MinGW-w64 and MSVC on Windows and GCC and Clang on Linux. It compares all eight reports and checks that both Windows Release builds produce byte-identical PDF and HTML files. The archive pairs the book with separate MinGW-w64 and MSVC reports under `reports/mingw/` and `reports/msvc/`. See `guide.csv` for declarations and `scenarios.csv` for the checks behind them.
 
 Use the [operation and overload guide](docs/ru/chapters/guide.adoc) to choose between related calls. The rendered book includes signature lists and a second alphabetical index for the guide.
 
