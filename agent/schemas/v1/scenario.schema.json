@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:coost:agent:1:scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "type", "id", "direct", "context", "acceptance", "checks"],
+  "properties": {
+    "version": {"const": 1},
+    "type": {"const": "scenario"},
+    "id": {"type": "string", "pattern": "^scenario:[a-z][a-z0-9-]*$"},
+    "direct": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^decl:v1:[0-9a-f]{64}$"}
+    },
+    "context": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["declaration", "basis"],
+        "properties": {
+          "declaration": {"type": "string", "pattern": "^decl:v1:[0-9a-f]{64}$"},
+          "basis": {"type": "string", "pattern": "\\S"}
+        }
+      }
+    },
+    "acceptance": {"type": "string", "pattern": "\\S"},
+    "checks": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "declaration", "test", "build", "method", "result", "report"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^check:[a-z][a-z0-9-]*$"},
+          "declaration": {"type": "string", "pattern": "^decl:v1:[0-9a-f]{64}$"},
+          "test": {"type": "string", "pattern": "\\S"},
+          "build": {"type": "string", "pattern": "^build:[a-z][a-z0-9-]*$"},
+          "method": {"enum": ["compile", "indirect", "runtime"]},
+          "result": {"enum": ["pass", "fail", "skip", "not-applicable", "not-run", "error", "timeout", "xfail", "xpass"]},
+          "report": {
+            "type": "string",
+            "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+          }
+        }
+      }
+    }
+  }
+}

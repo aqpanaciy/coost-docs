@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:coost:agent:1:recipe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "type", "id", "task", "steps", "declarations", "examples", "scenarios", "acceptance"],
+  "properties": {
+    "version": {"const": 1},
+    "type": {"const": "recipe"},
+    "id": {"type": "string", "pattern": "^recipe:[a-z][a-z0-9-]*$"},
+    "task": {"type": "string", "pattern": "\\S"},
+    "steps": {"type": "array", "minItems": 1,"uniqueItems": true,"items": {"type": "string", "pattern": "\\S"}},
+    "declarations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^decl:v1:[0-9a-f]{64}$"}
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^example:[a-z][a-z0-9-]*$"}
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^scenario:[a-z][a-z0-9-]*$"}
+    },
+    "acceptance": {"type": "string", "pattern": "\\S"}
+  }
+}

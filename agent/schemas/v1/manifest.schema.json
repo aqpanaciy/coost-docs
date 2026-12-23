@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:coost:agent:1:manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "type", "release", "docs", "coost", "builds", "files"],
+  "properties": {
+    "version": {"const": 1},
+    "type": {"const": "manifest"},
+    "release": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "docs": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "coost": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "platform", "compiler", "compiler_version", "mode", "coost", "docs"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^build:[a-z][a-z0-9-]*$"},
+          "platform": {"enum": ["windows-x64", "linux-x64"]},
+          "compiler": {"enum": ["mingw", "msvc", "gcc", "clang"]},
+          "compiler_version": {"type": "string", "pattern": "\\S"},
+          "mode": {"enum": ["debug", "release"]},
+          "coost": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "docs": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "build"],
+        "properties": {
+          "build": {"type": ["string", "null"], "pattern": "^build:[a-z][a-z0-9-]*$"},
+          "path": {
+            "type": "string",
+            "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+          },
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

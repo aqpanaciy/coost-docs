@@ -1,0 +1,153 @@
+[
+  {
+    "version": 2,
+    "type": "manifest",
+    "release": "1.2.0",
+    "docs": "b8b2bd3a351b4ae4e9a33621cb2d5aaa7f74f4ce",
+    "coost": "a9f4d39282e74dd9e7f0da972a4ca77518ddd963",
+    "builds": [
+      {
+        "id": "build:mingw-release",
+        "platform": "windows-x64",
+        "compiler": "mingw",
+        "compiler_version": "16.2.0",
+        "mode": "release",
+        "coost": "a9f4d39282e74dd9e7f0da972a4ca77518ddd963",
+        "docs": "b8b2bd3a351b4ae4e9a33621cb2d5aaa7f74f4ce"
+      }
+    ],
+    "files": [
+      {
+        "path": "reports/mingw/summary.json",
+        "build": "build:mingw-release",
+        "sha256": "2e96ac0b5e40120e158db60e144ac9d7fb308dd11d1815c9c7917598545028bd"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "type": "declaration",
+    "id": "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+    "kind": "func",
+    "name": "co::string::append",
+    "signature": "string& append(const void* s, size_t n) noexcept",
+    "condition": "both",
+    "source": {
+      "header": "co/string.h",
+      "path": "include/co/string.h",
+      "lines": [0],
+      "coost": "a9f4d39282e74dd9e7f0da972a4ca77518ddd963"
+    },
+    "sections": [
+      "append-length",
+      "self-append"
+    ],
+    "completeness": "card",
+    "examples": [
+      "example:binary"
+    ],
+    "scenarios": [
+      "scenario:binary"
+    ]
+  },
+  {
+    "version": 1,
+    "type": "card",
+    "id": "card:counted",
+    "declaration": "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+    "claims": [
+      {
+        "property": "selection",
+        "nature": "verified",
+        "statement": "Use the counted overload to copy n bytes.",
+        "basis": "co/string.h and the append-length section",
+        "checks": [
+          "check:counted"
+        ]
+      },
+      {
+        "property": "result",
+        "nature": "observation",
+        "statement": "The example retains C at offset three.",
+        "basis": "The binary listing and the four-byte comparison in tests/strings/append.cc.",
+        "checks": [
+          "check:counted"
+        ]
+      },
+      {
+        "property": "threads",
+        "nature": "unknown",
+        "statement": "unknown",
+        "basis": "The selected test uses one thread.",
+        "checks": []
+      }
+    ],
+    "examples": [
+      "example:binary"
+    ],
+    "related": [
+      "decl:v1:966536cad2dea655101d7badc6063eca88280358b463823f6afadba2b7cec9c7"
+    ]
+  },
+  {
+    "version": 1,
+    "type": "example",
+    "id": "example:binary",
+    "declarations": [
+      "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+      "decl:v1:966536cad2dea655101d7badc6063eca88280358b463823f6afadba2b7cec9c7"
+    ],
+    "path": "../binary.cc",
+    "tag": "binary",
+    "command": "xmake run binary_example",
+    "expected": "AB size=4 C@3",
+    "license": "MIT"
+  },
+  {
+    "version": 1,
+    "type": "scenario",
+    "id": "scenario:binary",
+    "direct": [
+      "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b"
+    ],
+    "context": [
+      {
+        "declaration": "decl:v1:966536cad2dea655101d7badc6063eca88280358b463823f6afadba2b7cec9c7",
+        "basis": "The listing contrasts the C string overload. The counted test only calls the first overload."
+      }
+    ],
+    "acceptance": "Compare all four bytes including the embedded zero.",
+    "checks": [
+      {
+        "id": "check:counted",
+        "declaration": "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+        "test": "[contract][strings] append preserves bytes after an embedded zero",
+        "build": "build:mingw-release",
+        "method": "runtime",
+        "result": "verified",
+        "report": "reports/mingw/summary.json"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "type": "recipe",
+    "id": "recipe:binary-append",
+    "task": "Append three bytes containing a zero.",
+    "steps": [
+      "Keep the byte count with the input.",
+      "Call append with the pointer and count.",
+      "Compare the size and all four bytes."
+    ],
+    "declarations": [
+      "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+      "decl:v1:966536cad2dea655101d7badc6063eca88280358b463823f6afadba2b7cec9c7"
+    ],
+    "examples": [
+      "example:binary"
+    ],
+    "scenarios": [
+      "scenario:binary"
+    ]
+  }
+]

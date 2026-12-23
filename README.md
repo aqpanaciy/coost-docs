@@ -585,6 +585,9 @@ python -B scripts/test_consistency.py $build
 
 ### Resolve the agent pilot
 
+See the [agent data model](agent/README.md) for record schemas, identity
+rules, evidence scope and offline fixture checks.
+
 [The pilot selection](coverage/pilot.csv) groups inventory coordinates by task.
 Use the matching coost checkout and the reports from the verified, unpacked
 v1.2.0 release. Run from the repository root with `$release` set to the
