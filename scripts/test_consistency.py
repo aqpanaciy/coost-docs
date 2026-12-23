@@ -49,6 +49,18 @@ def main(build):
     reject("duplicate link", "duplicate", lambda d, *_: d["overloads"].append(d["overloads"][0]))
     reject("blank context reason", "missing rationale",
            lambda d, *_: next(x for x in d["scenarios"] if x["Context"]).update(ContextBasis=" "))
+    reject("missing reassessment", "missing keys", lambda d, *_: d["reassessment"].pop())
+    reject("duplicate reassessment", "duplicate",
+           lambda d, *_: d["reassessment"].append(d["reassessment"][0]))
+    reject("wrong context test", "invalid context witness",
+           lambda d, *_: next(x for x in d["reassessment"] if x["Symbol"] == "json::any::iterator::_End")
+           .update(Test=check.SKIP))
+    reject("missing oracle", "invalid deferred decision",
+           lambda d, *_: next(x for x in d["reassessment"] if x["Method"] == "compile").update(Oracle=" "))
+    reject("wrong stage", "invalid deferred decision",
+           lambda d, *_: next(x for x in d["reassessment"] if x["Method"] == "direct").update(Stage="32"))
+    reject("missing return condition", "incomplete deferral",
+           lambda d, *_: next(x for x in d["reassessment"] if x["Method"] == "defer").update(Revisit=""))
     reject("wrong revision", "reports/build.json", lambda d, n, stamp, _: stamp.update(coost="0" * 40))
     reject("stale test run", "wrong test revision", lambda d, n, stamp, s: s.update(docs="0" * 40))
     reject("missing transfer", "coverage/transfers.csv", lambda d, *_: d["transfers"].pop(0))

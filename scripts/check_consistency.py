@@ -14,7 +14,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = "[contract][files] symbolic link points to a separate file"
-MAPS = "inventory api guide overloads review scenarios transfers".split()
+MAPS = "inventory api guide overloads review scenarios transfers reassessment".split()
 
 
 def require(ok, source, reason, action):
@@ -129,6 +129,41 @@ def scenario_map(data, inventory, evidence):
     return mapping
 
 
+def check_reassessment(data, inventory, mapping, evidence):
+    source = "coverage/reassessment.csv"
+    rows = unique(data["reassessment"], key, source)
+    deferred = {k for k, r in inventory.items() if r["Decision"] == "defer"}
+    context = {k for k, (_, role, _) in mapping.items() if role == "Context"}
+    require(deferred.isdisjoint(context) and rows.keys() == (deferred | context), source,
+            f"unexpected or missing keys {sorted(rows.keys() ^ (deferred | context))[:3]}",
+            "Reconcile every deferred and contextual declaration exactly once")
+    witnesses = defaultdict(set)
+    for k, (scenario, role, _) in mapping.items():
+        if role == "Direct":
+            witnesses[scenario].update(evidence[k])
+    stages = {"string.h": "25", "print.h": "25", "mem.h": "26", "stl.h": "26",
+              "co.h": "27", "sock.h": "27", "tasked.h": "27", "def.h": "27"}
+    for k, row in rows.items():
+        where = f"{source}:{k}"
+        require(row["Priority"] in ("P1", "P2") and row["Environment"] in
+                ("portable", "loopback", "epoll", "iocp", "clock", "filesystem", "child"),
+                where, "invalid profile", "Specify the priority and execution environment")
+        if k in context:
+            scenario = mapping[k][0]
+            require(row["Method"] == "context" and row["Stage"] == "32" and row["Owner"].strip()
+                    and row["Scenario"] == scenario and row["Test"] in witnesses[scenario]
+                    and not row["Oracle"], where, "invalid context witness",
+                    "Use a direct test of the owning scenario and its ContextBasis")
+        else:
+            require(row["Method"] in ("direct", "compile", "defer") and row["Oracle"].strip()
+                    and row["Stage"] == stages.get(k[0]) and not any(row[f] for f in ("Owner", "Scenario", "Test")),
+                    where, "invalid deferred decision", "Specify a stage and independent acceptance check")
+        if row["Method"] == "defer" or row["Impact"] or row["Revisit"]:
+            require(row["Impact"].strip() and row["Revisit"].strip(), where, "incomplete deferral",
+                    "Explain the reader impact and the condition for resuming verification")
+    return Counter(r["Method"] for r in rows.values())
+
+
 def compact_delta(diff, origin):
     require(diff["status"] == "passed" and diff["old"] == origin["baselineCoost"] and
             diff["new"] == origin["coost"] and set(diff["changes"]) == {"mingw", "msvc"},
@@ -207,6 +242,7 @@ def audit(data, origin, root, catalog, report, diff=None):
         evidence[k].append(row["Test"])
         declarations[k].append(api[link(row)])
     mapping = scenario_map(data, inv, evidence)
+    report["reassessment"] = check_reassessment(data, inv, mapping, evidence)
     check_origin(data, origin, pin, root.parent / "coost")
     routes = {}
     for i, route in enumerate(data["guide"], 2):
@@ -354,6 +390,8 @@ def runtime(data, build, info, summary, guide, mapping, report):
     names = {x["Test"] for x in data["api"]}
     states = {name: results.get(name, {}).get("Status", "not-run") for name in names}
     report["results"] = Counter(states.values())
+    witnesses = {row["Test"] for row in data["reassessment"] if row["Method"] == "context"}
+    report["contextWitnesses"] = Counter(states[name] for name in witnesses)
     for item in report["impacts"]:
         item["results"] = {name: states.get(name, "not-run") for name in item["tests"]}
     require(summary["group"] == "all" and set(results) == names,

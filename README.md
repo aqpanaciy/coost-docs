@@ -437,6 +437,21 @@ The review used Clang 23.1.3 with C++17 and Windows x64 headers to resolve refer
 
 See the [verification appendix](docs/ru/appendices/verification.adoc) for reproducible edge cases. Run `xmake verify --group=generated` to check a missing input, five freshly generated field types and both compiled schemas. The CLI results go to `reports/generator.json`. The [second schema](schema/records.proto) uses `-std` and exercises nested values, arrays and default literals. Run `pwsh -File scripts/verify-gen.ps1 -Toolchain msvc` for a disposable incremental MSVC build. Omitting the toolchain selects MinGW-w64.
 
+### Reassess deferred and contextual declarations
+
+[The decision map](coverage/reassessment.csv) assigns one method to each of the 73 deferred and 55 contextual declarations in v1.1.0. Join `Header`, `Line` and `Symbol` to `Header`, `Line` and `Name` in [the inventory](coverage/inventory.csv) for the exact signature. Preserve case, compound line keys and both declarations on a shared line. Apply [transfers](coverage/transfers.csv) only when locating current source. A new declaration needs its own review.
+
+* **direct** requires a runtime observation against the row's independent oracle. Select the declared operand types in the given order, disambiguate overloads with typed pointers where possible and check the result type. For unordered output, check delimiters, multiplicity and membership without relying on iteration order.
+* **compile** uses C++17 type checks and exact signatures. Check the allocator members themselves before relying on traits that can supply defaults. A successful type check says nothing about runtime behavior.
+* **context** names the owner and an existing test of a direct operation in the same [scenario](coverage/scenarios.csv). Read its `ContextBasis` for the action and observable effect. Stage 32 rechecks this evidence without awarding another overload result.
+* **defer** records the impact and a condition for revisiting the runtime contract. The signature can still be checked. The same fields describe a partial platform limitation where applicable.
+
+Stages 25–27 own strings and styles, allocation and containers, and platform operations respectively. P1 checks come first within a stage. P2 checks still need a result or a documented limitation. The map records decisions, never passes. When promoting a declaration, update the inventory, guide, evidence and decision map together.
+
+Use Release and Debug with MinGW-w64 and MSVC on Windows x64, then GCC and Clang on Linux x86-64 for applicable checks. `portable` uses the ordinary runner, `filesystem` a private directory and `child` a bounded subprocess. For `loopback` use local peers, scheduler context for coroutine APIs, readiness signals and a process deadline. `epoll` is Linux-only and `iocp` Windows-only. Windows event removal has no observable deregistration contract. Never construct private completion records. `clock` requires the isolated environment described in the row.
+
+Before adding tests, inspect the existing allocator lifetime counters in `tests/memory/container_api.cc` and architecture checks in `tests/basics/basics.cc`. Reuse assertions that meet the oracle and add exact links only after verification.
+
 ### Check declaration consistency
 
 Both release jobs run [the consistency audit](scripts/check_consistency.py) before testing and again after rendering. The first pass matches the compiled test catalog, tagged includes, guide routes, signatures, reviewed decisions and scenario roles. The second pass checks the checkout and build identity, actual results and both editions. It verifies HTML index labels and targets, compares the generated indices and validates PDF named links against page destinations using the locked [PDF reader](scripts/pdf_links.rb). A wrapped PDF link may have several annotations.
