@@ -853,3 +853,38 @@ string.h,1185,co::operator<=,[contract][strings] mixed comparisons include bytes
 string.h,1189,co::operator<=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator<=(const std::string& a, const co::string& b) noexcept"
 string.h,1205,co::operator>=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator>=(const co::string& a, const std::string& b) noexcept"
 string.h,1209,co::operator>=,[contract][strings] mixed comparisons include bytes after zero in both orders,"inline bool operator>=(const std::string& a, const co::string& b) noexcept"
+mem.h,369,co::stl_allocator::value_type,[contract][memory] allocator declares its types and supports rebinding,using value_type = T
+mem.h,370,co::stl_allocator::size_type,[contract][memory] allocator declares its types and supports rebinding,using size_type = std::size_t
+mem.h,371,co::stl_allocator::difference_type,[contract][memory] allocator declares its types and supports rebinding,using difference_type = std::ptrdiff_t
+mem.h,372,co::stl_allocator::propagate_on_container_move_assignment,[contract][memory] allocator declares its types and supports rebinding,using propagate_on_container_move_assignment = std::true_type
+mem.h,373,co::stl_allocator::is_always_equal,[contract][memory] allocator declares its types and supports rebinding,using is_always_equal = std::true_type
+mem.h,375,co::stl_allocator::pointer,[contract][memory] allocator declares its types and supports rebinding,typedef value_type* pointer
+mem.h,376,co::stl_allocator::const_pointer,[contract][memory] allocator declares its types and supports rebinding,typedef value_type const* const_pointer
+mem.h,377,co::stl_allocator::reference,[contract][memory] allocator declares its types and supports rebinding,typedef value_type& reference
+mem.h,378,co::stl_allocator::const_reference,[contract][memory] allocator declares its types and supports rebinding,typedef value_type const& const_reference
+mem.h,380,co::stl_allocator::stl_allocator,[contract][memory] allocator declares its types and supports rebinding,stl_allocator() noexcept = default
+mem.h,381,co::stl_allocator::stl_allocator,[contract][memory] allocator declares its types and supports rebinding,stl_allocator(const stl_allocator&) noexcept = default
+mem.h,382,co::stl_allocator::stl_allocator,[contract][memory] allocator declares its types and supports rebinding,template<class U> stl_allocator(const stl_allocator<U>&) noexcept
+mem.h,398,co::stl_allocator::construct,[contract][memory] allocator forwards values and reuses destroyed storage,"template<class U, class ...Args> void construct(U* p, Args&& ...args)"
+mem.h,403,co::stl_allocator::destroy,[contract][memory] allocator forwards values and reuses destroyed storage,template<class U> void destroy(U* p) noexcept
+mem.h,403,co::stl_allocator::destroy,[contract][memory] allocator destroys an independently constructed object once,template<class U> void destroy(U* p) noexcept
+mem.h,405,co::stl_allocator::rebind,[contract][memory] allocator declares its types and supports rebinding,template<class U> struct rebind
+mem.h,405,co::stl_allocator::rebind::other,[contract][memory] allocator declares its types and supports rebinding,using other = stl_allocator<U>
+mem.h,406,co::stl_allocator::address,[contract][memory] allocator addresses retain identity and constness,pointer address(reference x) const noexcept
+mem.h,407,co::stl_allocator::address,[contract][memory] allocator addresses retain identity and constness,const_pointer address(const_reference x) const noexcept
+mem.h,409,co::stl_allocator::max_size,[contract][memory] allocator capacity counts elements without allocating,size_type max_size() const noexcept
+stl.h,283,co::operator<<,[characterization][containers] sequence output preserves order and duplicates in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const co::vector<T>& x)"
+stl.h,288,co::operator<<,[characterization][containers] sequence output preserves order and duplicates in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const std::vector<T>& x)"
+stl.h,293,co::operator<<,[characterization][containers] sequence output preserves order and duplicates in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const co::deque<T>& x)"
+stl.h,298,co::operator<<,[characterization][containers] sequence output preserves order and duplicates in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const std::deque<T>& x)"
+stl.h,313,co::operator<<,[characterization][containers] sequence output preserves order and duplicates in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const co::list<T>& x)"
+stl.h,318,co::operator<<,[characterization][containers] sequence output preserves order and duplicates in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const std::list<T>& x)"
+stl.h,323,co::operator<<,[characterization][containers] set output contains each distinct key once in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const co::set<T>& x)"
+stl.h,328,co::operator<<,[characterization][containers] set output contains each distinct key once in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const std::set<T>& x)"
+stl.h,333,co::operator<<,[characterization][containers] set output contains each distinct key once in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const co::hash_set<T>& x)"
+stl.h,338,co::operator<<,[characterization][containers] set output contains each distinct key once in da8f57a,"template<typename T> inline co::string& operator<<(co::string& s, const std::unordered_set<T>& x)"
+stl.h,343,co::operator<<,[characterization][containers] pair output separates both fields in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const std::pair<K, V>& x)"
+stl.h,348,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const co::map<K, V>& x)"
+stl.h,353,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const std::map<K, V>& x)"
+stl.h,358,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const co::hash_map<K, V>& x)"
+stl.h,363,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const std::unordered_map<K, V>& x)"

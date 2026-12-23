@@ -3,9 +3,15 @@ def.h,1,9999,guide-bounds,snippets/guide/bounds.cc
 align.h,1,9999,guide-bounds,snippets/guide/bounds.cc
 mem.h,1,126,guide-raw,snippets/guide/pageblock.cc
 mem.h,127,367,guide-transfer,snippets/guide/transfer.cc
-mem.h,368,999,guide-allocator,snippets/memory/containers.cc
+mem.h,368,384,guide-allocator,snippets/memory/slot.cc
+mem.h,385,397,guide-allocator,snippets/memory/containers.cc
+mem.h,398,414,guide-allocator,snippets/memory/slot.cc
+mem.h,415,999,guide-allocator,snippets/memory/containers.cc
 clist.h,1,9999,guide-splice,snippets/guide/splice.cc
-stl.h,1,9999,guide-keys,snippets/guide/keys.cc
+stl.h,1,282,guide-keys,snippets/guide/keys.cc
+stl.h,283,302,guide-keys,snippets/memory/render_values.cc
+stl.h,303,312,guide-keys,snippets/guide/keys.cc
+stl.h,313,9999,guide-keys,snippets/memory/render_values.cc
 string.h,58,268,guide-tailroom,snippets/guide/tailroom.cc
 string.h,1,57,guide-formatting,snippets/strings/format.cc
 string.h,269,276,guide-formatting,snippets/strings/format.cc

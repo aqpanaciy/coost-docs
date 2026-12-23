@@ -74,6 +74,15 @@
     "include/co/unitest.h": "3141b8e19287b75070c037ebfbdd02f1169d448866c41851997bac4b35fe2320"
   },
   "addedTests": [
+    "[contract][memory] allocator declares its types and supports rebinding",
+    "[contract][memory] allocator forwards values and reuses destroyed storage",
+    "[contract][memory] allocator destroys an independently constructed object once",
+    "[contract][memory] allocator addresses retain identity and constness",
+    "[contract][memory] allocator capacity counts elements without allocating",
+    "[characterization][containers] sequence output preserves order and duplicates in da8f57a",
+    "[characterization][containers] set output contains each distinct key once in da8f57a",
+    "[characterization][containers] pair output separates both fields in da8f57a",
+    "[characterization][containers] map output keeps keys paired with values in da8f57a",
     "[contract][strings] signed and unsigned byte values append one byte each",
     "[contract][strings] byte pointers stop at the first zero",
     "[contract][strings] integer widths preserve decimal limits",
