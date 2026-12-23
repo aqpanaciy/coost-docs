@@ -10,8 +10,13 @@
 #include <chrono>
 #include <cstdlib>
 #include <future>
+#ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#else
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#endif
 
 namespace local {
 constexpr auto host = "127.0.0.1";
@@ -32,10 +37,14 @@ inline bool init() {
     return setup(1, args);
 }
 
-// Query the endpoint assigned by Winsock, including the ephemeral port.
+// Query the endpoint assigned by the OS, including the ephemeral port.
 inline uint16 bound_port(sock_t fd) {
     sockaddr_storage addr{};
+#ifdef _WIN32
     int n = sizeof addr;
+#else
+    socklen_t n = sizeof addr;
+#endif
     if (::getsockname(fd, reinterpret_cast<::sockaddr*>(&addr), &n)) return 0;
     if (addr.ss_family == AF_INET6)
         return ntohs(reinterpret_cast<sockaddr_in6*>(&addr)->sin6_port);

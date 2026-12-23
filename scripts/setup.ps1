@@ -13,12 +13,10 @@ if (!(Test-Path "$rubyBin/ruby.exe")) {
 }
 $noto = 'https://raw.githubusercontent.com/notofonts/noto-fonts/ffebf8c1ee449e544955a7e813c54f9b73848eac'
 $mono = 'https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d'
-$doctest = 'https://raw.githubusercontent.com/doctest/doctest/1da23a3e8119ec5cce4f9388e91b065e20bf06f5'
+& "$PSScriptRoot/setup-doctest.ps1"
 $files = @{
     'fonts/Noto-OFL.txt' = "$noto/LICENSE"
     'fonts/JetBrainsMono-OFL.txt' = "$mono/OFL.txt"
-    'include/doctest/doctest.h' = "$doctest/doctest/doctest.h"
-    'include/doctest/LICENSE.txt' = "$doctest/LICENSE.txt"
 }
 foreach ($family in 'NotoSerif', 'NotoSans', 'JetBrainsMono') {
     $base = if ($family -eq 'JetBrainsMono') { "$mono/fonts/ttf" } else { "$noto/hinted/ttf/$family" }

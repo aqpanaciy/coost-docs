@@ -3,6 +3,9 @@ set_project("coost-docs")
 set_languages("c++17")
 local work = path.absolute("../coost-project")
 local build = path.join(work, "build")
+if is_plat("linux") then
+    build = path.join(build, "linux", get_config("toolchain") or "gcc", get_config("mode") or "release")
+end
 set_targetdir(path.join(build, "bin"))
 set_objectdir(path.join(build, "obj"))
 add_includedirs("../coost/include")
@@ -122,6 +125,13 @@ target("api_tests")
     add_deps("libco")
     add_includedirs(path.join(work, "include"))
     add_files("tests/**.cc")
+    if is_plat("linux") then
+        -- These fixtures use Windows handles or the CreateProcess helper.
+        remove_files("tests/system/file_paths.cc", "tests/system/file_owners.cc",
+                     "tests/system/native.cc", "tests/system/platform.cc",
+                     "tests/system/configuration.cc", "tests/system/diagnostics.cc",
+                     "tests/system/process.cc", "tests/tools/programs.cc")
+    end
 target_end()
 
 if is_mode("debug") then

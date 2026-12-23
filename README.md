@@ -71,6 +71,62 @@ git -C ../coost status --short
 
 The reference revision is `da8f57aaa8426134710830d42407de62d3b5773f` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
+## Linux x86-64 smoke build
+
+The reference environment is Ubuntu 26.04.1 LTS on WSL 2, GCC 15.2.0 and Clang 21.1.8
+with libstdc++ 15 headers, xmake 3.0.7, PowerShell 7.7.1 and Git 2.53.0.
+These are tested versions. Ubuntu updates may change package versions.
+Use Bash on a case-sensitive Linux filesystem that allows execution. In WSL, work
+under the Linux home directory. Keep Windows tools off the build PATH.
+
+In a fresh workspace, install the build tools and unpack PowerShell locally.
+The script downloads the pinned doctest header and license on first use and
+checks both against [the dependency manifest](scripts/dependencies.sha256).
+
+```bash
+set -e
+sudo apt update
+sudo apt install -y --no-install-recommends build-essential clang xmake git curl \
+    ca-certificates python3 libicu-dev libssl-dev libunwind-dev
+ps="$PWD/coost-project/pwsh-7.7.1"
+mkdir -p "$ps"
+curl -fL https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-linux-x64.tar.gz \
+    -o "$ps/pwsh.tar.gz"
+echo "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb  $ps/pwsh.tar.gz" | sha256sum -c -
+tar -xzf "$ps/pwsh.tar.gz" -C "$ps"
+chmod +x "$ps/pwsh"
+git clone https://github.com/aqpanaciy/coost-docs.git
+git clone https://github.com/aqpanaciy/coost.git
+cd coost-docs
+git -C ../coost checkout --detach "$(cat scripts/coost.rev)"
+```
+
+From `coost-docs`, run each configuration in a separate PowerShell process.
+Use `-Jobs 2` to limit parallel compilation on smaller machines.
+
+```bash
+set -e
+export PATH="$PWD/../coost-project/pwsh-7.7.1:/usr/local/bin:/usr/bin:/bin"
+for compiler in gcc clang; do
+    for mode in release debug; do
+        pwsh -NoProfile -File scripts/linux.ps1 -Toolchain "$compiler" -Mode "$mode"
+    done
+done
+```
+
+Each run builds the library, generator, both schema headers, all listings and
+the Linux test binary. It checks the compiler, architecture, C++17 and mode
+against the binaries and verifies that a wrong mode and revision are rejected.
+It exercises `hello_example`, the generated orders service on loopback, one
+binary string test and the runner's failure and isolation probes.
+
+Look under `../coost-project/build/linux/<compiler>/<mode>/reports/`.
+`build.json` records the build identity and `catalog.txt` lists discovered tests.
+`summary.json` and `unit-tests.xml` cover only the selected smoke test. The
+intentional failures in `probes/` exercise the runner. Windows process and
+filesystem fixtures listed in [xmake.lua](xmake.lua) and Windows-only socket
+cases are outside this Linux build. Use Windows for full release verification.
+
 ## Build on Windows x64
 
 Use PowerShell 7, Git, xmake and Windows tar with 7z support. For C++ checks, put MinGW-w64 g++ on PATH. The tested versions are PowerShell 7.7, xmake 3.1.2 and GCC 16.2.0. Use a trusted checkout because AsciiDoc includes local files and the build runs project code.

@@ -97,6 +97,7 @@ TEST_CASE("[characterization][sockets] unanswered datagram expires") {
     CHECK(local::run([] { return datagrams(true); }));
 }
 
+#ifdef _WIN32
 namespace {
 int option(sock_t fd, int level, int name) {
     int value = 0, size = sizeof value;
@@ -116,6 +117,8 @@ bool readable(sock_t fd) {
     return ::select(0, &input, nullptr, nullptr, &limit) == 1;
 }
 }
+
+#endif
 
 TEST_CASE("[characterization][sockets] address insertion appends numeric endpoints in dd7760f") {
     REQUIRE(local::init());
@@ -144,6 +147,7 @@ TEST_CASE("[contract][sockets] read and write events have distinct bit values") 
     CHECK((read_event & write_event) == 0);
 }
 
+#ifdef _WIN32
 TEST_CASE("[contract][sockets] listener reports the client endpoint and respects an exclusive bind") {
     REQUIRE(local::init());
     Socket reserved(co::tcp_socket());
@@ -255,6 +259,8 @@ TEST_CASE("[contract][sockets] abortive close resets the peer with and without a
         CHECK(error == WSAECONNRESET);
     }
 }
+
+#endif
 
 namespace {
 using Event = co::io_event;

@@ -11,6 +11,10 @@ int main(int argc, char** argv) {
         std::printf("MinGW-w64 GCC %s", __VERSION__);
 #elif defined(_MSC_VER)
         std::printf("MSVC %d.%d.%05d", _MSC_VER / 100, _MSC_VER % 100, _MSC_FULL_VER % 100000);
+#elif defined(__linux__) && defined(__clang__)
+        std::printf("Clang %d.%d.%d", __clang_major__, __clang_minor__, __clang_patchlevel__);
+#elif defined(__linux__) && defined(__GNUC__)
+        std::printf("GCC %d.%d.%d", __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__);
 #else
         std::printf("C++");
 #endif
@@ -28,8 +32,12 @@ int main(int argc, char** argv) {
         std::printf(" crt=static");
 #endif
         std::printf(" iterators=%d", _ITERATOR_DEBUG_LEVEL);
-#elif defined(__MINGW64__)
+#elif defined(__MINGW64__) || defined(__linux__)
+#ifdef __MINGW64__
         std::printf(" crt=mingw");
+#elif defined(__x86_64__) && defined(_GLIBCXX_RELEASE)
+        std::printf(" x86_64 libstdc++=%d", _GLIBCXX_RELEASE);
+#endif
 #ifdef _GLIBCXX_ASSERTIONS
         std::printf(" checked-stl");
 #endif

@@ -7,6 +7,11 @@
 #include <cstdio>
 
 namespace {
+#ifdef _WIN32
+constexpr int shutdown_write = SD_SEND;
+#else
+constexpr int shutdown_write = SHUT_WR;
+#endif
 void exercise(const char* ip) {
     REQUIRE(local::init());
     const uint16 port = local::port(ip);
@@ -175,7 +180,7 @@ TEST_CASE("[characterization][tcp] recv distinguishes a short fragment timeout a
             client.recvn(bytes.data() + 3, 2, local::ms) != 2) return false;
         idle = client.recv(bytes.data() + 5, 1, 80);
         error = co::error();
-        if (::shutdown(peer.fd, SD_SEND)) return false;
+        if (::shutdown(peer.fd, shutdown_write)) return false;
         eof = client.recv(bytes.data() + 5, 1, local::ms);
         return true;
     }));
