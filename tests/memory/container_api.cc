@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <functional>
 #include <iterator>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -16,7 +17,17 @@ TEST_CASE("[contract][memory] allocator supports plain and hinted blocks of elem
         Element(int& n, size_t x) : live(n), value(x) { ++live; }
         ~Element() { --live; }
     };
-    co::stl_allocator<Element> allocator;
+    using Allocator = co::stl_allocator<Element>;
+    using Hinted = Element* (Allocator::*)(Allocator::size_type, const void*);
+#if __cplusplus >= 201703L
+    using Plain = Element* (Allocator::*)(Allocator::size_type);
+    static_assert(std::is_same_v<decltype(static_cast<Plain>(&Allocator::allocate)), Plain>);
+    static_assert(std::is_same_v<decltype(static_cast<Hinted>(&Allocator::allocate)), Hinted>);
+#else
+    // A single signature supplies the default argument on legacy MSVC.
+    static_assert(std::is_same_v<decltype(&Allocator::allocate), Hinted>);
+#endif
+    Allocator allocator;
     int live = 0;
     for (size_t count : {1, 37}) {
         for (bool hinted : {false, true}) {

@@ -97,10 +97,31 @@ TEST_CASE("[characterization][sockets] unanswered datagram expires") {
     CHECK(local::run([] { return datagrams(true); }));
 }
 
-#ifdef _WIN32
+#ifndef _WIN32
+#include <netinet/tcp.h>
+#include <fcntl.h>
+#include <poll.h>
+#endif
+
 namespace {
+#ifdef _WIN32
+constexpr int socket_error = SOCKET_ERROR, would_block = WSAEWOULDBLOCK, reset = WSAECONNRESET;
+int last_error() { return ::WSAGetLastError(); }
+int buffer_size(int n) { return n; }
+#else
+constexpr int socket_error = -1, would_block = EWOULDBLOCK, reset = ECONNRESET;
+int last_error() { return errno; }
+// Linux accounts for bookkeeping by doubling SO_SNDBUF and SO_RCVBUF.
+int buffer_size(int n) { return 2 * n; }
+#endif
+
 int option(sock_t fd, int level, int name) {
-    int value = 0, size = sizeof value;
+    int value = 0;
+#ifdef _WIN32
+    int size = sizeof value;
+#else
+    socklen_t size = sizeof value;
+#endif
     if (::getsockopt(fd, level, name, reinterpret_cast<char*>(&value), &size)) return -1;
     if (level == SOL_SOCKET && (name == SO_SNDBUF || name == SO_RCVBUF))
         return size == sizeof value ? value : -1;
@@ -109,16 +130,35 @@ int option(sock_t fd, int level, int name) {
     return value != 0;
 }
 
+bool make_nonblocking(sock_t fd) {
+#ifdef _WIN32
+    const DWORD timeout = local::ms;
+#else
+    const timeval timeout{1, 500000};
+#endif
+    if (::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO,
+                     reinterpret_cast<const char*>(&timeout), sizeof timeout)) return false;
+    co::set_nonblock(fd);
+#ifndef _WIN32
+    const int flags = ::fcntl(fd, F_GETFL);
+    if (flags < 0 || !(flags & O_NONBLOCK)) return false;
+#endif
+    return true;
+}
+
 bool readable(sock_t fd) {
+#ifdef _WIN32
     fd_set input;
     FD_ZERO(&input);
     FD_SET(fd, &input);
     timeval limit{1, 500000};
     return ::select(0, &input, nullptr, nullptr, &limit) == 1;
-}
-}
-
+#else
+    pollfd input{fd, POLLIN, 0};
+    return ::poll(&input, 1, local::ms) == 1 && (input.revents & (POLLIN | POLLERR | POLLHUP));
 #endif
+}
+}
 
 TEST_CASE("[characterization][sockets] address insertion appends numeric endpoints in dd7760f") {
     REQUIRE(local::init());
@@ -147,14 +187,18 @@ TEST_CASE("[contract][sockets] read and write events have distinct bit values") 
     CHECK((read_event & write_event) == 0);
 }
 
-#ifdef _WIN32
 TEST_CASE("[contract][sockets] listener reports the client endpoint and respects an exclusive bind") {
     REQUIRE(local::init());
     Socket reserved(co::tcp_socket());
     REQUIRE(reserved.fd != local::invalid);
+#ifdef _WIN32
     const int on = 1;
     REQUIRE(::setsockopt(reserved.fd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
                          reinterpret_cast<const char*>(&on), sizeof on) == 0);
+#else
+    // A socket without SO_REUSEADDR reserves the local address on Linux.
+    REQUIRE(option(reserved.fd, SOL_SOCKET, SO_REUSEADDR) == 0);
+#endif
     REQUIRE(reserved.bind_here());
     auto port = local::bound_port(reserved.fd);
     REQUIRE(port != 0);
@@ -201,13 +245,13 @@ TEST_CASE("[contract][sockets] native socket options reflect each TCP setter") {
     REQUIRE(original >= 0);
     for (int n : {16384, 32768}) {
         co::set_send_buffer_size(fd, n);
-        CHECK(option(fd, SOL_SOCKET, SO_SNDBUF) == n);
+        CHECK(option(fd, SOL_SOCKET, SO_SNDBUF) == buffer_size(n));
         CHECK(option(fd, SOL_SOCKET, SO_RCVBUF) == original);
     }
     for (int n : {24576, 49152}) {
         co::set_recv_buffer_size(fd, n);
-        CHECK(option(fd, SOL_SOCKET, SO_RCVBUF) == n);
-        CHECK(option(fd, SOL_SOCKET, SO_SNDBUF) == 32768);
+        CHECK(option(fd, SOL_SOCKET, SO_RCVBUF) == buffer_size(n));
+        CHECK(option(fd, SOL_SOCKET, SO_SNDBUF) == buffer_size(32768));
     }
 }
 
@@ -224,17 +268,14 @@ TEST_CASE("[contract][sockets] native blocking socket becomes nonblocking before
             !readable(listener.fd)) return false;
         Socket peer(::accept(listener.fd, nullptr, nullptr));
         if (peer.fd == local::invalid) return false;
-        const DWORD timeout = local::ms;
-        if (::setsockopt(peer.fd, SOL_SOCKET, SO_RCVTIMEO,
-                         reinterpret_cast<const char*>(&timeout), sizeof timeout)) return false;
-        co::set_nonblock(peer.fd);
+        if (!make_nonblocking(peer.fd)) return false;
         idle = ::recv(peer.fd, &byte, 1, 0);
-        error = ::WSAGetLastError();
+        error = last_error();
         return co::send(client.fd, "X", 1, local::ms) == 1 && readable(peer.fd) &&
                ::recv(peer.fd, &byte, 1, 0) == 1;
     }));
-    CHECK(idle == SOCKET_ERROR);
-    CHECK(error == WSAEWOULDBLOCK);
+    CHECK(idle == socket_error);
+    CHECK(error == would_block);
     CHECK(byte == 'X');
 }
 
@@ -250,17 +291,15 @@ TEST_CASE("[contract][sockets] abortive close resets the peer with and without a
                 if (!readable(peer)) return false;
                 char byte;
                 received = ::recv(peer, &byte, 1, 0);
-                error = ::WSAGetLastError();
+                error = last_error();
                 return true;
             });
         }));
         CHECK(status == 0);
-        CHECK(received == SOCKET_ERROR);
-        CHECK(error == WSAECONNRESET);
+        CHECK(received == socket_error);
+        CHECK(error == reset);
     }
 }
-
-#endif
 
 namespace {
 using Event = co::io_event;
@@ -324,6 +363,77 @@ TEST_CASE("[characterization][sockets] idle event expires before a fresh TCP exc
         });
     }));
 }
+
+#ifdef __linux__
+namespace {
+enum class Removal { none, direction, descriptor };
+
+bool epoll_read(Removal removal) {
+    return stream([&](Socket& sender, sock_t peer) {
+        co::add_io_event(peer, co::ev_read);
+        if (removal == Removal::direction) co::del_io_event(peer, co::ev_read);
+        if (removal == Removal::descriptor) co::del_io_event(peer);
+        // A single scheduler runs the sender only after the reader yields.
+        co::wait_group done(1);
+        auto sent = std::make_shared<int>(0);
+        co::go([fd = sender.fd, sent, done] {
+            *sent = co::send(fd, "R", 1, local::ms);
+            done.done();
+        });
+        const bool removed = removal != Removal::none;
+        co::add_timer(removed ? 100 : local::ms);
+        co::yield();
+        const bool expired = co::timeout();
+        if (!removed) co::del_io_event(peer);
+        const bool sent_before_wake = *sent == 1;
+        done.wait();
+        if (expired != removed || !sent_before_wake) return false;
+        if (removed) {
+            // The first wait timed out. The data must still be queued.
+            co::add_io_event(peer, co::ev_read);
+            co::add_timer(local::ms);
+            co::yield();
+            const bool missed = co::timeout();
+            co::del_io_event(peer);
+            if (missed) return false;
+        }
+        char byte = 0;
+        return ::recv(peer, &byte, 1, MSG_DONTWAIT) == 1 && byte == 'R';
+    });
+}
+}
+
+TEST_CASE("[characterization][sockets] epoll wakes the registered reader in da8f57a") {
+    REQUIRE(local::init());
+    CHECK(local::run([] { return epoll_read(Removal::none); }));
+}
+
+TEST_CASE("[characterization][sockets] epoll directional deletion leaves the byte queued in da8f57a") {
+    REQUIRE(local::init());
+    CHECK(local::run([] { return epoll_read(Removal::direction); }));
+}
+
+TEST_CASE("[characterization][sockets] epoll descriptor deletion leaves the byte queued in da8f57a") {
+    REQUIRE(local::init());
+    CHECK(local::run([] { return epoll_read(Removal::descriptor); }));
+}
+
+TEST_CASE("[characterization][sockets] epoll wakes a writable stream in da8f57a") {
+    REQUIRE(local::init());
+    CHECK(local::run([] {
+        return stream([](Socket& sender, sock_t peer) {
+            co::add_io_event(sender.fd, co::ev_write);
+            co::add_timer(local::ms);
+            co::yield();
+            const bool expired = co::timeout();
+            co::del_io_event(sender.fd, co::ev_write);
+            char byte = 0;
+            return !expired && ::send(sender.fd, "W", 1, MSG_DONTWAIT) == 1 &&
+                   co::recv(peer, &byte, 1, local::ms) == 1 && byte == 'W';
+        });
+    }));
+}
+#endif
 
 #ifdef _WIN32
 TEST_CASE("[contract][sockets] IOCP event constructors support connect and datagram buffers") {

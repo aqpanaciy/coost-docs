@@ -10,7 +10,7 @@ void check_pair(const wchar_t* mode, const char* diagnostic) {
     CHECK(contents("diagnostic.txt") == "completed\n");
     REQUIRE(std::filesystem::remove("diagnostic.txt"));
 
-    REQUIRE(run_child(probe, (std::wstring(mode) + L" fail").c_str()) == DWORD(-1));
+    REQUIRE(run_child(probe, (std::wstring(mode) + L" fail").c_str()) == fatal_status);
     const auto text = contents("diagnostic.txt");
     CHECK(text.find(diagnostic) != std::string::npos);
     CHECK(text.find("completed") == std::string::npos);
@@ -18,7 +18,7 @@ void check_pair(const wchar_t* mode, const char* diagnostic) {
 }
 
 TEST_CASE("[characterization][diagnostics] fatal terminates before the next statement in dd7760f") {
-    REQUIRE(run_child(L"system_probe.exe", L"fatal") == DWORD(-1));
+    REQUIRE(run_child(L"system_probe.exe", L"fatal") == fatal_status);
     const auto text = contents("diagnostic.txt");
     CHECK(text.find("fatal error! probe-fatal-155") != std::string::npos);
     CHECK(text.find("unexpected return") == std::string::npos);

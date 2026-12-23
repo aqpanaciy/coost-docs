@@ -8,8 +8,14 @@
 #include <string>
 #include <utility>
 #include <vector>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <cerrno>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 namespace {
 namespace io = std::filesystem;
@@ -123,11 +129,23 @@ TEST_CASE("[contract][files] file move transfers the cursor and releases the han
         CHECK(std::string(owner->path()) == "cursor.bin");
         CHECK(owner->read(3) == std::string("\0CD", 3));
     }
+#ifdef _WIN32
     // Zero sharing denies access if the previous reader still owns a handle.
     HANDLE handle = CreateFileW(L"cursor.bin", GENERIC_READ, 0, nullptr,
                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     REQUIRE(handle != INVALID_HANDLE_VALUE);
     REQUIRE(CloseHandle(handle) != 0);
+#else
+    // Unlinking an open file succeeds on Linux. Inspect live descriptors instead.
+    bool held = false;
+    for (const auto& entry : io::directory_iterator("/proc/self/fd")) {
+        std::error_code ec;
+        if (io::equivalent(entry.path(), "cursor.bin", ec)) held = true;
+        if (ec) FAIL("Cannot inspect an open file descriptor");
+    }
+    REQUIRE_FALSE(held);
+    REQUIRE(io::is_regular_file("cursor.bin"));
+#endif
     REQUIRE(io::remove("cursor.bin"));
 }
 

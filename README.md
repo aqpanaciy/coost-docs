@@ -71,7 +71,7 @@ git -C ../coost status --short
 
 The reference revision is `da8f57aaa8426134710830d42407de62d3b5773f` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
-## Linux x86-64 smoke build
+## Linux x86-64 builds
 
 The reference environment is Ubuntu 26.04.1 LTS on WSL 2, GCC 15.2.0 and Clang 21.1.8
 with libstdc++ 15 headers, xmake 3.0.7, PowerShell 7.7.1 and Git 2.53.0.
@@ -101,31 +101,50 @@ cd coost-docs
 git -C ../coost checkout --detach "$(cat scripts/coost.rev)"
 ```
 
-From `coost-docs`, run each configuration in a separate PowerShell process.
-Use `-Jobs 2` to limit parallel compilation on smaller machines.
+From `coost-docs`, run as an unprivileged user with a writable filesystem
+that supports symbolic links and POSIX permissions. The suite also uses
+`/proc/self/fd`, a pseudoterminal and IPv4 and IPv6 loopback. Use `-Jobs 2` on
+smaller machines. Start a new PowerShell process for each configuration.
 
 ```bash
 set -e
 export PATH="$PWD/../coost-project/pwsh-7.7.1:/usr/local/bin:/usr/bin:/bin"
+ulimit -c 0  # Diagnostic fixtures deliberately trigger SIGABRT.
 for compiler in gcc clang; do
     for mode in release debug; do
-        pwsh -NoProfile -File scripts/linux.ps1 -Toolchain "$compiler" -Mode "$mode"
+        pwsh -NoProfile -File scripts/linux.ps1 -Toolchain "$compiler" -Mode "$mode" -Full
     done
 done
+python3 -B scripts/compare_linux.py
 ```
 
-Each run builds the library, generator, both schema headers, all listings and
-the Linux test binary. It checks the compiler, architecture, C++17 and mode
-against the binaries and verifies that a wrong mode and revision are rejected.
-It exercises `hello_example`, the generated orders service on loopback, one
-binary string test and the runner's failure and isolation probes.
+Each configuration builds the library, generator, both schema headers, all
+listings and the test binary. The runner checks the actual compiler, target,
+C++17 and mode and rejects mismatched modes and revisions. Without `-Full`,
+it runs only the runner probes, `hello_example`, the generated orders service
+and one string test. Smoke reports go to `smoke/` under the configuration.
 
-Look under `../coost-project/build/linux/<compiler>/<mode>/reports/`.
-`build.json` records the build identity and `catalog.txt` lists discovered tests.
-`summary.json` and `unit-tests.xml` cover only the selected smoke test. The
-intentional failures in `probes/` exercise the runner. Windows process and
-filesystem fixtures listed in [xmake.lua](xmake.lua) and Windows-only socket
-cases are outside this Linux build. Use Windows for full release verification.
+Full reports are in `../coost-project/build/linux/<compiler>/<mode>/reports/`.
+`summary.json` and `unit-tests.xml` cover the whole active catalog, including
+slow tests. The two additional passes in `repeat-2/` and `repeat-3/` cover
+network, concurrency and system checks. Intentional failures in `probes/`
+exercise the runner. `listings/` includes the two price overrides and
+`terminal.json` records stderr sent to a file, pipe and pseudoterminal.
+
+The Linux projection in [linux_fixtures.py](scripts/linux_fixtures.py) keeps
+the Windows inventory keys for comparison. The two overlapped IOCP constructors
+are Windows-only. Linux tests exercise epoll read and write readiness and both
+deletion calls separately. Only the allocator overloads selected by the
+compiler's `__cplusplus` count as applicable. See `platform.json`,
+`coverage.csv`, `overloads.csv` and `scenarios.csv` in each report directory.
+
+The comparison writes `../coost-project/build/linux/comparison.json`. To include
+Windows, supply the two Release report directories from the same revisions in
+MinGW-w64 and MSVC order. Each must include the individual listing records.
+
+```bash
+python3 -B scripts/compare_linux.py --windows "$MINGW_REPORTS" "$MSVC_REPORTS"
+```
 
 ## Build on Windows x64
 

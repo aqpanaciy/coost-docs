@@ -11,17 +11,31 @@
 #include <string>
 #include <thread>
 #include <type_traits>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <cerrno>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 TEST_CASE("[characterization][system] homedir uses the child profile or an empty path in dd7760f") {
     // Only the isolated test process sees this synthetic profile.
+#ifdef _WIN32
     REQUIRE(SetEnvironmentVariableW(L"USERPROFILE", L"C:\\Test Users\\Reader"));
     CHECK(os::homedir() == "C:/Test Users/Reader");
     REQUIRE(SetEnvironmentVariableW(L"USERPROFILE", nullptr));
     CHECK(os::homedir().empty());
+#else
+    REQUIRE(::setenv("HOME", "/tmp/Test Users/Reader", 1) == 0);
+    CHECK(os::homedir() == "/tmp/Test Users/Reader");
+    REQUIRE(::unsetenv("HOME") == 0);
+    CHECK(os::homedir().empty());
+#endif
 }
 
+#ifdef _WIN32
 TEST_CASE("[contract][system] processor count and page bytes match Windows") {
     SYSTEM_INFO info{};
     GetSystemInfo(&info);
@@ -32,6 +46,16 @@ TEST_CASE("[contract][system] processor count and page bytes match Windows") {
     CHECK(bytes > 0);
     CHECK(bytes == info.dwPageSize);
 }
+#else
+TEST_CASE("[contract][system] processor count and page bytes match sysconf") {
+    const auto cpus = os::cpunum();
+    const auto bytes = os::pagesize();
+    CHECK(cpus > 0);
+    CHECK(cpus == ::sysconf(_SC_NPROCESSORS_ONLN));
+    CHECK(bytes > 0);
+    CHECK(bytes == static_cast<size_t>(::sysconf(_SC_PAGESIZE)));
+}
+#endif
 
 namespace {
 void first_handler(int) {}
@@ -63,33 +87,58 @@ TEST_CASE("[characterization][system] string commands report launch even for exi
     CHECK(read("ready.txt") == "ready");
 
     // Establish the interpreter's actual exit status before testing the wrapper.
+#ifdef _WIN32
     const co::string failure("echo reached>failure.txt& exit /b 7");
     REQUIRE(std::system(failure.c_str()) == 7);
     REQUIRE(read("failure.txt") == "reached");
     REQUIRE(DeleteFileW(L"failure.txt"));
+#else
+    const co::string failure("echo reached>failure.txt; exit 7");
+    const int status = std::system(failure.c_str());
+    REQUIRE(WIFEXITED(status));
+    REQUIRE(WEXITSTATUS(status) == 7);
+    REQUIRE(read("failure.txt") == "reached");
+    REQUIRE(::unlink("failure.txt") == 0);
+#endif
     CHECK(os::system(failure));
     CHECK(read("failure.txt") == "reached");
 }
 
 TEST_CASE("[contract][system] current error and message are local to each native thread") {
     struct Sample {
-        DWORD native = 0;
+        unsigned long native = 0;
         int code = 0;
         std::string text;
     } results[2];
+#ifdef _WIN32
     const int codes[] = {ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED};
+#else
+    const int codes[] = {ENOENT, EACCES};
+#endif
     std::atomic<int> ready{0};
     static_assert(std::atomic<int>::is_always_lock_free);
     auto worker = [&](int i) {
+#ifdef _WIN32
         const DWORD saved = GetLastError();
+#else
+        const int saved = errno;
+#endif
         co::error(codes[i]);
         // No OS calls or test framework assertions while the errors are live.
         ready.fetch_add(1);
         while (ready.load() != 2) {}
+#ifdef _WIN32
         results[i].native = GetLastError();
+#else
+        results[i].native = errno;
+#endif
         results[i].code = co::error();
         results[i].text = co::strerror();
+#ifdef _WIN32
         SetLastError(saved);
+#else
+        errno = saved;
+#endif
     };
     std::thread a(worker, 0), b(worker, 1);
     a.join();
@@ -97,7 +146,7 @@ TEST_CASE("[contract][system] current error and message are local to each native
     for (int i = 0; i < 2; ++i) {
         CAPTURE(i);
         const std::string expected = co::strerror(codes[i]);
-        CHECK(results[i].native == static_cast<DWORD>(codes[i]));
+        CHECK(results[i].native == static_cast<unsigned long>(codes[i]));
         CHECK(results[i].code == codes[i]);
         CHECK_FALSE(expected.empty());
         CHECK(results[i].text == expected);

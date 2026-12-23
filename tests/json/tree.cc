@@ -63,7 +63,11 @@ TEST_CASE("[contract][json] int32 conversion accepts numbers text and flags") {
     CHECK(json::any(nullptr).as_int32() == 0);
 }
 
+#ifdef _WIN32
 TEST_CASE("[characterization][json] maximum uint64 uses signed storage on Windows") {
+#else
+TEST_CASE("[characterization][json] maximum uint64 uses signed storage on Linux") {
+#endif
     const json::any value((std::numeric_limits<uint64>::max)());
     REQUIRE(value.type() == json::any::t_int);
     CHECK(value.as_int64() == -1);

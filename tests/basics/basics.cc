@@ -31,7 +31,7 @@ TEST_CASE("[contract][basics] architecture matches the target") {
 #else
 #error Expected exactly one architecture macro
 #endif
-#ifdef _WIN64
+#if defined(_WIN64) || (defined(__linux__) && defined(__x86_64__))
     CHECK(sizeof(void*) == 8);
     CHECK(sizeof(size_t) == 8);
 #endif

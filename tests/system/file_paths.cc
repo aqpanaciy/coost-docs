@@ -6,8 +6,14 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 namespace {
 namespace io = std::filesystem;
@@ -72,8 +78,8 @@ void check_tree(const Path& name, const io::path& root) {
 }
 
 TEST_CASE("[contract][files] UTF-8 paths distinguish absent entries from files and directories") {
-    const io::path folder(L"\u0430\u0440\u0445\u0438\u0432");
-    const auto file = folder / L"\u6570\u636e.bin";
+    const auto folder = io::u8path(u8"\u0430\u0440\u0445\u0438\u0432");
+    const auto file = folder / io::u8path(u8"\u6570\u636e.bin");
     REQUIRE(io::create_directory(folder));
     check_kind(folder);
     check_kind(file);
@@ -84,14 +90,19 @@ TEST_CASE("[contract][files] UTF-8 paths distinguish absent entries from files a
     REQUIRE(io::remove(folder));
 }
 
+#ifdef _WIN32
 TEST_CASE("[characterization][files] sizes and modification ticks match Windows in dd7760f") {
-    const io::path file(L"\u0434\u0430\u043d\u043d\u044b\u0435.bin");
+#else
+TEST_CASE("[characterization][files] sizes and modification seconds match stat in da8f57a") {
+#endif
+    const auto file = io::u8path(u8"\u0434\u0430\u043d\u043d\u044b\u0435.bin");
     REQUIRE_FALSE(io::exists(file));
     check_metadata(file, -1, -1);
     for (const auto& bytes : {std::string(), std::string("A\0B\xff", 4)}) {
         make_file(file, bytes);
         // Keep modification time distinct from creation time. Read back the
         // actual stored ticks instead of assuming a filesystem resolution.
+#ifdef _WIN32
         HANDLE h = CreateFileW(file.c_str(), FILE_WRITE_ATTRIBUTES, 0, nullptr,
                                OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
         REQUIRE(h != INVALID_HANDLE_VALUE);
@@ -104,6 +115,14 @@ TEST_CASE("[characterization][files] sizes and modification ticks match Windows 
         const auto size = (std::int64_t(data.nFileSizeHigh) << 32) | data.nFileSizeLow;
         const auto& time = data.ftLastWriteTime;
         const auto ticks = (std::int64_t(time.dwHighDateTime) << 32) | time.dwLowDateTime;
+#else
+        const timespec stamp[] = {{0, UTIME_OMIT}, {1670000000, 123456789}};
+        REQUIRE(::utimensat(AT_FDCWD, file.c_str(), stamp, 0) == 0);
+        struct stat data{};
+        REQUIRE(::stat(file.c_str(), &data) == 0);
+        const auto size = data.st_size;
+        const auto ticks = data.st_mtime;
+#endif
         REQUIRE(size == static_cast<std::int64_t>(bytes.size()));
         check_metadata(file, size, ticks);
         REQUIRE(io::remove(file));

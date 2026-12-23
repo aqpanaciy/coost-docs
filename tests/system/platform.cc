@@ -12,8 +12,14 @@
 #include <filesystem>
 #include <fstream>
 #include <thread>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <cerrno>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 TEST_CASE("[contract][files] normalized components preserve the root") {
     CHECK(path::clean("") == ".");
@@ -42,12 +48,20 @@ TEST_CASE("[contract][files] binary file survives rename and cleanup") {
     CHECK_FALSE(fs::exists("store"));
 }
 
+#ifdef _WIN32
 TEST_CASE("[characterization][files] missing file preserves the Windows error code") {
+#else
+TEST_CASE("[characterization][files] missing file preserves ENOENT") {
+#endif
     fs::file file;
     const bool opened = file.open("missing.bin", 'r');
     const int code = co::error();
     CHECK_FALSE(opened);
+#ifdef _WIN32
     CHECK(code == ERROR_FILE_NOT_FOUND);
+#else
+    CHECK(code == ENOENT);
+#endif
     CHECK(*co::strerror(code) != '\0');
     CHECK(fs::fsize("missing.bin") == -1);
     CHECK(fs::mtime("missing.bin") == -1);
@@ -55,6 +69,7 @@ TEST_CASE("[characterization][files] missing file preserves the Windows error co
 
 namespace {
 void check_link(const wchar_t* path) {
+#ifdef _WIN32
     // MinGW can report false from is_symlink. Query the entry itself on Windows.
     WIN32_FIND_DATAW entry{};
     const HANDLE search = FindFirstFileW(path, &entry);
@@ -62,6 +77,11 @@ void check_link(const wchar_t* path) {
     CHECK(FindClose(search) != 0);
     REQUIRE((entry.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0);
     CHECK(entry.dwReserved0 == IO_REPARSE_TAG_SYMLINK);
+#else
+    const auto link = std::filesystem::path(path);
+    REQUIRE(std::filesystem::is_symlink(link));
+    CHECK(std::filesystem::read_symlink(link) == "source");
+#endif
     std::string contents;
     std::ifstream(std::filesystem::path(path)) >> contents;
     CHECK(contents == "target");
@@ -81,10 +101,12 @@ TEST_CASE("[contract][files] symbolic link points to a separate file") {
     defer(fs::rm("source"));
     const bool linked = fs::symlink("source", "link");
     const int code = co::error();
+#ifdef _WIN32
     if (!linked && code == ERROR_PRIVILEGE_NOT_HELD) {
         std::puts("SKIP: Windows 1314 (ERROR_PRIVILEGE_NOT_HELD)");
         return;
     }
+#endif
     CAPTURE(code);
     REQUIRE(linked);
     check_link(L"link");
@@ -103,16 +125,44 @@ TEST_CASE("[contract][files] symbolic link points to a separate file") {
     CHECK(std::filesystem::file_size("source") == 6);
 }
 
+#ifdef _WIN32
 TEST_CASE("[contract][system] process identity and paths agree with Windows") {
+#else
+TEST_CASE("[contract][system] process identity and paths agree with Linux") {
+#endif
     namespace io = std::filesystem;
+#ifdef _WIN32
     CHECK(os::pid() == static_cast<int>(GetCurrentProcessId()));
+#else
+    CHECK(os::pid() == ::getpid());
+#endif
     CHECK(io::equivalent(io::current_path(), io::u8path(os::cwd().c_str())));
     const auto exe = io::u8path(os::exepath().c_str());
     CHECK(io::is_regular_file(exe));
+#ifdef _WIN32
     CHECK(exe.filename() == "api_tests.exe");
+#else
+    CHECK(exe.filename() == "api_tests");
+#endif
     CHECK(exe.filename() == io::u8path(os::exename().c_str()));
     CHECK(io::equivalent(exe.parent_path(), io::u8path(os::exedir().c_str())));
 }
+
+#ifdef __linux__
+TEST_CASE("[contract][files] mode bits deny and restore file reads") {
+    std::ofstream("private") << "ok";
+    REQUIRE(::chmod("private", 0000) == 0);
+    defer(::chmod("private", 0600));
+    fs::file file;
+    const bool opened = file.open("private", 'r');
+    const int code = co::error();
+    CHECK_FALSE(opened);
+    CHECK(code == EACCES);
+    REQUIRE(::chmod("private", 0600) == 0);
+    REQUIRE(file.open("private", 'r'));
+    CHECK(file.read(2) == "ok");
+}
+#endif
 
 TEST_CASE("[contract][system] environment changes are reversible") {
     const char* key = "COOST_DOCS_STAGE5_CHILD";
@@ -175,7 +225,11 @@ TEST_CASE("[characterization][files] missing parent prevents creation and rename
     const bool created = file.open("absent/new.bin", 'w');
     const int code = co::error();
     CHECK_FALSE(created);
+#ifdef _WIN32
     CHECK(code == ERROR_PATH_NOT_FOUND);
+#else
+    CHECK(code == ENOENT);
+#endif
     CHECK_FALSE(fs::mv("original.bin", "absent/new.bin"));
     CHECK_FALSE(std::filesystem::exists("absent"));
     std::string contents;

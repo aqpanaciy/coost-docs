@@ -13,7 +13,11 @@ int main(int argc, char** argv) {
     if (argc == 3) {
         const auto mode = argv[1];
         // Keep generated configuration in the isolated working directory.
+#ifdef _WIN32
         char program[] = "probe.exe";
+#else
+        char program[] = "probe";
+#endif
         char* args[] = {program, argv[2], nullptr};
         if (std::strcmp(mode, "shown") == 0 || std::strcmp(mode, "hidden") == 0 ||
             std::strcmp(mode, "restored") == 0) {

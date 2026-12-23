@@ -34,7 +34,7 @@ function Read-CoverageIndex($Catalog, $Path = 'coverage/api.csv') {
 
 . "$PSScriptRoot/scenarios.ps1"
 
-function Write-CoverageReport($Index, $Results, $Directory) {
+function Write-CoverageReport($Index, $Results, $Directory, $OverloadPath = 'coverage/overloads.csv') {
     $outcomes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($result in $Results) { $outcomes[$result.Name] = $result.Status }
     $revision = (Select-String '^:coost-revision: (.+)' docs/ru/book.adoc).Matches[0].Groups[1].Value
@@ -45,11 +45,14 @@ function Write-CoverageReport($Index, $Results, $Directory) {
         if (git -C ../coost status --porcelain) { $checkout += ' (modified)' }
     }
 
-    $buildInfo = Invoke-Isolated "$build/bin/api_tests.exe" @('--build-info')
+    $exe = if ($IsLinux) { "$build/bin/api_tests" } else { "$build/bin/api_tests.exe" }
+    $buildInfo = Invoke-Isolated $exe @('--build-info')
     if ($buildInfo.Exit -or $buildInfo.Timeout) { throw 'Cannot determine test toolchain' }
     $info = $buildInfo.Out
     $platform = if ($info.StartsWith('MSVC ')) { 'windows-msvc-x64' }
         elseif ($info.StartsWith('MinGW-w64 ')) { 'windows-mingw-x86_64' }
+        elseif ($info.StartsWith('GCC ')) { 'linux-gcc-x86_64' }
+        elseif ($info.StartsWith('Clang ')) { 'linux-clang-x86_64' }
         else { throw "Unsupported build: $info" }
     if ($info -notmatch '__cplusplus=(\d+)') { throw "Missing __cplusplus in $info" }
     $cpp17 = [long]$Matches[1] -ge 201703
@@ -68,9 +71,10 @@ function Write-CoverageReport($Index, $Results, $Directory) {
         $copy | Select-Object *, @{n='Result';e={$state}}
     }
     $mapped | Export-Csv "$Directory/coverage.csv"
-    $overloads = foreach ($link in Import-Csv coverage/overloads.csv) {
+    $overloads = foreach ($link in Import-Csv $OverloadPath) {
         $target = $targets["$($link.Header):$($link.Line)"]
-        $status = if ($target -and (($target -eq 'cplusplus17') -ne $cpp17)) { 'not-applicable' }
+        $status = if ($IsLinux -and $link.Header -eq 'sock.h' -and $link.Line -in '85','88') { 'not-applicable' }
+            elseif ($target -and (($target -eq 'cplusplus17') -ne $cpp17)) { 'not-applicable' }
             elseif ($outcomes.ContainsKey($link.Test)) { $outcomes[$link.Test] }
             else { 'not-run' }
         $link | Select-Object *, @{n='Result';e={$status}}

@@ -119,19 +119,12 @@ target("api_tests")
     add_deps("record_header")
     add_files("service/*.cc")
     add_includedirs("snippets/network", "service")
-    add_deps("system_probe", "palette_example", "checks_example", "assembly_example", {inherit = false})
+    add_deps("bright_example", "system_probe", "palette_example", "checks_example", "assembly_example", {inherit = false})
     add_defines('DOCS_BUILD="$(plat)-$(arch)-$(mode)"')
     set_kind("binary")
     add_deps("libco")
     add_includedirs(path.join(work, "include"))
     add_files("tests/**.cc")
-    if is_plat("linux") then
-        -- These fixtures use Windows handles or the CreateProcess helper.
-        remove_files("tests/system/file_paths.cc", "tests/system/file_owners.cc",
-                     "tests/system/native.cc", "tests/system/platform.cc",
-                     "tests/system/configuration.cc", "tests/system/diagnostics.cc",
-                     "tests/system/process.cc", "tests/tools/programs.cc")
-    end
 target_end()
 
 if is_mode("debug") then

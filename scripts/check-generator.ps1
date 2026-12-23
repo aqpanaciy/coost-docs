@@ -3,7 +3,7 @@
 param([Parameter(Mandatory)][string]$Build)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/test-runner.ps1"
-$tool = "$Build/bin/gen.exe"
+$tool = if ($IsWindows) { "$Build/bin/gen.exe" } else { "$Build/bin/gen" }
 $schemaDir = New-Item -ItemType Directory (Join-Path $env:TEMP ([guid]::NewGuid().ToString('N')))
 $schema = Join-Path $schemaDir 'sample.proto'
 $missing = Invoke-Isolated $tool @($schema)
