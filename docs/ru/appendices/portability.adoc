@@ -161,9 +161,11 @@ python3 -B scripts/compare_linux.py
 результаты отдельно в `smoke/`.
 
 Границы проверки для coost `{coost-revision}` задают отчёты Windows x64
-(MinGW-w64 GCC 16.2.0 и MSVC 19.52, Release) и Ubuntu 26.04.1 LTS
+(MinGW-w64 GCC 16.2.0 и MSVC 19.52, Release и Debug) и Ubuntu 26.04.1 LTS
 в WSL 2 (GCC 15.2.0 и Clang 21.1.8, Release и Debug, заголовки
 libstdc++ 15). Использованы xmake 3.1.2 в Windows и 3.0.7 в Ubuntu.
+В архив книги входят отчёты Windows Release. Отчёты остальных сборок
+доступны в артефактах соответствующего запуска GitHub Actions.
 Эти прогоны не подтверждают работу с libc++, на x86, ARM, macOS
 или в других дистрибутивах Linux.
 

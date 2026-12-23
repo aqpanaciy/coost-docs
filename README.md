@@ -42,7 +42,7 @@ The [network chapter](docs/ru/chapters/network.adoc) takes a request from a leng
 
 The [developer tools chapter](docs/ru/chapters/tools.adoc) covers test selection and benchmarking. Find examples by [symbol or header](docs/ru/appendices/reference.adoc).
 
-For more hands-on practice, [coost-examples v0.1.3](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.3) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
+For more hands-on practice, [coost-examples v0.1.4](https://github.com/aqpanaciy/coost-examples/releases/tag/v0.1.4) offers several dozen runnable C++17 examples covering strings, JSON, coroutines, networking, RPC and benchmarking. The catalog and this checkout both pin coost `a9f4d39`. You can build the examples with xmake on Windows using MinGW-w64 or MSVC.
 
 ## License
 
@@ -69,7 +69,7 @@ git -C ../coost rev-parse HEAD
 git -C ../coost status --short
 ```
 
-The reference revision is `da8f57aaa8426134710830d42407de62d3b5773f` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
+The reference revision is `a9f4d39282e74dd9e7f0da972a4ca77518ddd963` (35 public headers under `include/co`). Record any local differences when interpreting results. Use a separate clean checkout when reproducing a release.
 
 ## Linux x86-64 builds
 
@@ -482,7 +482,7 @@ Set `$src` to the indicated file. To select a second variant, set `$defs`
 to an array such as `@('-DCOOST_DOCS_NPOS_ADDRESS')`. After a successful
 build run `& "$dir/probe.exe"` and inspect `$LASTEXITCODE`. The observations
 below describe the previous revision `dd7760f` with GCC 16.2.0 and MSVC 19.52.
-On `da8f57a` every variant must build and exit 0 on both compilers.
+On `a9f4d39` every variant must build and exit 0 on both compilers.
 Run `xmake verify --group=regression` for the permanent checks.
 
 - [npos](scripts/npos_probe.cc) checks the copied value by default (exit 0).

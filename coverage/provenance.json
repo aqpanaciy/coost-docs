@@ -2,7 +2,7 @@
   "origin": "c64b156ef56ed67b67099875c90bfe930849b7b9",
   "baseline": "2d7fdc8357855067b0f856b16262e60f6d191755",
   "baselineCoost": "dd7760f52268083d7bc876d22e754902f8e3460f",
-  "coost": "da8f57aaa8426134710830d42407de62d3b5773f",
+  "coost": "a9f4d39282e74dd9e7f0da972a4ca77518ddd963",
   "baselineKeys": {
     "inventory": {
       "count": 1481,
@@ -74,6 +74,7 @@
     "include/co/unitest.h": "3141b8e19287b75070c037ebfbdd02f1169d448866c41851997bac4b35fe2320"
   },
   "addedTests": [
+    "[regression][random] independent samples satisfy the public contract in a9f4d39",
     "[contract][sockets] IO events own one nontransferable wait",
     "[characterization][sockets] idle event expires before a fresh TCP exchange in da8f57a",
     "[contract][sockets] IOCP event constructors support connect and datagram buffers",

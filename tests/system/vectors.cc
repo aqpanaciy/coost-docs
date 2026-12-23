@@ -10,6 +10,7 @@
 #include <array>
 #include <cstring>
 #include <string>
+#include <thread>
 
 namespace {
 const unsigned char binary[] = {0, 255, 1};
@@ -162,5 +163,31 @@ TEST_CASE("[contract][random] unseeded 64 bit samples survive decimal conversion
         co::string decimal;
         decimal << sample;
         CHECK(decimal == std::to_string(sample));
+    }
+}
+
+TEST_CASE("[regression][random] independent samples satisfy the public contract in a9f4d39") {
+    struct Result {
+        uint32 number;
+        std::string text;
+    };
+    std::array<Result, 3> samples{};
+    auto collect = [&](size_t i) {
+        samples[i].number = co::rand();
+        const auto text = co::randstr("D-F", 23);
+        samples[i].text.assign(text.data(), text.size());
+    };
+    std::thread first(collect, 0);
+    std::thread second(collect, 1);
+    collect(2);
+    first.join();
+    second.join();
+
+    for (const auto& sample : samples) {
+        CHECK(sample.number > 0);
+        CHECK(sample.number < 2147483647u);
+        CHECK(sample.text.size() == 23);
+        CHECK(std::all_of(sample.text.begin(), sample.text.end(),
+                          [](char c) { return c >= 'D' && c <= 'F'; }));
     }
 }
