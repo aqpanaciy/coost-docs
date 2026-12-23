@@ -18,13 +18,18 @@ permissions:
 
 jobs:
   verify:
-    name: Windows x64 / ${{ matrix.toolchain }}
-    runs-on: windows-2025
+    name: ${{ matrix.profile.os }} x64 / ${{ matrix.profile.tool }} / ${{ matrix.mode }}
+    runs-on: ${{ matrix.profile.image }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        toolchain: [mingw, msvc]
+        mode: [release, debug]
+        profile:
+          - {os: windows, image: windows-2025, tool: mingw}
+          - {os: windows, image: windows-2025, tool: msvc}
+          - {os: linux, image: ubuntu-24.04, tool: gcc}
+          - {os: linux, image: ubuntu-24.04, tool: clang}
     defaults:
       run:
         shell: pwsh
@@ -49,7 +54,7 @@ jobs:
         with:
           xmake-version: '3.1.2'
       - name: Install w64devkit
-        if: matrix.toolchain == 'mingw'
+        if: matrix.profile.tool == 'mingw'
         run: |
           $file = "$env:RUNNER_TEMP/w64devkit.7z.exe"
           Invoke-WebRequest https://github.com/skeeto/w64devkit/releases/download/v2.11.0/w64devkit-x64-2.11.0.7z.exe -OutFile $file
@@ -58,32 +63,84 @@ jobs:
           if ($LASTEXITCODE) { throw 'Extraction failed' }
           "$env:RUNNER_TEMP/w64devkit/bin" >> $env:GITHUB_PATH
       - name: Install locked dependencies
+        if: runner.os == 'Windows' && matrix.mode == 'release'
         run: ./scripts/setup.ps1
       - name: Build, test and render
-        run: ./scripts/release.ps1 -Toolchain ${{ matrix.toolchain }}
-      - name: Verify Debug against Release
-        run: ./scripts/diagnostics.ps1 -Toolchain ${{ matrix.toolchain }} -Work ../coost-project/build/debug-job
+        if: runner.os == 'Windows' && matrix.mode == 'release'
+        run: ./scripts/release.ps1 -Toolchain ${{ matrix.profile.tool }}
+      - name: Verify Windows Debug
+        if: runner.os == 'Windows' && matrix.mode == 'debug'
+        run: |
+          ./scripts/setup-doctest.ps1
+          ./scripts/diagnostics.ps1 -Toolchain ${{ matrix.profile.tool }} -Work ../coost-project/build/debug-job -DeferComparison
+      - name: Verify Linux listings, tests and repeats
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ulimit -c 0
+          pwsh -NoProfile -File scripts/linux.ps1 -Toolchain ${{ matrix.profile.tool }} -Mode ${{ matrix.mode }} -Jobs 3 -Full
+      - name: Identify matrix result
+        if: always()
+        id: evidence
+        run: |
+          $root = 'coost-project/build'
+          if ($IsLinux) { $root += '/linux/${{ matrix.profile.tool }}/${{ matrix.mode }}' }
+          elseif ('${{ matrix.mode }}' -eq 'debug') { $root += '/debug-job/coost-project/build' }
+          "root=$root" >> $env:GITHUB_OUTPUT
+          $python = if ($IsLinux) { 'python3' } else { 'python' }
+          & $python -B scripts/ci_matrix.py record "../$root" ${{ matrix.profile.tool }} ${{ matrix.mode }}
+      - name: Retain reports and Windows release editions
+        if: always() && steps.evidence.outputs.root != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: matrix-${{ matrix.profile.os }}-${{ matrix.profile.tool }}-${{ matrix.mode }}-${{ github.sha }}
+          overwrite: true
+          if-no-files-found: error
+          path: |
+            ${{ steps.evidence.outputs.root }}/ci.json
+            ${{ steps.evidence.outputs.root }}/reports/
+            ${{ steps.evidence.outputs.root }}/pdf/coost-reference-ru.pdf
+            ${{ steps.evidence.outputs.root }}/html/index.html
+            ${{ steps.evidence.outputs.root }}/SHA256SUMS
       - name: Verify AddressSanitizer
-        if: matrix.toolchain == 'msvc' && inputs.asan
+        if: matrix.profile.tool == 'msvc' && matrix.mode == 'release' && inputs.asan
         run: ./scripts/diagnostics.ps1 -Toolchain msvc -Mode asan -Work ../coost-project/build/asan-job
-      - name: Retain diagnostic reports
-        if: always()
+      - name: Retain ASan reports
+        if: always() && matrix.profile.tool == 'msvc' && matrix.mode == 'release' && inputs.asan
         uses: actions/upload-artifact@v7
         with:
-          name: diagnostics-${{ matrix.toolchain }}
-          path: |
-            coost-project/build/debug-job/coost-project/build/reports/
-            coost-project/build/asan-job/coost-project/build/reports/
-      - name: Retain reports and editions
-        if: always()
-        uses: actions/upload-artifact@v7
+          name: diagnostics-msvc-asan-${{ github.sha }}
+          overwrite: true
+          path: coost-project/build/asan-job/coost-project/build/reports/
+
+  matrix-check:
+    name: Compare eight builds
+    needs: verify
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: coost-docs-${{ matrix.toolchain }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: matrix-*-*-*-${{ github.sha }}
+          path: inputs
+      - name: Compare modes and platforms and test rejection paths
+        run: python3 -B scripts/ci_matrix.py check inputs
+      - name: Require all workers
+        if: always() && needs.verify.result != 'success'
+        run: exit 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: matrix-comparison-${{ github.sha }}
+          overwrite: true
           path: |
-            coost-project/build/reports/
-            coost-project/build/pdf/coost-reference-ru.pdf
-            coost-project/build/html/index.html
-            coost-project/build/SHA256SUMS
+            comparison.json
+            inputs/*/reports/modes.json
+          if-no-files-found: error
 
   heob:
     if: github.event_name == 'workflow_dispatch' && inputs.heob
@@ -154,12 +211,12 @@ jobs:
       # Named downloads without a token or run-id are scoped to this run.
       - uses: actions/download-artifact@v8
         with:
-          name: coost-docs-mingw
+          name: matrix-windows-mingw-release-${{ github.sha }}
           path: inputs/mingw
       - uses: actions/download-artifact@v8
         if: ${{ !cancelled() }}
         with:
-          name: coost-docs-msvc
+          name: matrix-windows-msvc-release-${{ github.sha }}
           path: inputs/msvc
       - name: Compare finished editions
         if: ${{ !cancelled() }}
@@ -173,6 +230,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
+          overwrite: true
           name: edition-comparison
           path: comparison.json
           if-no-files-found: error

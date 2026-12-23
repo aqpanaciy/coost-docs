@@ -131,12 +131,19 @@ def main():
     parser.add_argument("--linux", type=Path, default=Path("../coost-project/build/linux"))
     parser.add_argument("--windows", nargs=2, type=Path, metavar=("MINGW_REPORTS", "MSVC_REPORTS"))
     args = parser.parse_args()
+    output = compare(lambda key: args.linux / key / "reports", args.windows)
+    path = args.linux / "comparison.json"
+    path.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
+    print(f"Compared {len(output['builds'])} builds: {path}")
+
+
+def compare(linux_reports, windows):
     output = dict(builds={}, windows={}, linux_only=LINUX, windows_only=WINDOWS, equivalents=ALIASES)
     baseline = None
     for tool in ("gcc", "clang"):
         for mode in ("release", "debug"):
             key = f"{tool}/{mode}"
-            report = args.linux / key / "reports"
+            report = linux_reports(key)
             build, tests, keys, details = inspect(report, False)
             compiler = "Clang" if tool == "clang" else "GCC"
             check(details["compiler"].startswith(compiler + " ") and
@@ -145,20 +152,22 @@ def main():
                 baseline = tests
                 scenarios = keys
                 output.update(docs=build["docs"], coost=build["coost"])
+            if mode == "debug":
+                release = output["builds"][f"{tool}/release"]["compiler"]
+                check(details["compiler"].replace("-debug ", "-release ") == release,
+                      f"compiler mismatch: {key}")
             compare_cases(baseline, tests, key)
             check(keys == scenarios, f"scenario mismatch: {key}")
             check(all(build[k] == output[k] for k in ("docs", "coost")), f"revision mismatch: {key}")
             output["builds"][key] = details
-    if args.windows:
-        for tool, report in zip(("mingw", "msvc"), args.windows):
+    if windows:
+        for tool, report in zip(("mingw", "msvc"), windows):
             build, tests, keys, details = inspect(report, True)
             check(build["toolchain"] == tool and keys == scenarios, f"wrong Windows report: {tool}")
             check(all(build[k] == output[k] for k in ("docs", "coost")), f"revision mismatch: {tool}")
             output["windows"][tool] = compare_windows(baseline, tests)
             output["builds"][tool] = details
-    path = args.linux / "comparison.json"
-    path.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
-    print(f"Compared {len(output['builds'])} builds: {path}")
+    return output
 
 
 if __name__ == "__main__":

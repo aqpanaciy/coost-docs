@@ -4,11 +4,9 @@ import csv
 import json
 import os
 from pathlib import Path
-import pty
 import subprocess
 import sys
 import tempfile
-import tty
 
 # Keep the original test identities available for cross-platform comparisons.
 ALIASES = {
@@ -80,6 +78,9 @@ def project(reports, compiler):
 
 
 def check_color(build):
+    import pty
+    import tty
+
     exe = build / "bin/bright_example"
     plain = b"RGYBMC\n" * 2
     line = "".join(f"\033[1m\033[9{i}m{letter}\033[0m" for i, letter in enumerate("RGYBMC", 1))

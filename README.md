@@ -221,9 +221,45 @@ Under `../coost-project/build/` each job writes `pdf/coost-reference-ru.pdf`, a 
 
 When changing coost, compare `git -C ../coost diff OLD NEW -- include/co` and the two isolated `reports/summary.json` files by test name, status and assertion count. Review behavioral differences before updating `scripts/coost.rev`, the book revision, notices, index, examples and tests together.
 
+### Required CI matrix
+
+Every branch push, tag push, pull request and manual run starts eight independent
+jobs. Windows x64 uses MinGW-w64 and MSVC. Linux x86-64 uses GCC and Clang on
+Ubuntu 24.04 with the full suite above. Each compiler runs Release and Debug.
+Workers have separate filesystems and no shared project cache. Allow 45 minutes
+per worker and 10 minutes per comparison. A failure leaves other workers running.
+
+Open **Actions → Verify the book** and select the run for the desired commit.
+Download `matrix-<os>-<tool>-<mode>-<full-docs-sha>` for each job. The SHA
+identifies the workflow and dependency pins. Check `ci.json` for the run ID,
+attempt, both revisions and tools. Read `reports/build.json` (Windows Debug
+uses `reports/diagnostics.json`) for the actual compiler, then inspect
+`reports/summary.json` and `reports/listings/` by name.
+
+**Compare eight builds** requires the full set from the current run. It compares
+each Debug run with Release, checks shared cases across systems and exercises
+four rejection paths. Read `comparison.json` in `matrix-comparison-<full-docs-sha>`
+and the two Windows `modes.json` files. For a local replay, extract each worker
+artifact under its original name in a fresh directory, check out that SHA and
+run the following with PowerShell 7 on PATH. The command writes `comparison.json`
+in the current directory and `modes.json` under the extracted Debug reports.
+
+```bash
+GITHUB_SHA=$(git rev-parse HEAD) GITHUB_RUN_ID=123456789 \
+    python3 -B scripts/ci_matrix.py check ../coost-project/build/inputs
+```
+
+Replace the example ID with the numeric Actions run ID. For an infrastructure
+failure, save the failed reports and choose **Re-run all jobs** on that run.
+A manual dispatch starts a separate run. Keep Linux reports as CI artifacts.
+Only the two Windows Release jobs supply the publication ZIP and the mandatory
+**Compare PDF and HTML** check. Linux rendering and sanitizer trials are local
+diagnostics. Validate negative controls before extending sanitizer coverage to
+child processes or coroutine stacks.
+
 ### Windows diagnostic builds
 
-The Windows matrix requires Release and Debug on both x64 compilers. Each job runs the strict release checks first, then builds Debug from a separate source snapshot. Run these commands in the same checkout as the matching [Release job](#local-release-verification). Use a new PowerShell process for each invocation.
+The Windows matrix requires Release and Debug on both x64 compilers. CI builds Debug from a separate snapshot with `-DeferComparison` and compares the downloaded reports in the matrix job. Locally, run Release first so Debug can compare immediately. Run these commands in the same checkout as the matching [Release job](#local-release-verification). Use a new PowerShell process for each invocation.
 
 ```powershell
 # In the MinGW-w64 workspace
@@ -236,7 +272,7 @@ The script exports the pinned library, copies the documentation sources and uses
 
 Debug disables optimization, defines `_DEBUG`, emits symbols and runs a separate address probe for `co::string::npos`. MinGW-w64 enables libstdc++ assertions. The pinned MSVC profile uses the debug DLL runtime, /RTC1 and iterator level 0 consistently across the library, generator and callers. Release requires optimization on MinGW-w64, the release DLL runtime on MSVC and `NDEBUG` on both.
 
-Read `coost-project/build/reports/diagnostics.json` inside the diagnostic workspace first. It records the stage, input revisions, mode, compiler, architecture and runtime. See `modes.json` for case-sensitive differences in test names, status, assertion counts, exits, listing outcomes and generator checks. Each mode validates listing output against its own fixtures. Expected negative runner controls appear in `runner.log`. Investigate timeouts and crashes in `check.log` and the isolated case reports. The only permitted skip is the documented local symlink limitation and both modes must agree. GitHub retains `diagnostics-mingw` and `diagnostics-msvc` separately from the release artifacts.
+Read `coost-project/build/reports/diagnostics.json` inside the diagnostic workspace first. It records the stage, input revisions, mode, compiler, architecture and runtime. See `modes.json` for case-sensitive differences in test names, status, assertion counts, exits, listing outcomes and generator checks. Each mode validates listing output against its own fixtures. Expected negative runner controls appear in `runner.log`. Investigate timeouts and crashes in `check.log` and the isolated case reports. The only permitted skip is the documented local symlink limitation and both modes must agree. GitHub retains Debug artifacts separately from Release.
 
 #### AddressSanitizer
 
@@ -297,8 +333,8 @@ To compare two completed release jobs with two CI artifacts, download both named
 
 ```powershell
 $ci = @{
-    CiMingw = "$work/build/ci/coost-docs-mingw"
-    CiMsvc  = "$work/build/ci/coost-docs-msvc"
+    CiMingw = "$work/build/ci/matrix-windows-mingw-release-$($id.DocsSha)"
+    CiMsvc  = "$work/build/ci/matrix-windows-msvc-release-$($id.DocsSha)"
 }
 ./scripts/compare-editions.ps1 @inputs @ci @id -Report "$work/build/comparison.json"
 ```
@@ -531,7 +567,7 @@ Before adding tests, inspect the existing allocator lifetime counters in `tests/
 
 Both release jobs run [the consistency audit](scripts/check_consistency.py) before testing and again after rendering. The first pass matches the compiled test catalog, tagged includes, guide routes, signatures, reviewed decisions and scenario roles. The second pass checks the checkout and build identity, actual results and both editions. It verifies HTML index labels and targets, compares the generated indices and validates PDF named links against page destinations using the locked [PDF reader](scripts/pdf_links.rb). A wrapped PDF link may have several annotations.
 
-The workflow retains `reports/consistency.json` in each compiler artifact. Read `status` first. Only `passed` denotes a complete audit. Each impact lists the historical key, current source line, reason, target, chapter anchors, tagged listings, tests, results and review action. The catalog and PDF link counts are job diagnostics. The public ZIP keeps its existing report format. The overload report now includes the reviewed signature.
+The workflow retains `reports/consistency.json` in each Windows Release artifact. Read `status` first. Only `passed` denotes a complete audit. Each impact lists the historical key, current source line, reason, target, chapter anchors, tagged listings, tests, results and review action. The catalog and PDF link counts are job diagnostics. The public ZIP keeps its existing report format. The overload report now includes the reviewed signature.
 
 - **Identity.** Join by the exact header, full historical line key and case-sensitive name. Match the signature before assigning a test. Preserve `operator()`, `operator==` and both names at `json.h:397`. Use the first line only to expand ranges and scenario selectors. [Transfers](coverage/transfers.csv) describe moves, inherited and implicit members, merged internal overloads and new regression evidence. A move never renumbers the original map.
 - **Provenance.** [The snapshot](coverage/provenance.json) identifies the original inventory revision, the signed 1.0.0 baseline and the reviewed coost pin. Baseline fingerprints cover sorted key arrays serialized as compact ASCII JSON. Filter out the explicitly listed post-baseline tests for that comparison. Source fingerprints use SHA-256 after CRLF-to-LF conversion. Review a new pin with [the revision comparison](#compare-coost-revisions) before changing any fingerprints. Reconcile each changed name and both sides of ambiguous matches. Add evidence or a reasoned decision, update transfers and keep the original keys. Do not copy new digests over unexplained mismatches.

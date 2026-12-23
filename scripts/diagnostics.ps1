@@ -5,6 +5,7 @@ param(
     [ValidateSet('debug','asan','heob')][string]$Mode = 'debug',
     [string]$Release,
     [string]$Work,
+    [switch]$DeferComparison,
     [switch]$UseWorkingTree
 )
 $ErrorActionPreference = 'Stop'
@@ -112,6 +113,12 @@ try {
         Invoke-Step check pwsh @('-NoProfile','-File','scripts/run.ps1','debug-check')
         if ($Mode -eq 'heob') {
             Invoke-Step control-build xmake @('build','heob_probe')
+            $report.status = 'passed'
+            return
+        }
+        if ($DeferComparison) {
+            # Independent CI workers meet only in the mandatory matrix job.
+            $report.stage = 'awaiting-matrix'
             $report.status = 'passed'
             return
         }
