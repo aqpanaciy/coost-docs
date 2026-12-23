@@ -74,6 +74,11 @@
     "include/co/unitest.h": "3141b8e19287b75070c037ebfbdd02f1169d448866c41851997bac4b35fe2320"
   },
   "addedTests": [
+    "[contract][sockets] IO events own one nontransferable wait",
+    "[characterization][sockets] idle event expires before a fresh TCP exchange in da8f57a",
+    "[contract][sockets] IOCP event constructors support connect and datagram buffers",
+    "[characterization][sockets] IOCP deletion calls leave a pending TCP read intact in da8f57a",
+    "[contract][slow] daily task reaches its first local deadline and releases its capture",
     "[contract][memory] allocator declares its types and supports rebinding",
     "[contract][memory] allocator forwards values and reuses destroyed storage",
     "[contract][memory] allocator destroys an independently constructed object once",

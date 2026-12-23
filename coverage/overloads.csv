@@ -888,3 +888,10 @@ stl.h,348,co::operator<<,[characterization][containers] map output keeps keys pa
 stl.h,353,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const std::map<K, V>& x)"
 stl.h,358,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const co::hash_map<K, V>& x)"
 stl.h,363,co::operator<<,[characterization][containers] map output keeps keys paired with values in da8f57a,"template<typename K, typename V> inline co::string& operator<<(co::string& s, const std::unordered_map<K, V>& x)"
+sock.h,77,co::io_event,[contract][sockets] IO events own one nontransferable wait,struct io_event
+sock.h,80,co::io_event::io_event,[contract][sockets] IO events own one nontransferable wait,"io_event(sock_t fd, ev_t ev)"
+sock.h,85,co::io_event::io_event,[contract][sockets] IOCP event constructors support connect and datagram buffers,"io_event(sock_t fd, int n=0)"
+sock.h,88,co::io_event::io_event,[contract][sockets] IOCP event constructors support connect and datagram buffers,"io_event(sock_t fd, ev_t ev, const void* buf, int size, int n=0)"
+sock.h,90,co::io_event::~io_event,[contract][sockets] IO events own one nontransferable wait,~io_event()
+sock.h,97,co::io_event::wait,[contract][sockets] IO events own one nontransferable wait,bool wait(uint32 ms=(uint32)-1)
+sock.h,97,co::io_event::wait,[characterization][sockets] idle event expires before a fresh TCP exchange in da8f57a,bool wait(uint32 ms=(uint32)-1)

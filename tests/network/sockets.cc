@@ -4,6 +4,8 @@
 #include <string>
 #include <cerrno>
 #include <cstring>
+#include <memory>
+#include <type_traits>
 
 namespace {
 struct Socket {
@@ -253,3 +255,102 @@ TEST_CASE("[contract][sockets] abortive close resets the peer with and without a
         CHECK(error == WSAECONNRESET);
     }
 }
+
+namespace {
+using Event = co::io_event;
+
+bool wait_for_byte(sock_t fd, char expected) {
+    {
+        Event read(fd, co::ev_read);
+        if (!read.wait(local::ms)) return false;
+    }
+    char byte = 0;
+    return co::recv(fd, &byte, 1, local::ms) == 1 && byte == expected;
+}
+
+// local::init selects one scheduler. Only the reader can run until it yields.
+template<class BeforeSend>
+bool exchange_byte(sock_t sender, sock_t receiver, char value, BeforeSend before_send) {
+    co::wait_group finished(1);
+    auto sent = std::make_shared<int>(0);
+    co::go([sender, value, finished, sent, before_send] {
+        before_send();
+        *sent = co::send(sender, &value, 1, local::ms);
+        finished.done();
+    });
+    const bool received = wait_for_byte(receiver, value);
+    finished.wait();
+    return received && *sent == 1;
+}
+
+bool exchange_byte(sock_t sender, sock_t receiver, char value) {
+    return exchange_byte(sender, receiver, value, [] {});
+}
+}
+
+TEST_CASE("[contract][sockets] IO events own one nontransferable wait") {
+    static_assert(sizeof(Event) > 0);
+    static_assert(!std::is_copy_constructible_v<Event> && !std::is_copy_assignable_v<Event>);
+    static_assert(!std::is_move_constructible_v<Event> && !std::is_move_assignable_v<Event>);
+    static_assert(std::is_constructible_v<Event, sock_t, co::ev_t>);
+    static_assert(std::is_same_v<decltype(&Event::wait), bool (Event::*)(uint32)>);
+    REQUIRE(local::init());
+    CHECK(local::run([] {
+        return stream([](Socket& sender, sock_t peer) {
+            if (!exchange_byte(sender.fd, peer, 'A')) return false;
+            co::add_timer(30);
+            co::yield();
+            if (!co::timeout()) return false;
+            return exchange_byte(sender.fd, peer, 'B');
+        });
+    }));
+}
+
+TEST_CASE("[characterization][sockets] idle event expires before a fresh TCP exchange in da8f57a") {
+    REQUIRE(local::init());
+    CHECK(local::run([] {
+        if (!stream([](Socket&, sock_t peer) {
+            Event read(peer, co::ev_read);
+            return !read.wait(80) && co::error() == ETIMEDOUT;
+        })) return false;
+        return stream([](Socket& sender, sock_t peer) {
+            return exchange_byte(sender.fd, peer, 'C');
+        });
+    }));
+}
+
+#ifdef _WIN32
+TEST_CASE("[contract][sockets] IOCP event constructors support connect and datagram buffers") {
+    static_assert(std::is_constructible_v<Event, sock_t>);
+    static_assert(std::is_constructible_v<Event, sock_t, int>);
+    static_assert(std::is_constructible_v<Event, sock_t, co::ev_t, const void*, int>);
+    static_assert(std::is_constructible_v<Event, sock_t, co::ev_t, const void*, int, int>);
+    // Only the public socket operations can supply the pending overlapped requests.
+    REQUIRE(local::init());
+    CHECK(local::run([] {
+        return stream([](Socket& sender, sock_t peer) {
+            return exchange_byte(sender.fd, peer, 'D');
+        });
+    }));
+    CHECK(local::run([] { return datagrams(false); }));
+}
+
+TEST_CASE("[characterization][sockets] IOCP deletion calls leave a pending TCP read intact in da8f57a") {
+    REQUIRE(local::init());
+    CHECK(local::run([] {
+        return stream([](Socket& sender, sock_t peer) {
+            void (*add)(sock_t, co::ev_t) = co::add_io_event;
+            add(peer, co::ev_read);
+            for (bool all : {false, true}) {
+                const char value = all ? 'F' : 'E';
+                const auto remove = [peer, all] {
+                    if (all) co::del_io_event(peer);
+                    else co::del_io_event(peer, co::ev_read);
+                };
+                if (!exchange_byte(sender.fd, peer, value, remove)) return false;
+            }
+            return true;
+        });
+    }));
+}
+#endif

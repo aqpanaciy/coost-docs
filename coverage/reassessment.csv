@@ -4,9 +4,9 @@ clist.h,10,co::clist,context,32,P2,portable,caller-owned intrusive nodes,clist-l
 clist.h,14,co::clist::~clist,context,32,P2,portable,caller-owned intrusive nodes,clist-links,[characterization][containers] intrusive head links to the tail in dd7760f,,,
 co.h,31,co::coro_t,context,32,P2,child,co::go tasks,co-dispatch,[contract][coroutines] plain and wrapped tasks each run in a coroutine,,,
 co.h,32,co::sched_t,context,32,P2,child,co::go tasks,co-dispatch,[contract][coroutines] plain and wrapped tasks each run in a coroutine,,,
-co.h,68,co::add_io_event,direct,27,P1,loopback,,,,Register read in a coroutine before the peer sends a byte. On epoll require a wake before a guard timer and read that byte. On IOCP check the signature only. A successful receive can register the socket itself.,,
-co.h,71,co::del_io_event,direct,27,P1,epoll,,,,On epoll remove read interest before sending a byte. Require timeout then fresh readiness for the queued byte. Repeat for write and check the other direction stays registered.,,
-co.h,74,co::del_io_event,direct,27,P1,epoll,,,,On epoll remove all interests after registering both directions. Require no socket wake before a guard timer and successful fresh registration.,,
+co.h,68,co::add_io_event,direct,27,P1,epoll,,,,Register read in a coroutine before the peer sends. Require a wake before a guard timer and consume the byte. Test write separately.,IOCP calls do not prove epoll readiness or deregistration. Only one interest per socket is supported at da8f57a.,Repeat on the Linux runner at stage 29 with one registration per socket and a bounded guard timer.
+co.h,71,co::del_io_event,direct,27,P1,epoll,,,,Remove the sole read interest before sending. Require a guard timeout and fresh readiness for the queued byte. Repeat separately for write.,IOCP calls do not prove epoll readiness or deregistration. Only one interest per socket is supported at da8f57a.,Repeat on the Linux runner at stage 29 with one registration per socket and a bounded guard timer.
+co.h,74,co::del_io_event,direct,27,P1,epoll,,,,Remove the sole interest by descriptor. Test read and write in separate runs. Require no socket wake before a guard timer and successful fresh registration.,IOCP calls do not prove epoll readiness or deregistration. Only one interest per socket is supported at da8f57a.,Repeat on the Linux runner at stage 29 with one registration per socket and a bounded guard timer.
 co.h,77,co::mutex,context,32,P2,child,co::mutex guard and peer,co-mutex-owner,[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit,,,
 co.h,79,co::mutex::~mutex,context,32,P2,child,co::mutex guard and peer,co-mutex-owner,[contract][coroutines] a guard on a moved mutex excludes a peer until scope exit,,,
 co.h,116,co::event,context,32,P2,child,surviving co::event handle,co-event-owner,[contract][coroutines] moved events retain reset mode across a blocking wait,,,
@@ -15,7 +15,7 @@ co.h,142,co::wait_group,context,32,P2,child,shared co::wait_group,co-wait-group,
 co.h,147,co::wait_group::~wait_group,context,32,P2,child,shared co::wait_group,co-wait-group,[contract][coroutines] group copies and moves share both worker completions,,,
 co.h,173,co::pool::create_cb_t,context,32,P2,child,shared co::pool,co-pool-owner,[contract][coroutines] pool copies share tokens and release overflow and retained items,,,
 co.h,174,co::pool::destroy_cb_t,context,32,P2,child,shared co::pool,co-pool-owner,[contract][coroutines] pool copies share tokens and release overflow and retained items,,,
-def.h,45,__arch32,compile,27,P2,portable,,,,On 64-bit size_t require __arch64 == 1 and __arch32 absent. Reverse only on an actual 32-bit target.,No positive x86 claim from x64.,Add the positive branch with a supported x86 runner.
+def.h,45,__arch32,compile,27,P2,portable,,,,Require __arch32 == 1 and __arch64 absent on a genuine 32-bit target. On Windows x64 only the inverse is verified.,No positive x86 claim from x64.,Add the positive branch with a supported x86 runner.
 fs.h,104,fs::file,context,32,P2,filesystem,open fs::file,fs-state,[characterization][files] file state and stored paths after close in dd7760f,,,
 fs.h,105,fs::file::_seekfrom_t,context,32,P2,filesystem,open fs::file,fs-state,[characterization][files] file state and stored paths after close in dd7760f,,,
 fs.h,112,fs::file::~file,context,32,P2,filesystem,moved fs::file,fs-owner,[contract][files] file move transfers the cursor and releases the handle at scope exit,,,
@@ -41,12 +41,6 @@ sock.h,14,sock_t,context,32,P2,loopback,loopback listener,sock-listener,[contrac
 sock.h,25,co::sockaddr,context,32,P2,portable,socket endpoint formatting,sock-address,[characterization][sockets] address insertion appends numeric endpoints in dd7760f,,,
 sock.h,28,co::sockaddr::~sockaddr,context,32,P2,portable,socket endpoint formatting,sock-address,[characterization][sockets] address insertion appends numeric endpoints in dd7760f,,,
 sock.h,38,co::ev_t,context,32,P2,portable,co::ev_read and co::ev_write,sock-event-values,[contract][sockets] read and write events have distinct bit values,,,
-sock.h,77,co::io_event,compile,27,P1,loopback,,,,"Require a complete, noncopyable and nonmovable co::io_event on both backends. Check each backend separately.",,
-sock.h,80,co::io_event::io_event,direct,27,P1,loopback,,,,Create the exact event on a nonblocking connected TCP socket inside a coroutine. Signal from the peer and read the known byte after readiness.,,
-sock.h,85,co::io_event::io_event,compile,27,P1,iocp,,,,Check construction from sock_t alone and with int extra bytes. Exercise public connect and accept separately. Do not wait on an unposted operation.,,
-sock.h,88,co::io_event::io_event,compile,27,P1,iocp,,,,Check construction with typed UDP buffer and size with and without extra bytes. Verify payload through public UDP separately.,,
-sock.h,90,co::io_event::~io_event,direct,27,P1,loopback,,,,Leave the read event scope after completion. Check no stale wake with a guard timer and receive a second known byte using a fresh event on the same socket.,,
-sock.h,97,co::io_event::wait,direct,27,P1,loopback,,,,With no data require false and ETIMEDOUT. On a fresh connected socket require true before the deadline and consume the peer byte.,,
 stl.h,16,co::less,context,32,P2,portable,integer comparator calls,stl-generic-order,[contract][containers] generic ordering agrees with integer comparisons,,,
 stl.h,31,co::greater,context,32,P2,portable,integer comparator calls,stl-generic-order,[contract][containers] generic ordering agrees with integer comparisons,,,
 stl.h,46,co::hash,context,32,P2,portable,integer hash call,stl-generic-hash,[contract][containers] generic integer hash agrees with the standard library,,,
@@ -55,7 +49,7 @@ string.h,58,co::string,context,32,P2,portable,co::string destination,str-assign,
 string.h,70,co::string::~string,context,32,P2,portable,surviving co::string,str-swap,[contract][strings] swap exchanges both owners even with an rvalue,,,
 string.h,944,co::vector,context,32,P2,portable,co::split result,str-split,[contract][strings] split counts cuts and preserves the remaining bytes,,,
 string.h,1230,std::hash<co::string>,context,32,P2,portable,binary key hash table,str-hash,[contract][strings] hashed keys distinguish bytes after zero,,,
-tasked.h,32,co::tasked::run_daily,defer,27,P2,clock,,,,Check the exact member pointer at stage 27. On the clock fixture cross two local due times and count one callback per day and none after stop.,Daily recurrence is unverified. A one-shot callback cannot establish the next run.,"Use an injectable clock or an isolated two-day scheduled job with a fixed zone, recorded local dates and a deadline. Never change host time."
+tasked.h,32,co::tasked::run_daily,defer,27,P2,clock,,,,The Windows test checks the first local deadline and release on stop. Cross two due dates on a separate fixture with one callback per day and none after stop.,The first firing and retained capture cannot establish daily recurrence.,"Use an injectable clock or an isolated two-day scheduled job with a fixed zone, recorded local dates and a deadline. Never change host time."
 tcp.h,8,co::tcp_client,context,32,P2,loopback,peer of copied co::tcp_client,tcp-client-owner,[contract][tcp] copying a connected client creates an independent session,,,
 tcp.h,21,co::tcp_client::~tcp_client,context,32,P2,loopback,peer of copied co::tcp_client,tcp-client-owner,[contract][tcp] copying a connected client creates an independent session,,,
 tcp.h,49,co::tcp_server,context,32,P2,loopback,co::tcp_server callback,tcp-callback,[contract][tcp] server retains a callback copied from a const lvalue,,,

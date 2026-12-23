@@ -67,7 +67,9 @@ co.h,1,171,guide-signal,snippets/guide/signal_copy.cc
 co.h,231,999,guide-signal,snippets/guide/signal_copy.cc
 co.h,172,230,guide-pool,snippets/concurrency/reuse.cc
 tasked.h,1,9999,guide-schedule,snippets/concurrency/scheduled.cc
-sock.h,1,9999,guide-endpoint,snippets/guide/endpoint.cc
+sock.h,1,76,guide-endpoint,snippets/guide/endpoint.cc
+sock.h,77,97,guide-endpoint,snippets/network/readiness.cc
+sock.h,98,9999,guide-endpoint,snippets/guide/endpoint.cc
 tcp.h,1,48,guide-endpoint,snippets/guide/endpoint.cc
 tcp.h,78,78,guide-endpoint,snippets/guide/endpoint.cc
 tcp.h,49,77,guide-server,snippets/network/echo.cc

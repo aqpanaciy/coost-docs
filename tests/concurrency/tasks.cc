@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <ctime>
 #include <memory>
+#include <type_traits>
 
 TEST_CASE("[contract][tasks] immediate work completes and stop releases pending captures") {
     co::sync_event fired;
@@ -110,4 +111,34 @@ TEST_CASE("[contract][tasks] monotonic readings bracket elapsed timer units") {
     CHECK(end - begin >= elapsed);
     CHECK(millis >= elapsed / 1000);
     CHECK(millis <= (end - begin) / 1000 + 1);
+}
+
+TEST_CASE("[contract][slow] daily task reaches its first local deadline and releases its capture") {
+    using Daily = void (co::tasked::*)(co::closure&&, int, int, int);
+    static_assert(std::is_same_v<decltype(&co::tasked::run_daily), Daily>);
+    // tag::first_daily[]
+    co::sync_event fired;
+    std::atomic<int> calls{0};
+    std::atomic<std::time_t> actual{0};
+    auto token = std::make_shared<int>(1);
+    const std::weak_ptr<int> pending = token;
+    co::tasked jobs;
+    const auto target = std::time(nullptr) + 4;
+    const auto local = *std::localtime(&target);
+    jobs.run_daily([&, token] {
+        actual = std::time(nullptr);
+        calls += *token;
+        fired.notify_one();
+    }, local.tm_hour, local.tm_min, local.tm_sec);
+    token.reset();
+    const bool ready = fired.wait(9000);
+    const bool retained = !pending.expired();
+    jobs.stop();
+    // end::first_daily[]
+    CHECK(retained);
+    REQUIRE(ready);
+    CHECK(calls.load() == 1);
+    CHECK(actual.load() >= target - 1);
+    CHECK(actual.load() <= target + 4);
+    CHECK(pending.expired());
 }

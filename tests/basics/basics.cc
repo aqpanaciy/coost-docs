@@ -23,11 +23,13 @@ TEST_CASE("[contract][basics] integer aliases match their widths and signs") {
 
 TEST_CASE("[contract][basics] architecture matches the target") {
 #if defined(__arch64) && !defined(__arch32)
+    static_assert(__arch64 == 1 && sizeof(size_t) * CHAR_BIT == 64);
     CHECK(sizeof(size_t) * CHAR_BIT == 64);
 #elif defined(__arch32) && !defined(__arch64)
+    static_assert(__arch32 == 1 && sizeof(size_t) * CHAR_BIT == 32);
     CHECK(sizeof(size_t) * CHAR_BIT == 32);
 #else
-    FAIL("Expected one architecture macro");
+#error Expected exactly one architecture macro
 #endif
 #ifdef _WIN64
     CHECK(sizeof(void*) == 8);
