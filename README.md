@@ -583,6 +583,24 @@ python -B scripts/check_consistency.py $build $docs mingw --delta "$trial/report
 python -B scripts/test_consistency.py $build
 ```
 
+### Resolve the agent pilot
+
+[The pilot selection](coverage/pilot.csv) groups inventory coordinates by task.
+Use the matching coost checkout and the reports from the verified, unpacked
+v1.2.0 release. Run from the repository root with `$release` set to the
+unpacked directory.
+
+```powershell
+python -B scripts/check_pilot.py "$release/reports/mingw"
+python -B scripts/check_pilot.py "$release/reports/msvc"
+```
+
+The CSV output lists each selected signature, book sections, listings and
+passing test references. Inventory line numbers belong to the snapshot.
+Consult [transfers](coverage/transfers.csv) before locating a declaration in
+a newer header. A passing linked test covers its assertions only. The output
+does not certify a complete recipe or count a selection as a published card.
+
 ### Compare coost revisions
 
 This optional maintainer check reads two **trusted** commits from the sibling Git object database. It writes isolated source trees and diagnostics to a new directory. No checkout, network fetch, edit to the registry or change to the pinned SHA is required. Use an x64 Visual Studio developer PowerShell with `cl`, w64devkit `g++`, Git supporting `cat-file --batch -Z` and Python 3.14 available. Set `LLVM_BIN` to the absolute WinLibs x64 UCRT LLVM 23.1.3 bin directory containing `clang++.exe` and `libclang.dll`. Keep the matching Clang resource directory and MinGW headers installed. The optional [analysis tools](THIRD-PARTY-NOTICES.md) are independent of normal builds.

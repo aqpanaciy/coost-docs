@@ -1,0 +1,13 @@
+Topic,Recipe,Header,Lines,Task,Acceptance
+strings,binary-append,string.h,210|222|203,Append a buffer containing an embedded zero,Distinguish the byte-count overload from termination and repeated fill. Check all four bytes and the size.
+strings,byte-view,string.h,134|136|142|394,Compare a binary payload and inspect its terminator,Use a counted comparison and exclude the trailing terminator from size. Reacquire views after mutation.
+strings,bounded-find,string.h,483|498|506,Find a zero byte or a pattern crossing it,Distinguish the search window from the pattern length. Check a miss and an empty pattern at the end.
+json,parse-range,json.h,438|439|440|433,Parse a document followed by unrelated bytes,Check the bounded prefix and reject trailing junk in the full input. Round-trip by value.
+json,nested-key,json.h,261|264|388,Read an optional nested field,Distinguish an absent key from explicit null without inserting a member. Check the original object size.
+json,integer-field,json.h,181|183|222,Read a small integer without implicit coercion,Accept zero and reject null and a numeric string before conversion.
+memory,buffer-growth,mem.h,29|47|41|34,Grow a byte buffer and release it,Check alignment and zero initialization separately. Verify the saved prefix and pair each allocation with the correct size.
+memory,unique-owner,mem.h,216|184|192,Borrow an object from a unique owner and reset it,Observe one destruction and an empty owner. Never use the borrowed pointer after reset.
+memory,shared-owner,mem.h,342|323|308,Release shared owners in sequence,Check counts in a single thread and one destruction after the last release.
+coroutines,execution-context,co.h,27|41|47,Launch a captured callable and inspect its context,Observe a live coroutine inside the callable and signal completion before captures expire. Avoid fixed IDs.
+coroutines,event-deadline,co.h,133|135|59|65,Distinguish notification from timeout,Check bounded event waits separately from a manual timer and resume. Bound the process and avoid exact timing assertions.
+coroutines,join-workers,co.h,160|163|166,Wait for a group of workers,Account for work before launch and signal exactly once per worker. Verify every result with a process deadline.
