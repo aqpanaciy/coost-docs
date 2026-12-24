@@ -1,18 +1,47 @@
 [
   {
     "id": "recipe:binary-append",
-    "tags": {"snippets/strings/append.cc": "repeat"},
+    "tags": {
+      "snippets/strings/append.cc": "repeat"
+    },
     "declaration": "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
     "steps": [
       "Pass the byte count with the buffer.",
       "Compare size and bytes beyond the zero."
     ],
-    "claims": [
+    "cards": [
       {
-        "property": "selection",
-        "nature": "contract",
-        "statement": "Use append(pointer, count) for binary data. A C string stops at the first zero. Use append(count, character) for repeated fill.",
-        "basis": "Counted and terminated append overloads and the binary example."
+        "id": "card:binary-append",
+        "declaration": "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+        "purpose": "Copy a byte range into the string.",
+        "selection": "Use a count for binary data or an unterminated suffix.",
+        "parameters": "s points to the first byte and n counts bytes including internal zeros.",
+        "preconditions": "Supply n readable bytes. For a self-append, keep the full range inside the original size.",
+        "result": "Appends n bytes and returns the destination by reference. Reacquire data() after growth.",
+        "errors": "An overlong internal range can trigger an assertion. There is no truncation result.",
+        "observed": "Appending B, zero and C to A preserves all four bytes. A suffix starting at offset two in ABC followed by zero and D adds three bytes."
+      },
+      {
+        "id": "card:append-text",
+        "declaration": "decl:v1:966536cad2dea655101d7badc6063eca88280358b463823f6afadba2b7cec9c7",
+        "purpose": "Append a terminated C string.",
+        "selection": "Use only when the first zero ends the input. For binary data pass a count.",
+        "parameters": "s points to a terminated sequence.",
+        "preconditions": "For an internal suffix call c_str() first and take the pointer before any other mutation.",
+        "result": "Returns the destination by reference after copying strlen(s) bytes.",
+        "errors": "A missing terminator can cause an invalid read. Embedded zeros silently shorten the copy.",
+        "observed": "From offset two in ABC followed by zero and D, only C is appended. The final size is six rather than eight."
+      },
+      {
+        "id": "card:append-fill",
+        "declaration": "decl:v1:190edab4db588f2733159718cf53e6275f5f5044e45b65bc8b78cffdc620b67b",
+        "purpose": "Extend a string with repeated bytes.",
+        "selection": "Use count first for padding. Pointer first means an input buffer.",
+        "parameters": "n is the repetition count and c is the byte to repeat.",
+        "preconditions": "Choose a representable final size and a character such as '0' for text padding.",
+        "result": "Returns the destination by reference after adding n copies of c.",
+        "errors": "No error code is returned. A zero byte is data and can shorten later C-string reads.",
+        "observed": "Appending three '0' bytes and then '7' to id produces id0007."
       }
     ]
   },
@@ -23,12 +52,39 @@
       "Check membership on the parent object.",
       "Inspect is_null() on the value only for a present key. Use get(key, index) for nested access."
     ],
-    "claims": [
+    "cards": [
       {
-        "property": "selection",
-        "nature": "contract",
-        "statement": "Check has_member before get. A null result alone cannot distinguish absence from explicit null.",
-        "basis": "Missing, null and mismatched field checks in the JSON tests."
+        "id": "card:read-key",
+        "declaration": "decl:v1:4cac78d56d29b3d0d94b627527eae17d3b70ac15a42e894132df075d38e3fcf9",
+        "purpose": "Look up one member without inserting it.",
+        "selection": "Choose get for a read. Mutable subscript access can create a member.",
+        "parameters": "key is a terminated object key.",
+        "preconditions": "Keep the tree alive and treat the returned reference as borrowed and read-only.",
+        "result": "Returns a reference to the member or a null value on a miss.",
+        "errors": "A null result is ambiguous. Reacquire references after structural changes.",
+        "observed": "A missing key and an explicit null both satisfy is_null() without changing the object size."
+      },
+      {
+        "id": "card:read-path",
+        "declaration": "decl:v1:76c3da8f699b31ac02a9d4ba7d057c9a552a6598b5616e12f310a017dfc054bc",
+        "purpose": "Follow a path of keys and array indices.",
+        "selection": "Use multiple arguments for nested access instead of creating nodes with set.",
+        "parameters": "v selects the first step and x supplies the remaining keys or indices.",
+        "preconditions": "Supply terminated keys and valid index types. Bind the result as a const reference.",
+        "result": "Returns a borrowed reference reached by successive lookups.",
+        "errors": "A missing step can yield null. Check each parent separately when the failing step matters.",
+        "observed": "Reading a then index 0 from the round-trip array gives integer 7."
+      },
+      {
+        "id": "card:nested-key",
+        "declaration": "decl:v1:2a07f1631e6d5c3f964d6e29953ae029169c994b635d329c8fc646af6a04a25e",
+        "purpose": "Check whether an object contains a member.",
+        "selection": "Call has_member before get to distinguish absence from explicit null.",
+        "parameters": "key points to the terminated member name.",
+        "preconditions": "Check the parent type when the input shape is uncertain.",
+        "result": "Returns a boolean without inserting a member.",
+        "errors": "A present key can hold null or the wrong type. Check its value separately.",
+        "observed": "The note member holding null is present and other is absent. The object still has two members."
       }
     ]
   },
@@ -67,6 +123,404 @@
         "nature": "contract",
         "statement": "The timed event wait takes milliseconds and returns false on timeout.",
         "basis": "Timed wait declaration and timeout comment in co/co.h."
+      }
+    ]
+  },
+  {
+    "id": "recipe:byte-view",
+    "steps": [
+      "Obtain pointer and size together.",
+      "Compare counted bytes before requesting a terminated view."
+    ],
+    "declaration": "decl:v1:3287df3340bfd3509b730723600f5a11191a5de2b320ecef5b949a29f9637c05",
+    "cards": [
+      {
+        "id": "card:byte-view",
+        "declaration": "decl:v1:3287df3340bfd3509b730723600f5a11191a5de2b320ecef5b949a29f9637c05",
+        "purpose": "Borrow the mutable byte buffer.",
+        "selection": "Choose data() with size() for byte access. Use c_str() for termination.",
+        "parameters": "No arguments. This overload requires a mutable string.",
+        "preconditions": "Keep the owner alive. Restrict writes to existing bytes and reacquire the pointer after mutation.",
+        "result": "Returns a borrowed pointer without adding a terminator.",
+        "errors": "An empty value can have a null buffer. Never dereference it or assume spare storage is initialized.",
+        "observed": "A default string has size zero and data() returns nullptr."
+      },
+      {
+        "id": "card:byte-count",
+        "declaration": "decl:v1:530122741227a72b69c30d3bac7864fd87d7ae4fe9e1de67ddd0257d8f4c55f3",
+        "purpose": "Measure the logical payload.",
+        "selection": "Use size() for byte counts even if the buffer contains zeros.",
+        "parameters": "No arguments. The receiver supplies the payload.",
+        "preconditions": "Read the count from the same version of the string as the pointer.",
+        "result": "Returns a byte count excluding any extra terminator.",
+        "errors": "The count does not measure capacity or Unicode characters. An empty payload has size zero.",
+        "observed": "A followed by B, zero and C has size four."
+      },
+      {
+        "id": "card:terminated-view",
+        "declaration": "decl:v1:bc1e4f8ac51349fa144aecf701da21c797d7af1aaa1537e6cddbaacad12c5b8e",
+        "purpose": "Borrow a terminated view for a C API.",
+        "selection": "Choose c_str() before a terminated read. Retain the size separately for binary data.",
+        "parameters": "No arguments. This method is callable on a const string.",
+        "preconditions": "Keep the owner alive and reacquire the view after changes. Do not write through the pointer.",
+        "result": "Provides a zero at the logical end or an empty string when no storage exists.",
+        "errors": "C consumers stop at the first zero. No stable address across growth is promised here.",
+        "observed": "The default string compares equal to the empty C string via c_str()."
+      },
+      {
+        "id": "card:compare-bytes",
+        "declaration": "decl:v1:5aaf055a40428661e074cdc85243d53211f0fd695282d5e5c1dc1ce3c9543516",
+        "purpose": "Compare a string against a counted range.",
+        "selection": "Supply a count when the other operand contains zeros.",
+        "parameters": "s points to the comparison range and n gives its byte length.",
+        "preconditions": "Provide n readable bytes. Exclude any terminator outside the intended payload.",
+        "result": "Returns a negative, zero or positive value for less, equal or greater.",
+        "errors": "Use only the sign. A short count compares a different operand.",
+        "observed": "The seven-byte sequence ab, zero, cdab compares less than the five-byte sequence ab, zero, ce."
+      }
+    ]
+  },
+  {
+    "id": "recipe:bounded-find",
+    "steps": [
+      "Use the same seven bytes ab, zero, cdab for all searches.",
+      "Vary the byte window separately from the length of the pattern."
+    ],
+    "declaration": "decl:v1:dae1ab6469f1560be9b0973bbf34728332e1abfc852af466fe9c8e5ae87b238d",
+    "cards": [
+      {
+        "id": "card:bounded-find",
+        "declaration": "decl:v1:dae1ab6469f1560be9b0973bbf34728332e1abfc852af466fe9c8e5ae87b238d",
+        "purpose": "Search a bounded window for one byte.",
+        "selection": "Choose the char overload for a zero byte or to limit the search window.",
+        "parameters": "c is the byte, pos the first offset and len the maximum number of bytes to inspect.",
+        "preconditions": "Use byte offsets. The window is clipped to the remaining payload.",
+        "result": "Returns the first matching offset relative to the string start.",
+        "errors": "A miss or pos at or beyond size() returns npos. Check it before indexing.",
+        "observed": "In ab followed by zero and cdab, searching for d from 1 misses with len 3 and finds offset 4 with len 4."
+      },
+      {
+        "id": "card:find-bytes",
+        "declaration": "decl:v1:bff738b92289346d3fbe515dc49432e651bd023a5d507cb7da8697ca34dc1bc7",
+        "purpose": "Locate a pattern containing arbitrary bytes.",
+        "selection": "Choose the pointer and count overload when the pattern can cross a zero.",
+        "parameters": "s is the pattern, pos the first candidate and n the pattern length, not a window size.",
+        "preconditions": "Provide n readable bytes. Start before size() even for an empty pattern.",
+        "result": "Returns the first matching byte offset in the remaining suffix.",
+        "errors": "A miss or a start at or beyond the end yields npos.",
+        "observed": "In ab followed by zero and cdab, the two-byte pattern zero then c is found at 2 from position 1."
+      },
+      {
+        "id": "card:find-text",
+        "declaration": "decl:v1:c7e9e10f5a308678d1376be38b1391bf48337e8b0b74de9c5d6a192f1d978f81",
+        "purpose": "Locate a terminated substring from an offset.",
+        "selection": "Omit the count only for a terminated pattern without significant embedded zeros.",
+        "parameters": "s supplies the C string and pos the starting byte offset.",
+        "preconditions": "Provide a valid terminator. The length is obtained with strlen.",
+        "result": "Returns the first matching offset. An empty pattern can match inside the payload.",
+        "errors": "A miss yields npos. At size() even an empty pattern fails on this revision.",
+        "observed": "In abc the empty pattern matches at 1 but returns npos at 3."
+      }
+    ]
+  },
+  {
+    "id": "recipe:format-fields",
+    "steps": [
+      "Stream the integer first.",
+      "Insert a separator and a decimal with a two-place limit."
+    ],
+    "declaration": "decl:v1:8dace6f471806cdbcdc513d3f69d19bb2b4fc57062bc4e030412d2fdd725f029",
+    "cards": [
+      {
+        "id": "card:format-fields",
+        "declaration": "decl:v1:8dace6f471806cdbcdc513d3f69d19bb2b4fc57062bc4e030412d2fdd725f029",
+        "purpose": "Append a signed decimal integer.",
+        "selection": "Pass an int to print digits. A char selects byte insertion.",
+        "parameters": "v is the signed integer to format.",
+        "preconditions": "Use a representable int. Insert separators explicitly.",
+        "result": "Returns the destination by reference with the digits appended.",
+        "errors": "No formatting status is returned. The method does not insert separators automatically.",
+        "observed": "Inserting -1, a colon and 42u produces -1:42."
+      },
+      {
+        "id": "card:format-decimal",
+        "declaration": "decl:v1:64bcbd3abf4b899627d74526b4b3b05ff915f14f3d5fd0b8acc3968e420d41f5",
+        "purpose": "Limit fractional digits when writing a number.",
+        "selection": "Insert co::decimal(value, places) when a decimal limit is needed.",
+        "parameters": "v holds the number and its precision limit.",
+        "preconditions": "Use a finite value and a supported precision. The example uses two places.",
+        "result": "Appends the formatted bytes and returns the destination by reference.",
+        "errors": "Do not rely on fixed-width padding or financial rounding. No error code is returned.",
+        "observed": "The checked field co::decimal(1.239, 2) produces 1.23."
+      }
+    ]
+  },
+  {
+    "id": "recipe:unsigned-input",
+    "steps": [
+      "Read the status even when the result is zero.",
+      "Check the destination width before narrowing."
+    ],
+    "declaration": "decl:v1:8cfb12946bb47f25d067d8c5756a4d84879836e0fe76e67745002fe44ac9ad3c",
+    "cards": [
+      {
+        "id": "card:unsigned-input",
+        "declaration": "decl:v1:8cfb12946bb47f25d067d8c5756a4d84879836e0fe76e67745002fe44ac9ad3c",
+        "purpose": "Parse an unsigned 32-bit value.",
+        "selection": "Use this width when a result above 4294967295 must be rejected.",
+        "parameters": "s is terminated text and err is an optional pointer to an integer status.",
+        "preconditions": "Pass writable status storage to distinguish failure from zero. Reject a leading minus separately for nonnegative input.",
+        "result": "Returns the converted value and clears the supplied status on success.",
+        "errors": "Invalid syntax can yield EINVAL. Overflow yields zero with ERANGE. Parsing stops at an embedded zero.",
+        "observed": "4294967295 succeeds. Both 4294967296 and 4194304K report ERANGE."
+      },
+      {
+        "id": "card:unsigned-wide",
+        "declaration": "decl:v1:8507fbad611684caf935a99b135180c9af40cac4e1a2c9258c5c8e083f0325b9",
+        "purpose": "Parse an unsigned 64-bit value.",
+        "selection": "Choose this width for a value such as 4294967296 that exceeds the 32-bit range.",
+        "parameters": "s is terminated text and err receives status when supplied.",
+        "preconditions": "Keep s readable through the terminator. Validate signs separately if negative text is forbidden.",
+        "result": "Returns the value on success. A zero status distinguishes a valid zero.",
+        "errors": "Check EINVAL for invalid syntax and ERANGE for overflow including scaling. Failure returns zero.",
+        "observed": "18446744073709551615 succeeds. Adding one or appending K to that maximum reports ERANGE."
+      }
+    ]
+  },
+  {
+    "id": "recipe:parse-range",
+    "steps": [
+      "Pass only the document bytes to the parser.",
+      "Check the status before serializing and parsing a second time."
+    ],
+    "declaration": "decl:v1:0745db88a16df6d25cee81abcfba1a82d8d964d5bb121c31ed8b41755376c2fa",
+    "cards": [
+      {
+        "id": "card:parse-range",
+        "declaration": "decl:v1:0745db88a16df6d25cee81abcfba1a82d8d964d5bb121c31ed8b41755376c2fa",
+        "purpose": "Parse a document from a bounded byte range.",
+        "selection": "Choose this overload for a prefix followed by unrelated bytes.",
+        "parameters": "s points to the first byte and n counts document bytes.",
+        "preconditions": "Provide n readable bytes and omit any extra terminator. Discard old element references before parsing.",
+        "result": "Returns true for valid input, including a JSON null.",
+        "errors": "Check false for malformed or truncated input before reading the destination.",
+        "observed": "A nested document followed by ! parses with its original byte count and fails when the extra byte is included."
+      },
+      {
+        "id": "card:parse-text",
+        "declaration": "decl:v1:ceaa8e6fec6085a1bd77f824bcac1a1e725090d1e3b842dfcf84ff5d72c6d3f7",
+        "purpose": "Read terminated JSON text.",
+        "selection": "Use a C string when the first zero delimits the complete document.",
+        "parameters": "s points to terminated JSON text.",
+        "preconditions": "Keep the buffer readable through its terminator. Use a count if trailing bytes matter.",
+        "result": "Returns the parse status after taking the length with strlen.",
+        "errors": "Do not infer success from is_null(). Invalid input and JSON null need different handling.",
+        "observed": "The text null parses successfully while malformed syntax returns false."
+      },
+      {
+        "id": "card:parse-string",
+        "declaration": "decl:v1:f90ee5353f2e1395180606076073699ad04babe7cc39a116a82f24b3ddcdfdf6",
+        "purpose": "Parse the full payload of a coost string.",
+        "selection": "Pass the string directly to use its stored length instead of strlen.",
+        "parameters": "s is a const reference to a co::string.",
+        "preconditions": "Provide a complete document and keep the input alive through the call.",
+        "result": "Delegates to the counted parser with data() and size().",
+        "errors": "Check the boolean before inspecting fields. Use an explicit count for a shorter prefix.",
+        "observed": "A compact string produced by str() parses into a second tree with the same typed fields."
+      },
+      {
+        "id": "card:compact-json",
+        "declaration": "decl:v1:b985049b94f2c22c058d6b3d0d92b76dd108e84302af680bb0d846256349ff95",
+        "purpose": "Serialize an independent text representation.",
+        "selection": "Use str() for compact JSON and pretty() for indented output.",
+        "parameters": "mdp limits decimal places for floating-point values and defaults to 16.",
+        "preconditions": "Use a precision appropriate for the data. Validate the output by parsing when numeric fidelity matters.",
+        "result": "Returns an owning co::string by value.",
+        "errors": "There is no parse status on serialization. Do not expect original whitespace or numeric spelling.",
+        "observed": "The compact round trip preserves the tested escaped string and the array containing 7, true, 2.5 and null."
+      }
+    ]
+  },
+  {
+    "id": "recipe:integer-field",
+    "steps": [
+      "Distinguish null from an integer before converting.",
+      "Check the range of the target integer type."
+    ],
+    "declaration": "decl:v1:ef6757c8911b69e4f15e090e3c70fa39bf35dd0d698ca712f8dd9001eb0f925d",
+    "cards": [
+      {
+        "id": "card:integer-field",
+        "declaration": "decl:v1:ef6757c8911b69e4f15e090e3c70fa39bf35dd0d698ca712f8dd9001eb0f925d",
+        "purpose": "Detect a null JSON value.",
+        "selection": "Use this predicate for null and has_member to check presence.",
+        "parameters": "No arguments. The receiver is the value being inspected.",
+        "preconditions": "Establish membership first when absence has different semantics.",
+        "result": "Returns true for a null value.",
+        "errors": "It cannot diagnose a failed parse or distinguish an absent key by itself.",
+        "observed": "Both note and the missing key other read as null in the membership test."
+      },
+      {
+        "id": "card:integer-type",
+        "declaration": "decl:v1:3c64b9c95117741a0a64f9f5f12727144c9f99e3f3d43baabdc166f4ae94adac",
+        "purpose": "Test for an integer without coercion.",
+        "selection": "Use is_int() before as_int() when numeric strings must be rejected.",
+        "parameters": "No arguments. Inspect the selected value.",
+        "preconditions": "Keep the containing tree alive while reading a borrowed value.",
+        "result": "Returns true for the integer type without converting text.",
+        "errors": "A true result does not guarantee that the value fits a C++ int.",
+        "observed": "The integer 7 passes while the string containing the digit 7 fails."
+      },
+      {
+        "id": "card:read-integer",
+        "declaration": "decl:v1:8733bde977eb657f2e4d5a5738eb8d6e0271ff6dc9a45b1d82f6ebb1430ad39d",
+        "purpose": "Extract a small integer.",
+        "selection": "Use as_int() after checking type and range for strict input.",
+        "parameters": "No arguments. Conversion applies to the receiver.",
+        "preconditions": "For strict conversion require is_int() and a value representable as int.",
+        "result": "Returns an int via as_int64() and a narrowing cast.",
+        "errors": "There is no status flag. Conversion can coerce other types and zero can also be a fallback.",
+        "observed": "The first integer element in the typed array converts to 7 before and after serialization."
+      }
+    ]
+  },
+  {
+    "id": "recipe:write-tree",
+    "steps": [
+      "Build the path with set.",
+      "Transfer a separate value into the array and check its source."
+    ],
+    "declaration": "decl:v1:62c6676e332e27ad03cb3ceacf5b605a32b63c58ab7541bda5a753298ed35a20",
+    "cards": [
+      {
+        "id": "card:write-tree",
+        "declaration": "decl:v1:62c6676e332e27ad03cb3ceacf5b605a32b63c58ab7541bda5a753298ed35a20",
+        "purpose": "Write a value at a nested path.",
+        "selection": "Supply path components followed by a value. A single argument replaces the root.",
+        "parameters": "a starts the path and the last argument supplies the value.",
+        "preconditions": "Choose keys and nonnegative indices deliberately. Avoid a large sparse index.",
+        "result": "Returns a reference to the assigned leaf. Missing array slots are filled with null.",
+        "errors": "Writing can replace an incompatible node. Reacquire borrowed references after changes.",
+        "observed": "Setting row, ids, 2 to 7 produces an array of size three with null at indices zero and one."
+      },
+      {
+        "id": "card:push-transfer",
+        "declaration": "decl:v1:3f70808bd99828c01202db12f3b32869573b2c1ce94ecbe2cbd7777a7a534aca",
+        "purpose": "Append a temporary or moved JSON value.",
+        "selection": "Use an rvalue for explicit transfer. Call dup() first to retain the original tree.",
+        "parameters": "v is the value transferred to the destination array.",
+        "preconditions": "Keep the source independent of the destination. Expect a non-array destination to be replaced.",
+        "result": "Returns the destination by reference and clears the transferred source.",
+        "errors": "Do not reuse old element references after growth or expect the old scalar to survive.",
+        "observed": "After moving a nested object into a scalar receiver the source is null and the new array retains the nested data."
+      },
+      {
+        "id": "card:push-named",
+        "declaration": "decl:v1:192cb558dcc3ce73ffee0cc8e278179a5e53e71e68a607f3370c35399a4fd343",
+        "purpose": "Insert a named JSON value into an array.",
+        "selection": "A non-const lvalue also transfers ownership. Pass a duplicate to keep the source.",
+        "parameters": "v is a mutable reference to a separate value.",
+        "preconditions": "Use an array if existing content must survive. Do not alias an element of that array.",
+        "result": "Forwards to the moving overload and returns the destination by reference.",
+        "errors": "The named source becomes null. Reacquire elements after insertion.",
+        "observed": "Appending the named value 5 clears the source and stores 5 at index 3."
+      }
+    ]
+  },
+  {
+    "id": "recipe:array-removal",
+    "steps": [
+      "Duplicate the array before deleting index zero.",
+      "Compare every surviving position in the two arrays."
+    ],
+    "declaration": "decl:v1:5209808707a89be80935a9bf6d788152c8a628f0c38bf134fb5aaa3d02bd08c0",
+    "cards": [
+      {
+        "id": "card:array-removal",
+        "declaration": "decl:v1:5209808707a89be80935a9bf6d788152c8a628f0c38bf134fb5aaa3d02bd08c0",
+        "purpose": "Make a deep snapshot before mutation.",
+        "selection": "Choose dup() when both trees must remain independently usable.",
+        "parameters": "No arguments. The receiver supplies the source tree.",
+        "preconditions": "Call while the source and any containing tree are alive.",
+        "result": "Returns an independent owning value.",
+        "errors": "No error status is supplied. Borrowed references to the original do not become references to the copy.",
+        "observed": "The duplicate keeps its first element after the original is modified and remains usable after the original leaves scope."
+      },
+      {
+        "id": "card:remove-fast",
+        "declaration": "decl:v1:cc82544d37aaf908ee170e4a54de35e922b1272b6801be3be46e884b2f6c91a6",
+        "purpose": "Remove an array element when order can change.",
+        "selection": "Choose remove when the last element may fill the gap. Use erase to preserve order.",
+        "parameters": "i is a zero-based uint32 index.",
+        "preconditions": "Check array type and bounds if the caller needs to detect a miss.",
+        "result": "Returns void. The last element takes the removed position when needed.",
+        "errors": "An out-of-range index leaves the array unchanged. Reacquire references and iterators.",
+        "observed": "Removing index zero from [1,2,3,4] gives [4,2,3]. Removing index three then has no effect."
+      },
+      {
+        "id": "card:erase-stable",
+        "declaration": "decl:v1:2a1d604ea87b0c944e3e105533e157a85c441178dfd6da800c41c6bd79155d45",
+        "purpose": "Delete an array element while keeping relative order.",
+        "selection": "Choose erase when the suffix must shift left rather than swap with the last element.",
+        "parameters": "i is a zero-based uint32 index.",
+        "preconditions": "Verify bounds first if absence should be reported.",
+        "result": "Returns void and keeps the remaining elements in order.",
+        "errors": "An invalid index is ignored. Reacquire references after erasure.",
+        "observed": "Erasing index zero from [1,2,3,4] gives [2,3,4]. Erasing index three then has no effect."
+      }
+    ]
+  },
+  {
+    "id": "recipe:walk-members",
+    "steps": [
+      "Compare begin() to end() before reading a member.",
+      "Associate each key with its value and advance with prefix increment."
+    ],
+    "declaration": "decl:v1:8cdae0ab8968c925861461691d526e323d09ca45df19c0a9b0e923b14efad01d",
+    "cards": [
+      {
+        "id": "card:walk-members",
+        "declaration": "decl:v1:8cdae0ab8968c925861461691d526e323d09ca45df19c0a9b0e923b14efad01d",
+        "purpose": "Start a traversal of an array or object.",
+        "selection": "Dereference an array iterator. Use key() and value() for an object.",
+        "parameters": "No arguments. The receiver selects the range.",
+        "preconditions": "Keep the owner alive and avoid structural mutation throughout traversal.",
+        "result": "Returns an iterator to the first element or the end of an empty range.",
+        "errors": "Check against end() before access. Do not depend on object key order.",
+        "observed": "The array traversal visits 8, 3, 8 and 1 in order. The object test visits each of three keys once."
+      },
+      {
+        "id": "card:walk-end",
+        "declaration": "decl:v1:2399e18fd1d98f87299b2e17c4fb16e35aad19ff463a07e481e30f918d501fec",
+        "purpose": "Detect completion of a traversal.",
+        "selection": "Compare the iterator to this sentinel before reading an element.",
+        "parameters": "No arguments. Use the same container as for begin().",
+        "preconditions": "Keep the iterator valid and advance with prefix increment.",
+        "result": "Returns an end marker for equality or inequality checks.",
+        "errors": "The marker is not a readable element. Do not increment a finished iterator.",
+        "observed": "After the last array element the iterator equals end() and inequality returns false."
+      },
+      {
+        "id": "card:member-key",
+        "declaration": "decl:v1:f9141b6a6c05227dadd22a7828e1a5f7dbde12f47066e4cb53164c2ee5b2909a",
+        "purpose": "Read the name at the current object member.",
+        "selection": "Use key() for an object member and an index for an array.",
+        "parameters": "No arguments. The iterator identifies the member.",
+        "preconditions": "Require an object iterator before the end marker.",
+        "result": "Returns a borrowed character pointer to the member name.",
+        "errors": "No bounds check is provided. Copy the name before changing or destroying the object.",
+        "observed": "The traversal finds red, blue and green exactly once in the checked object."
+      },
+      {
+        "id": "card:member-value",
+        "declaration": "decl:v1:b120128fa1f7bc9ca9d815979fe93349b7f9d571cbe2151e35400e81cddd45e5",
+        "purpose": "Inspect the current object member value.",
+        "selection": "Use value() with key() on objects. Dereference the iterator for arrays.",
+        "parameters": "No arguments. The iterator selects the member.",
+        "preconditions": "Require a valid object iterator and keep the object alive.",
+        "result": "Returns a borrowed reference to the JSON value.",
+        "errors": "Do not retain this reference across structural edits. Validate the value type separately.",
+        "observed": "The keys red, blue and green are paired with 5, 2 and 9 respectively."
       }
     ]
   }

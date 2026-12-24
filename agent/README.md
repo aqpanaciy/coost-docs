@@ -64,6 +64,38 @@ against the pinned headers and uses the tagged sources included by the book.
 Its header reader supports single-line declarations with an optional
 preceding template line. Review any mismatch before updating a binding.
 
+### String and JSON cards
+
+The string and JSON recipes require one entry in `cards` per selected
+declaration. Keep the primary card ID aligned with the recipe slug. Each
+entry supplies purpose, selection, parameters, preconditions, result,
+errors and one observed result. The generator resolves signatures and
+headers from the checked inventory. Use the declaration links on a task
+page to switch overloads. For example, compare the last argument of the
+two three-argument searches on the bounded-find page.
+
+Read implementation notes and limitations against the pinned source.
+Only the observation links to runtime checks for that declaration.
+Related listings show the surrounding task and may call a different
+overload. Follow the named test for the exact inputs and assertions.
+The [supplementary checks](checks/strings_json.cc) exercise the same
+inputs across related operations, including embedded zeros, integer
+limits, strict JSON type checks and mutation of independent arrays.
+They run separately from the archived release tests.
+
+After a MinGW-w64 Release build, run from the repository root.
+
+```powershell
+g++ -std=c++17 -O2 -DNDEBUG -D_WIN32_WINNT=0x0600 -I../coost/include `
+  agent/checks/strings_json.cc ../coost-project/build/bin/libco.a -lws2_32 `
+  -o ../coost-project/build/agent-strings-json.exe
+if ($LASTEXITCODE) { throw "Card checks failed to compile" }
+& ../coost-project/build/agent-strings-json.exe
+if ($LASTEXITCODE) { throw "Card checks failed" }
+```
+
+### Read the generated records
+
 Read each line of `records.jsonl` as one v1 object. The first is a manifest
 for the evidence release. Its hashes cover all companion files. The report
 is a projection of the selected test results. Later records sort by ID.

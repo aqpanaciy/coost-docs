@@ -2,9 +2,14 @@ Topic,Recipe,Header,Lines,Task,Acceptance
 strings,binary-append,string.h,210|222|203,Append a buffer containing an embedded zero,Distinguish the byte-count overload from termination and repeated fill. Check all four bytes and the size.
 strings,byte-view,string.h,134|136|142|394,Compare a binary payload and inspect its terminator,Use a counted comparison and exclude the trailing terminator from size. Reacquire views after mutation.
 strings,bounded-find,string.h,483|498|506,Find a zero byte or a pattern crossing it,Distinguish the search window from the pattern length. Check a miss and an empty pattern at the end.
+strings,format-fields,string.h,297|345,Write an integer and a decimal field,Check decimal spelling and the order of the fields.
+strings,unsigned-input,string.h,878|888,Read an unsigned value with an explicit range check,Distinguish zero from failure and check both widths at their limits.
 json,parse-range,json.h,438|439|440|433,Parse a document followed by unrelated bytes,Check the bounded prefix and reject trailing junk in the full input. Round-trip by value.
 json,nested-key,json.h,261|264|388,Read an optional nested field,Distinguish an absent key from explicit null without inserting a member. Check the original object size.
 json,integer-field,json.h,181|183|222,Read a small integer without implicit coercion,Accept zero and reject null and a numeric string before conversion.
+json,write-tree,json.h,278|285|303,Write nested values and transfer array elements,Check gap filling and the source after insertion.
+json,array-removal,json.h,160|309|320,Compare array removal policies on independent copies,Compare each surviving element and verify the source separately.
+json,walk-members,json.h,416|426|403|404,Traverse an object by key and value,Visit every member once without relying on key order.
 memory,buffer-growth,mem.h,29|47|41|34,Grow a byte buffer and release it,Check alignment and zero initialization separately. Verify the saved prefix and pair each allocation with the correct size.
 memory,unique-owner,mem.h,216|184|192,Borrow an object from a unique owner and reset it,Observe one destruction and an empty owner. Never use the borrowed pointer after reset.
 memory,shared-owner,mem.h,342|323|308,Release shared owners in sequence,Check counts in a single thread and one destruction after the last release.

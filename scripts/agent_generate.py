@@ -74,6 +74,22 @@ def record(kind, name, **fields):
     return dict(type=kind, version=1, id=kind + ":" + name, **fields)
 
 
+def detailed_claims(card, decl, proof):
+    """Keep usage guidance distinct from individual runtime observations."""
+    src = decl["source"]
+    basis = f"{src['header']}:{src['lines'][-1]} / " + ", ".join(decl["sections"])
+    fields = ("purpose", "selection", "parameters", "preconditions", "result", "errors")
+    require(set(card) == {"id", "declaration", "observed", *fields},
+            f"{card['id']}: expected {fields} and observed")
+    claims = []
+    for prop in fields:
+        nature = "limitation" if prop in ("preconditions", "errors") else "implementation"
+        claims.append(dict(property=prop, nature=nature, statement=card[prop], basis=basis, checks=[]))
+    claims.append(dict(property="result", nature="observation", statement=card["observed"],
+                       basis="Linked runtime checks on the recorded build.", checks=proof))
+    return claims
+
+
 def compile_records(library, reports, metadata):
     info = load(reports / "build.json")
     sha = (ROOT / "scripts/coost.rev").read_text().strip()
@@ -103,6 +119,8 @@ def compile_records(library, reports, metadata):
         require(rid == "recipe:" + slug and slug in recipes, f"{rid}: unknown recipe")
         recipe = recipes[slug]
         topics.add(recipe["Topic"])
+        detailed = recipe["Topic"] in ("strings", "json")
+        cards = index(meta.get("cards", []) if detailed else [meta], "declaration")
         checks, ids, links = [], [], set()
         for _, name, header, line, symbol, sig, anchors, paths, names in sorted(rows):
             if name != slug:
@@ -143,14 +161,23 @@ def compile_records(library, reports, metadata):
             records.append(dict(version=1, type="declaration", id=did, kind=row["Kind"], name=symbol,
                 signature=sig, condition=row["Target"], source=source(row, library, sha),
                 sections=sorted(anchors.split("|")), examples=sorted(refs), scenarios=["scenario:"+slug],
-                completeness="card" if did == meta["declaration"] else "index"))
+                completeness="card" if did in cards else "index"))
         primary = meta["declaration"]
         require(ids.count(primary) == 1, f"{rid}: missing or ambiguous declaration {primary}")
-        proof = sorted(c["id"] for c in checks if c["declaration"] == primary)
-        claims = [dict(c, checks=[] if c["nature"] == "unknown" else proof) for c in meta["claims"]]
+        if detailed:
+            require(set(cards) == set(ids), f"{rid}: missing or unrelated cards {sorted(set(cards) ^ set(ids))}")
+            require(cards[primary]["id"] == "card:"+slug, f"{rid}: inconsistent primary card")
+        for did, card in cards.items():
+            proof = sorted(c["id"] for c in checks if c["declaration"] == did)
+            decl = next(d for d in records if d["id"] == did)
+            if detailed:
+                claims = detailed_claims(card, decl, proof)
+            else:
+                claims = [dict(c, checks=[] if c["nature"] == "unknown" else proof) for c in card["claims"]]
+            records.append(dict(version=1, type="card", id=card["id"] if detailed else "card:"+slug,
+                                declaration=did, claims=claims, related=sorted(set(ids)-{did}),
+                                examples=decl["examples"]))
         records.extend([
-            record("card", slug, declaration=primary, claims=claims, related=sorted(set(ids)-{primary}),
-                   examples=next(d["examples"] for d in records if d["id"] == primary)),
             record("scenario", slug, direct=sorted(ids), context=[], acceptance=recipe["Acceptance"],
                    checks=sorted(checks, key=lambda x: x["id"])),
             record("recipe", slug, declarations=sorted(ids), task=recipe["Task"], steps=meta["steps"],
@@ -172,25 +199,43 @@ def fence(text, lang=""):
 
 def render(build, records, files, sections, tests, release):
     by_id = index(records)
+    cards = index((r for r in records if r["type"] == "card"), "declaration")
+    extra = "agent/checks/strings_json.cc"
+    files[extra] = (ROOT / extra).read_text(encoding="utf-8").encode()
     nav = ["# coost pilot", f"Evidence from {release} / {build['id']}", build["coost"]]
     for recipe in sorted((r for r in records if r["type"] == "recipe"), key=lambda r: r["id"]):
         slug = recipe["id"].split(":")[1]
-        card = by_id["card:"+slug]
+        primary = by_id["card:"+slug]["declaration"]
         scenario = by_id["scenario:"+slug]
         title = escape(recipe["task"])
         decls = [by_id[i] for i in recipe["declarations"]]
         names = sorted({d["name"] for d in decls})
-        nav.append(f"- [{title}]({slug}.md) — " + ", ".join(names))
+        nav.append(f"- [{title}]({slug}.md) — " + escape(", ".join(names)))
         lines = ["# "+title, "[Index](index.md)", *[f"{i}. {escape(s)}" for i, s in enumerate(recipe["steps"], 1)],
-                 "## Acceptance", escape(recipe["acceptance"]), "## Evidence", build["id"]+" / "+build["coost"]]
-        for d in sorted(decls, key=lambda x: (x["id"] != card["declaration"], x["name"], x["id"])):
+                 "## Acceptance", escape(recipe["acceptance"])]
+        ordered = sorted(decls, key=lambda x: (x["id"] != primary, x["name"], x["id"]))
+        if len(ordered) > 1 and all(d["id"] in cards for d in ordered):
+            lines += ["## Choose a declaration",
+                      *[f"- [{escape(d['signature'])}](#{cards[d['id']]['id'][5:]})" for d in ordered],
+                      f"[Supplementary C++ checks]({extra}) are separate from the release report."]
+        lines += ["## Evidence", build["id"]+" / "+build["coost"]]
+        for d in ordered:
             src = d["source"]
-            lines += ["### "+escape(d["name"]), f"{src['header']} (line {src['lines'][-1]})",
+            card = cards.get(d["id"])
+            if card:
+                lines.append(f'<a id="{card["id"][5:]}"></a>')
+            lines += ["### "+escape(d["name"]), f"`#include \"{src['header']}\"` (line {src['lines'][-1]})",
                       fence(d["signature"], "cpp"), d["id"]]
-            if d["id"] == card["declaration"]:
+            if card:
                 for claim in card["claims"]:
-                    lines.append(f"**{claim['property']} ({claim['nature']})** "+escape(claim["statement"])
-                                 +" — "+escape(claim["basis"]))
+                    detail = " — "+escape(claim["basis"]) if claim["nature"] in ("unknown", "contract") else ""
+                    lines.append(f"**{claim['property']} ({claim['nature']})** "+escape(claim["statement"])+detail)
+                related = [f"[{escape(by_id[k]['signature'])}](#{cards[k]['id'][5:]})"
+                           for k in card["related"] if k in cards]
+                if related:
+                    lines.append("Related · " + " · ".join(related))
+                lines.append("Listings · " + ", ".join(f"[{by_id[e]['tag']}]({by_id[e]['path']})"
+                                                       for e in card["examples"]))
             lines.append("Book · "+", ".join(escape(sections[s]+"#"+s) for s in d["sections"]))
             for check in scenario["checks"]:
                 if check["declaration"] == d["id"]:

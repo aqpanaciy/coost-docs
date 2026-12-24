@@ -47,10 +47,50 @@ class Prototype(unittest.TestCase):
         for path, data in self.files.items():
             if path.endswith(".md"):
                 for target in re.findall(rb"\]\(([^)]+)\)", data):
-                    self.assertIn(target.decode(), self.files)
+                    if target.startswith(b"#"):
+                        self.assertEqual(data.count(b'<a id="' + target[1:] + b'"></a>'), 1)
+                    else:
+                        self.assertIn(target.decode(), self.files)
         self.assertIn(b"unknown", self.files["shared-owner.md"])
         self.assertEqual(self.files["binary-append.md"].count(b"### co::string::append"), 3)
         self.assertIn(b"'\\0'", self.files["binary-append.md"])
+
+    def test_detailed_cards(self):
+        cards = {r["declaration"]: r for r in self.records if r["type"] == "card"}
+        checks = {c["id"]: c for r in self.records if r["type"] == "scenario" for c in r["checks"]}
+        for header in ("co/string.h", "co/json.h"):
+            decls = [d for d in self.records if d["type"] == "declaration" and d["source"]["header"] == header]
+            self.assertGreaterEqual(len(decls), 10)
+            for d in decls:
+                card = cards[d["id"]]
+                self.assertTrue(card["related"] and card["examples"])
+                self.assertEqual({c["property"] for c in card["claims"]},
+                                 {"purpose", "selection", "parameters", "preconditions", "result", "errors"})
+                page = self.files[d["scenarios"][0].split(":")[1]+".md"].decode()
+                self.assertIn(d["signature"], page)
+                observation, = [c for c in card["claims"] if c["nature"] == "observation"]
+                self.assertIn(escape(observation["statement"]), page)
+                self.assertTrue(observation["checks"])
+                for cid in observation["checks"]:
+                    self.assertEqual(checks[cid]["declaration"], d["id"])
+                    self.assertIn(escape(checks[cid]["test"]), page)
+                    self.assertEqual(checks[cid]["result"], "pass")
+
+    def test_missing_overload(self):
+        data = load(META)
+        data[0]["cards"].pop()
+        path = self.root / "missing.json"
+        path.write_bytes(encode(data))
+        with self.assertRaisesRegex(ValueError, "binary-append.*missing"):
+            self.build("missing", path)
+
+    def test_missing_selection_rule(self):
+        data = load(META)
+        del data[0]["cards"][1]["selection"]
+        path = self.root / "incomplete.json"
+        path.write_bytes(encode(data))
+        with self.assertRaisesRegex(ValueError, "append-text.*selection"):
+            self.build("incomplete", path)
 
     def test_evidence(self):
         other = self.build("other", compiler="msvc")
