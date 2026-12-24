@@ -28,6 +28,51 @@ statement follows from a test. Check those facts against trusted sources
 before publication. Each record in [invalid.json](fixtures/invalid.json)
 violates one schema rule. Run the tests to check each failure separately.
 
+## Generate the offline prototype
+
+Use the Python environment above, a clean sibling coost checkout at
+`scripts/coost.rev` and the local [1.2.0 release](https://github.com/aqpanaciy/coost-docs/releases/tag/v1.2.0).
+The docs clone must contain the release commit. Keep its chapters, build
+definition, tests and snippets unchanged when using that evidence.
+From the repository root, choose a new destination for each build.
+
+```powershell
+& $python -B scripts/agent_generate.py --library ../coost `
+  --archive ../coost-project/releases/1.2.0/coost-docs-1.2.0.zip `
+  --sha 551f8763cf56823d7b96340538e3be1ee6abcdcb9d28e4910a62027dd5d18220 `
+  --metadata agent/metadata/prototype.json --compiler mingw `
+  --out ../coost-project/build/agent-mingw
+& $python -B scripts/test_agent_generate.py
+```
+
+Select `msvc` and a different destination to use the other Windows report.
+The compiler option selects existing evidence. Run `xmake check-all` to
+exercise the current checkout separately. The prototype needs no network,
+model, private answer bank or access to coost-examples.
+
+Start with `index.md`. Follow a task to its primary declaration, related
+overloads, acceptance criteria, test sources and verified listings. The
+remaining pilot tasks point to headers in coost. Book references give the
+chapter relative to `docs/ru` and the AsciiDoc anchor. Example commands run
+in the configured docs checkout. Expected output covers the whole program.
+
+The [editorial input](metadata/prototype.json) binds steps and claims to
+recipe and declaration IDs. Select a tag explicitly for multi-region files.
+The generator resolves [pilot coordinates](../coverage/pilot.csv) through
+the inventory and coverage maps, checks the selected declaration tokens
+against the pinned headers and uses the tagged sources included by the book.
+Its header reader supports single-line declarations with an optional
+preceding template line. Review any mismatch before updating a binding.
+
+Read each line of `records.jsonl` as one v1 object. The first is a manifest
+for the evidence release. Its hashes cover all companion files. The report
+is a projection of the selected test results. Later records sort by ID.
+Resolve example paths from the bundle root and extract the named tag.
+UTF-8 text uses LF, relative paths use forward slashes and JSON keys sort
+lexically. JSON escapes control characters, quotes and backslashes. Markdown
+escapes prose punctuation and uses fences longer than any tilde run in the
+literal. C++ fragments retain string escapes and omit common indentation.
+
 ## Score an offline agent trial
 
 Use the [paired scorer](../scripts/agent_benchmark.py) on reviewed outcomes.

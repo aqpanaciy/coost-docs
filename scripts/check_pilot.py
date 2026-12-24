@@ -48,10 +48,7 @@ def select(recipes, inventory, guide, passed):
     return selected
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("reports", type=Path, help="reports/mingw or reports/msvc from the verified ZIP")
-    reports = parser.parse_args().reports
+def resolve(reports):
     coverage = ROOT / "coverage"
     data = {n: read(coverage / (n + ".csv")) for n in MAPS}
     origin = load(coverage / "provenance.json")
@@ -80,6 +77,13 @@ def main():
         if (header, line, name) in routed and any(
                 (header, line, signature, test) not in applicable for test in tests.split("|")):
             raise ValueError(f"{recipe}: unverified overload at {header}:{line}")
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reports", type=Path, help="reports/mingw or reports/msvc from the verified ZIP")
+    rows = resolve(parser.parse_args().reports)
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow("Topic Recipe Header Line Name Signature Sections Listings Tests".split())
     writer.writerows(rows)

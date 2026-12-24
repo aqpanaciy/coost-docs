@@ -1,0 +1,73 @@
+[
+  {
+    "id": "recipe:binary-append",
+    "tags": {"snippets/strings/append.cc": "repeat"},
+    "declaration": "decl:v1:46f8c9cec7bcad3ecc13fb347706bc0229c2cf3d37851338e4d85d80d11c8b4b",
+    "steps": [
+      "Pass the byte count with the buffer.",
+      "Compare size and bytes beyond the zero."
+    ],
+    "claims": [
+      {
+        "property": "selection",
+        "nature": "contract",
+        "statement": "Use append(pointer, count) for binary data. A C string stops at the first zero. Use append(count, character) for repeated fill.",
+        "basis": "Counted and terminated append overloads and the binary example."
+      }
+    ]
+  },
+  {
+    "id": "recipe:nested-key",
+    "declaration": "decl:v1:2a07f1631e6d5c3f964d6e29953ae029169c994b635d329c8fc646af6a04a25e",
+    "steps": [
+      "Check membership on the parent object.",
+      "Inspect is_null() on the value only for a present key. Use get(key, index) for nested access."
+    ],
+    "claims": [
+      {
+        "property": "selection",
+        "nature": "contract",
+        "statement": "Check has_member before get. A null result alone cannot distinguish absence from explicit null.",
+        "basis": "Missing, null and mismatched field checks in the JSON tests."
+      }
+    ]
+  },
+  {
+    "id": "recipe:shared-owner",
+    "declaration": "decl:v1:873285f193c8cc2ad362a96e0031a00b6f60d5b3af96a750c4cbfd77d9e9b173",
+    "steps": [
+      "Copy the shared owner before reset.",
+      "Read use_count() on the surviving copy. Release it last."
+    ],
+    "claims": [
+      {
+        "property": "result",
+        "nature": "observation",
+        "statement": "In the single-threaded check, resetting one of two owners leaves one owner.",
+        "basis": "Last-release check in the shared ownership test."
+      },
+      {
+        "property": "threads",
+        "nature": "unknown",
+        "statement": "unknown",
+        "basis": "The ownership count is checked in one thread. Concurrent mutation is outside this check."
+      }
+    ]
+  },
+  {
+    "id": "recipe:event-deadline",
+    "declaration": "decl:v1:6ff1435930096b03dc03f08a162ec1e3c3977bf494399ab115ae9255a60ce009",
+    "steps": [
+      "Use the boolean result of event.wait(ms).",
+      "For a manual timer, add the timer before yielding and inspect timeout() after resumption."
+    ],
+    "claims": [
+      {
+        "property": "result",
+        "nature": "contract",
+        "statement": "The timed event wait takes milliseconds and returns false on timeout.",
+        "basis": "Timed wait declaration and timeout comment in co/co.h."
+      }
+    ]
+  }
+]
