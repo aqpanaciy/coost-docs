@@ -3,3 +3,11 @@
 /vendor/bundle/
 /build/
 /opencode.json
+/evaluations/
+/agent/evaluations/
+/agent/private/
+private-stage*.zip*
+holdout-*.json
+development-key.json
+/agent/**/responses.json
+/agent/**/trials.json

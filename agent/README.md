@@ -28,6 +28,97 @@ statement follows from a test. Check those facts against trusted sources
 before publication. Each record in [invalid.json](fixtures/invalid.json)
 violates one schema rule. Run the tests to check each failure separately.
 
+## Score an offline agent trial
+
+Use the [paired scorer](../scripts/agent_benchmark.py) on reviewed outcomes.
+It uses the Python standard library. Run from the repository root with
+`$trial` pointing to an external trial directory.
+
+```powershell
+python -B scripts/test_agent_benchmark.py
+python -B scripts/agent_benchmark.py "$trial/plan.json" "$trial/trials.json"
+python -B scripts/agent_benchmark.py "$trial/plan.json" "$trial/trials.json" --audit "$trial/responses.json" "$trial/development-key.json"
+```
+
+Keep the task bank, answer keys, test harnesses, agent replies and trial
+results outside the checkout and all agent packages. Only the evaluator
+needs those files. Freeze the questions and acceptance rules before
+inference. Use the same model, tools, material budget and deadlines across
+conditions. Start a fresh session per question, mode and repeat. Shuffle
+the schedule from a recorded seed and withhold grading feedback.
+
+- A supplies selected coost sources. B adds matching book and example
+  excerpts. C adds the agent documentation to the available sources.
+  Record the excerpt selection policy separately from task wording.
+- The plan JSON object has `modes` (["A", "B"] or ["B", "C"]), `repeats`,
+  `protocol_sha256` and a `tasks` array. Each task has a unique `id`, a
+  `topic`, `kind` (code or reference) and `query_sha256`. Hash the exact
+  UTF-8 question including output instructions before adding materials.
+- Trials form a JSON array with one row per task, mode and one-based
+  repeat. Include `id`, `mode`, `repeat`, both hashes, `outcome`, elapsed
+  `seconds` and `materials_bytes`. The latter uses one unit per UTF-8 byte
+  as a conservative cap of 8192 units for document excerpts only.
+  Preserve the provider's full input and output token counters separately.
+  Cached input and reasoning output are subsets of the totals.
+- Grade the first answer only. For code, review before execution, compile
+  with C++17 and run independent cases under a deadline. For references,
+  compare the source header, declaration tokens and allowed conclusion.
+  Record one terminal outcome from the scorer's vocabulary. A timeout is
+  a failed attempt. Resolve infrastructure errors before scoring a pair.
+
+The primary metric is the fraction accepted on the first attempt.
+Complete pairing gives equal weight to each task. The difference is
+right mode minus left mode in percentage points. Missing usage stays
+unknown. The scorer compares supplied hashes and outcomes. It does not
+authenticate source data or execute generated code. Verify the frozen
+manifest, protocol, prompt hashes and run order against the original
+records before scoring. Reject duplicate questions and corrected answers.
+Keep transport failures outside the score and repeat incomplete pairs
+under the recorded protocol.
+
+### Replay and interpret a trial
+
+Run the optional audit only in the evaluator workspace. Supply a JSON
+array of responses in trial order with matching `id`, `mode`, `repeat`
+(defaults to 1), `status` (answered or timeout) and `answer` (raw text
+for answered trials). Supply one key per task in a JSON array with
+`id` and `kind`. Reference keys also require three strings named
+`header`, `signature` and `choice`. The answer must encode a JSON object
+with exactly those three string fields. In order, check its shape,
+exact header, declaration tokens using `api_diff.normalize`, then exact
+choice. A disagreement with the recorded verdict stops the audit.
+
+For new questions specify the path relative to the public include
+directory, such as `co/sample.h`, without delimiters or an `include/`
+prefix. Preserve frozen prompts and keys. An extra `include/` alone
+still fails as `wrong-header`. Report `include-prefix-only` only when
+both the signature and choice match. Count invalid answer formats,
+header mismatches, wrong signatures and wrong choices separately.
+Code diagnostics use the reviewed log. Separate compiler errors and
+timeouts from runtime failures and timeouts. A passing build alone
+earns no credit.
+
+Compare modes within each model and protocol. Report separate series
+for different endpoints or instrumentation. Treat development scores
+as calibration only. For each mode add input and output once. For
+disjoint OpenCode counters, input includes cache reads and writes,
+and output includes reasoning. For inclusive counters retain the
+provider totals unchanged. Subtract only cache reads for usage without
+reads and divide reads by total tokens for their share. Missing counters
+leave dependent totals unknown. Tokenizers and billing rules vary.
+
+Report client elapsed seconds with the recorded start and end events.
+For a completed single activation, record server lifetime (idle minus
+created) and active interval (idle minus busy) separately. Convert
+milliseconds to seconds. For resumed sessions require an event history
+to measure active time. Sum durations only for aggregate session time.
+Measure wall time from the first start to the last finish.
+
+Keep the holdout sealed until the final comparison. Use an explicit
+publication allowlist and inspect the actual package and CI artifacts
+for private inputs, solutions, tests and logs. Ignore rules only reduce
+accidental staging. Literal searches cannot rule out reformatted leaks.
+
 ## Record boundaries
 
 [JSON Schema Draft 2020-12 files](schemas/v1/) define required fields,
